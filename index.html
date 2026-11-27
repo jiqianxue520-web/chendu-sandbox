@@ -1,0 +1,3488 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="成都三维沙盘" />
+  <title>成都 · 城市三维沙盘｜《三十岁这年，成都出现了不存在的站牌》</title>
+  <style>
+    * { box-sizing: border-box; user-select: none; -webkit-user-select: none; }
+    html, body {
+      margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden;
+      background: #0b1118;
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Segoe UI", sans-serif;
+      color: #e6edf5;
+    }
+    #glCanvas {
+      position: fixed; inset: 0; width: 100%; height: 100%; display: block;
+      cursor: grab;
+    }
+    #glCanvas:active { cursor: grabbing; }
+    #glCanvas.add-mode { cursor: crosshair; }
+
+    /* Sleek translucent dark architectural HUD glass */
+    .hud-glass {
+      background: rgba(13, 19, 27, 0.78);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(185, 206, 228, 0.14);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.36);
+    }
+    .hud-glass-strong {
+      background: rgba(11, 16, 23, 0.88);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(185, 206, 228, 0.16);
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.5);
+    }
+
+    /* Custom subtle scrollbars */
+    .thin-scroll::-webkit-scrollbar { width: 4px; height: 4px; }
+    .thin-scroll::-webkit-scrollbar-track { background: transparent; }
+    .thin-scroll::-webkit-scrollbar-thumb { background: rgba(160, 184, 208, 0.25); border-radius: 99px; }
+
+    /* Toggle switches */
+    .layer-row {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 6px 8px; border-radius: 7px; cursor: pointer;
+      transition: background 0.16s ease;
+    }
+    .layer-row:hover { background: rgba(255, 255, 255, 0.06); }
+    .switch-track {
+      width: 28px; height: 15px; border-radius: 99px; position: relative;
+      background: rgba(120, 140, 165, 0.28); transition: background 0.2s ease;
+      flex-shrink: 0;
+    }
+    .switch-track.on { background: #4ea5b8; }
+    .switch-track.on.horror { background: #6cb8a6; }
+    .switch-thumb {
+      width: 11px; height: 11px; border-radius: 50%; background: #eef4fa;
+      position: absolute; top: 2px; left: 2px; transition: transform 0.2s ease;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.4);
+    }
+    .switch-track.on .switch-thumb { transform: translateX(13px); }
+
+    /* Time Scrubber */
+    input[type="range"].time-slider {
+      -webkit-appearance: none; appearance: none;
+      width: 100%; height: 6px; border-radius: 99px; outline: none; cursor: pointer;
+      background: linear-gradient(90deg,
+        #0c1626 0%, #162844 18%, #c97f4c 27%, #6cb2d8 42%,
+        #84c5e4 56%, #d98249 75%, #233452 84%, #0c1626 100%);
+    }
+    input[type="range"].time-slider::-webkit-slider-thumb {
+      -webkit-appearance: none; appearance: none;
+      width: 14px; height: 14px; border-radius: 50%;
+      background: #f6fbff; border: 2px solid #2b3e52;
+      box-shadow: 0 0 10px rgba(255, 232, 180, 0.85);
+      cursor: pointer; transition: transform 0.12s ease;
+    }
+    input[type="range"].time-slider::-webkit-slider-thumb:hover { transform: scale(1.18); }
+
+    /* Floating 3D Landmark Pins */
+    #pinLayer {
+      position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 10;
+    }
+    .map-pin {
+      position: absolute; left: 0; top: 0;
+      transform: translate(-50%, -100%);
+      pointer-events: auto; cursor: pointer;
+      display: flex; flex-direction: column; align-items: center;
+      transition: opacity 0.25s ease;
+      will-change: transform;
+    }
+    .pin-pill {
+      display: flex; align-items: center; gap: 5px;
+      padding: 3px 7px; border-radius: 5px;
+      background: rgba(14, 21, 30, 0.86);
+      border: 1px solid rgba(190, 210, 230, 0.22);
+      color: #edf3f8; font-size: 11px; font-weight: 500; white-space: nowrap;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45);
+      transition: transform 0.15s ease, background 0.15s ease, border-color 0.15s ease;
+    }
+    .map-pin:hover .pin-pill, .map-pin.active .pin-pill {
+      background: rgba(24, 37, 52, 0.96);
+      border-color: rgba(230, 242, 255, 0.55);
+      transform: translateY(-2px) scale(1.04);
+    }
+    .pin-dot {
+      width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0;
+    }
+    .pin-stem {
+      width: 1px; height: 18px;
+      background: linear-gradient(to bottom, rgba(205, 224, 240, 0.65), rgba(205, 224, 240, 0.08));
+    }
+    .pin-anchor {
+      width: 5px; height: 5px; border-radius: 50%;
+      background: rgba(235, 245, 255, 0.9);
+      box-shadow: 0 0 6px rgba(255, 255, 255, 0.7);
+    }
+
+    /* Horror / Non-existent Stop Pin Styling */
+    .map-pin.horror .pin-pill {
+      background: rgba(9, 17, 18, 0.9);
+      border-color: rgba(124, 206, 188, 0.35);
+      color: #cbeee4;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      letter-spacing: 0.02em;
+    }
+    .map-pin.horror:hover .pin-pill, .map-pin.horror.active .pin-pill {
+      background: rgba(13, 28, 28, 0.98);
+      border-color: rgba(154, 236, 214, 0.72);
+    }
+    .map-pin.horror .pin-stem {
+      background: linear-gradient(to bottom, rgba(126, 212, 192, 0.75), rgba(126, 212, 192, 0.05));
+    }
+    .map-pin.horror .pin-anchor {
+      background: #91ebd4;
+      box-shadow: 0 0 10px rgba(120, 235, 205, 0.9);
+    }
+    @keyframes eerieFlicker {
+      0%, 100% { opacity: 1; }
+      47% { opacity: 0.98; }
+      48% { opacity: 0.38; }
+      49% { opacity: 0.95; }
+      51% { opacity: 0.52; }
+      52% { opacity: 1; }
+      83% { opacity: 0.96; }
+      84% { opacity: 0.62; }
+      85% { opacity: 1; }
+    }
+    .horror-flicker { animation: eerieFlicker 5.6s infinite; }
+
+    /* Dread Vignette Overlay when inside horror zone / fold mode */
+    #dreadOverlay {
+      position: fixed; inset: 0; pointer-events: none; z-index: 15;
+      opacity: 0; transition: opacity 0.6s ease;
+      background: radial-gradient(circle at 50% 50%, transparent 48%, rgba(4, 12, 13, 0.72) 100%);
+    }
+    #glitchBar {
+      position: fixed; left: 0; right: 0; height: 2px; top: 32%;
+      background: rgba(145, 235, 212, 0.25);
+      pointer-events: none; z-index: 16; opacity: 0;
+    }
+
+    /* Mode segmented pills */
+    .seg-btn {
+      padding: 5px 12px; font-size: 12px; border-radius: 6px; cursor: pointer;
+      color: #a6b7ca; transition: all 0.16s ease; font-weight: 500;
+    }
+    .seg-btn:hover { color: #eef5fc; }
+    .seg-btn.active {
+      background: rgba(108, 179, 204, 0.26); color: #f2f8ff;
+      box-shadow: inset 0 0 0 1px rgba(144, 206, 228, 0.35);
+    }
+    .seg-btn.active.fold-active {
+      background: rgba(74, 152, 136, 0.32); color: #d5fff2;
+      box-shadow: inset 0 0 0 1px rgba(128, 224, 200, 0.45);
+    }
+
+    .preset-chip {
+      padding: 4px 8px; font-size: 11px; border-radius: 5px; cursor: pointer;
+      background: rgba(255, 255, 255, 0.045); color: #b8c8d8;
+      border: 1px solid rgba(190, 210, 230, 0.1);
+      transition: all 0.15s ease; text-align: center;
+    }
+    .preset-chip:hover { background: rgba(255, 255, 255, 0.11); color: #fff; }
+    .preset-chip.active {
+      background: rgba(94, 168, 194, 0.25); color: #f0f8ff;
+      border-color: rgba(135, 204, 226, 0.45);
+    }
+    .preset-chip.horror-btn {
+      background: rgba(54, 118, 108, 0.16); color: #a7ded0;
+      border-color: rgba(114, 198, 180, 0.26);
+    }
+    .preset-chip.horror-btn:hover {
+      background: rgba(72, 148, 134, 0.3); color: #e2fff7;
+    }
+
+    /* Modal / Inputs */
+    .hud-input {
+      width: 100%; background: rgba(7, 11, 17, 0.85);
+      border: 1px solid rgba(175, 198, 222, 0.2); border-radius: 6px;
+      padding: 6px 9px; font-size: 12px; color: #eef4fa; outline: none;
+      user-select: text; -webkit-user-select: text;
+    }
+    .hud-input:focus { border-color: rgba(128, 198, 220, 0.65); }
+
+    @media (max-width: 767px) {
+      #leftPanel.collapsed-mobile { transform: translateX(calc(-100% - 20px)); }
+    }
+
+    html, body {
+      height: 100dvh;
+      overscroll-behavior: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+    #glCanvas {
+      touch-action: none;
+    }
+
+    /* Self-contained utility classes (replacing external Tailwind CDN for offline/iOS compatibility) */
+    .fixed { position: fixed; }
+    .inset-0 { top: 0; right: 0; bottom: 0; left: 0; }
+    .top-3 { top: max(12px, env(safe-area-inset-top)); }
+    .bottom-3 { bottom: max(12px, env(safe-area-inset-bottom)); }
+    .left-3 { left: max(12px, env(safe-area-inset-left)); }
+    .right-3 { right: max(12px, env(safe-area-inset-right)); }
+    .left-1\/2 { left: 50%; }
+    .top-\[66px\] { top: calc(66px + env(safe-area-inset-top)); }
+    .top-\[68px\] { top: calc(68px + env(safe-area-inset-top)); }
+    .bottom-\[84px\] { bottom: calc(84px + env(safe-area-inset-bottom)); }
+    .z-20 { z-index: 20; }
+    .z-30 { z-index: 30; }
+    .z-40 { z-index: 40; }
+
+    .block { display: block; }
+    .hidden { display: none; }
+    .flex { display: flex; }
+    .grid { display: grid; }
+    .grid-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .grid-cols-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .flex-1 { flex: 1 1 0%; }
+    .flex-col { flex-direction: column; }
+    .flex-wrap { flex-wrap: wrap; }
+    .items-start { align-items: flex-start; }
+    .items-center { align-items: center; }
+    .justify-start { justify-content: flex-start; }
+    .justify-end { justify-content: flex-end; }
+    .justify-center { justify-content: center; }
+    .justify-between { justify-content: space-between; }
+    .shrink-0 { flex-shrink: 0; }
+
+    .gap-0\.5 { gap: 2px; }
+    .gap-1 { gap: 4px; }
+    .gap-1\.5 { gap: 6px; }
+    .gap-2 { gap: 8px; }
+    .gap-2\.5 { gap: 10px; }
+    .gap-3 { gap: 12px; }
+    .gap-3\.5 { gap: 14px; }
+
+    .space-y-1 > * + * { margin-top: 4px; }
+    .space-y-1\.5 > * + * { margin-top: 6px; }
+    .space-y-2\.5 > * + * { margin-top: 10px; }
+    .space-y-3 > * + * { margin-top: 12px; }
+
+    .w-4 { width: 16px; }
+    .w-7 { width: 28px; }
+    .w-9 { width: 36px; }
+    .w-px { width: 1px; }
+    .w-full { width: 100%; }
+    .w-\[212px\] { width: 212px; }
+    .w-\[320px\] { width: 320px; }
+    .w-\[min\(620px\,calc\(100vw-24px\)\)\] { width: min(620px, calc(100vw - 24px)); }
+    .min-w-\[82px\] { min-width: 82px; }
+    .max-w-\[360px\] { max-width: 360px; }
+    .max-w-\[calc\(100vw-24px\)\] { max-width: calc(100vw - 24px); }
+
+    .h-4 { height: 16px; }
+    .h-6 { height: 24px; }
+    .h-7 { height: 28px; }
+    .h-9 { height: 36px; }
+    .h-px { height: 1px; }
+    .max-h-full { max-height: 100%; }
+
+    .p-1 { padding: 4px; }
+    .p-2\.5 { padding: 10px; }
+    .p-3 { padding: 12px; }
+    .p-4 { padding: 16px; }
+    .px-0\.5 { padding-left: 2px; padding-right: 2px; }
+    .px-1 { padding-left: 4px; padding-right: 4px; }
+    .px-1\.5 { padding-left: 6px; padding-right: 6px; }
+    .px-2 { padding-left: 8px; padding-right: 8px; }
+    .px-2\.5 { padding-left: 10px; padding-right: 10px; }
+    .px-3 { padding-left: 12px; padding-right: 12px; }
+    .px-3\.5 { padding-left: 14px; padding-right: 14px; }
+    .px-4 { padding-left: 16px; padding-right: 16px; }
+    .py-0\.5 { padding-top: 2px; padding-bottom: 2px; }
+    .py-1\.5 { padding-top: 6px; padding-bottom: 6px; }
+    .py-2 { padding-top: 8px; padding-bottom: 8px; }
+    .py-2\.5 { padding-top: 10px; padding-bottom: 10px; }
+    .pt-1 { padding-top: 4px; }
+    .my-0\.5 { margin-top: 2px; margin-bottom: 2px; }
+    .mb-1 { margin-bottom: 4px; }
+    .mb-1\.5 { margin-bottom: 6px; }
+    .mt-0\.5 { margin-top: 2px; }
+    .mt-1 { margin-top: 4px; }
+    .ml-0\.5 { margin-left: 2px; }
+
+    .rounded { border-radius: 4px; }
+    .rounded-md { border-radius: 6px; }
+    .rounded-lg { border-radius: 8px; }
+    .rounded-xl { border-radius: 12px; }
+    .rounded-full { border-radius: 9999px; }
+    .border { border-width: 1px; border-style: solid; }
+    .border-white\/10 { border-color: rgba(255, 255, 255, 0.1); }
+    .border-slate-600\/40 { border-color: rgba(71, 85, 105, 0.4); }
+    .border-sky-400\/25 { border-color: rgba(56, 189, 248, 0.25); }
+    .border-sky-400\/35 { border-color: rgba(56, 189, 248, 0.35); }
+    .border-sky-400\/40 { border-color: rgba(56, 189, 248, 0.4); }
+    .border-teal-400\/30 { border-color: rgba(45, 212, 191, 0.3); }
+    .border-teal-400\/35 { border-color: rgba(45, 212, 191, 0.35); }
+    .border-red-400\/30 { border-color: rgba(248, 113, 113, 0.3); }
+    .border-amber-400\/30 { border-color: rgba(251, 191, 36, 0.3); }
+
+    .bg-black\/55 { background-color: rgba(0, 0, 0, 0.55); }
+    .bg-white\/5 { background-color: rgba(255, 255, 255, 0.05); }
+    .bg-white\/\[0\.04\] { background-color: rgba(255, 255, 255, 0.04); }
+    .bg-white\/\[0\.08\] { background-color: rgba(255, 255, 255, 0.08); }
+    .bg-white\/10 { background-color: rgba(255, 255, 255, 0.1); }
+    .bg-slate-800\/90 { background-color: rgba(30, 41, 59, 0.9); }
+    .bg-sky-500\/20 { background-color: rgba(14, 165, 233, 0.2); }
+    .bg-sky-500\/25 { background-color: rgba(14, 165, 233, 0.25); }
+    .bg-sky-500\/35 { background-color: rgba(14, 165, 233, 0.35); }
+    .bg-teal-500\/20 { background-color: rgba(20, 184, 166, 0.2); }
+    .bg-red-500\/20 { background-color: rgba(239, 68, 68, 0.2); }
+    .bg-\[\#091817\] { background-color: #091817; }
+
+    .hover\:bg-white\/10:hover { background-color: rgba(255, 255, 255, 0.1); }
+    .hover\:bg-white\/15:hover { background-color: rgba(255, 255, 255, 0.15); }
+    .hover\:bg-white\/20:hover { background-color: rgba(255, 255, 255, 0.2); }
+    .hover\:bg-sky-500\/35:hover { background-color: rgba(14, 165, 233, 0.35); }
+    .hover\:bg-sky-500\/50:hover { background-color: rgba(14, 165, 233, 0.5); }
+    .hover\:bg-red-500\/35:hover { background-color: rgba(239, 68, 68, 0.35); }
+    .hover\:text-white:hover { color: #ffffff; }
+
+    .text-white { color: #ffffff; }
+    .text-slate-100 { color: #f1f5f9; }
+    .text-slate-200 { color: #e2e8f0; }
+    .text-slate-300 { color: #cbd5e1; }
+    .text-slate-400 { color: #94a3b8; }
+    .text-sky-100 { color: #e0f2fe; }
+    .text-sky-200 { color: #bae6fd; }
+    .text-sky-300 { color: #7dd3fc; }
+    .text-teal-100 { color: #ccfbf1; }
+    .text-teal-200 { color: #99f6e4; }
+    .text-teal-200\/80 { color: rgba(153, 246, 228, 0.8); }
+    .text-teal-200\/95 { color: rgba(153, 246, 228, 0.95); }
+    .text-teal-300 { color: #5eead4; }
+    .text-emerald-300 { color: #6ee7b7; }
+    .text-amber-200 { color: #fde68a; }
+    .text-amber-300\/90 { color: rgba(252, 211, 77, 0.9); }
+    .text-red-200 { color: #fecaca; }
+
+    .text-xs { font-size: 12px; line-height: 16px; }
+    .text-sm { font-size: 14px; line-height: 20px; }
+    .text-\[9\.5px\] { font-size: 9.5px; }
+    .text-\[10px\] { font-size: 10px; }
+    .text-\[10\.5px\] { font-size: 10.5px; }
+    .text-\[11px\] { font-size: 11px; }
+    .text-\[11\.5px\] { font-size: 11.5px; }
+    .text-\[12px\] { font-size: 12px; }
+    .text-\[12\.5px\] { font-size: 12.5px; }
+    .text-\[13px\] { font-size: 13px; }
+    .text-\[14px\] { font-size: 14px; }
+    .text-\[16px\] { font-size: 16px; }
+    .text-\[17px\] { font-size: 17px; }
+
+    .font-normal { font-weight: 400; }
+    .font-medium { font-weight: 500; }
+    .font-semibold { font-weight: 600; }
+    .font-mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+    .uppercase { text-transform: uppercase; }
+    .tracking-wide { letter-spacing: 0.025em; }
+    .tracking-wider { letter-spacing: 0.05em; }
+    .leading-none { line-height: 1; }
+    .leading-tight { line-height: 1.25; }
+    .leading-snug { line-height: 1.375; }
+    .leading-relaxed { line-height: 1.625; }
+
+    .overflow-y-auto { overflow-y: auto; -webkit-overflow-scrolling: touch; }
+    .pointer-events-none { pointer-events: none; }
+    .pointer-events-auto { pointer-events: auto; }
+    .-translate-x-1\/2 { transform: translateX(-50%); }
+    .translate-x-\[120\%\] { transform: translateX(120%); }
+    .transition { transition: all 0.15s ease; }
+    .transition-transform { transition: transform 0.25s ease; }
+    .duration-200 { transition-duration: 200ms; }
+    .duration-250 { transition-duration: 250ms; }
+
+    @media (min-width: 640px) {
+      .sm\:block { display: block; }
+      .sm\:flex { display: flex; }
+      .sm\:inline { display: inline; }
+    }
+    @media (min-width: 768px) {
+      .md\:hidden { display: none; }
+    }
+    @media (min-width: 1024px) {
+      .lg\:flex { display: flex; }
+    }
+
+    /* Reset button defaults so buttons look crisp without Tailwind preflight */
+    button, input, select, textarea {
+      font-family: inherit;
+      margin: 0;
+    }
+    button {
+      background: transparent;
+      border: 0;
+      color: inherit;
+      cursor: pointer;
+    }
+    h2, h3, p { margin: 0; }
+
+    /* Touch Roam D-Pad for iPhone / iPad */
+    #touchRoamPad {
+      position: fixed;
+      left: max(16px, env(safe-area-inset-left));
+      bottom: calc(92px + env(safe-area-inset-bottom));
+      z-index: 25;
+      display: none;
+      grid-template-columns: repeat(3, 40px);
+      grid-template-rows: repeat(3, 40px);
+      gap: 4px;
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: none;
+    }
+    #touchRoamPad.visible { display: grid; }
+    .dpad-btn {
+      width: 40px; height: 40px; border-radius: 10px;
+      background: rgba(13, 19, 27, 0.78);
+      border: 1px solid rgba(185, 206, 228, 0.22);
+      color: #e6edf5; font-size: 14px; font-weight: 600;
+      display: flex; align-items: center; justify-content: center;
+      backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+    }
+    .dpad-btn:active { background: rgba(108, 179, 204, 0.4); }
+
+  </style>
+</head>
+<body>
+  <canvas id="glCanvas"></canvas>
+  <div id="pinLayer"></div>
+  <div id="dreadOverlay"></div>
+  <div id="glitchBar"></div>
+
+  <!-- TOP BAR -->
+  <header class="fixed top-3 left-3 right-3 z-20 flex items-start justify-between gap-2 pointer-events-none">
+    <!-- Top-Left Title Badge -->
+    <div class="flex items-center gap-2 pointer-events-auto">
+      <button id="mobileMenuBtn" class="md:hidden hud-glass w-9 h-9 rounded-lg flex items-center justify-center text-slate-200 hover:bg-white/10" title="图层面板">
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+      </button>
+      <div class="hud-glass rounded-xl px-3.5 py-2 flex items-center gap-2.5">
+        <div class="w-7 h-7 rounded-lg bg-slate-800/90 border border-slate-600/40 flex items-center justify-center shrink-0">
+          <svg class="w-4 h-4 text-sky-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <path d="M3 21h18M5 21V7l7-4 7 4v14M9 21v-6h6v6"/>
+          </svg>
+        </div>
+        <div class="leading-tight">
+          <div class="text-[13px] font-semibold tracking-wide text-slate-100 flex items-center gap-1.5">
+            <span>成都 · 城市沙盘</span>
+            <span class="text-[10px] font-normal px-1.5 py-0.5 rounded bg-white/10 text-slate-300">2026.03</span>
+          </div>
+          <div class="text-[11px] text-slate-400 hidden sm:block">《三十岁这年，成都出现了不存在的站牌》</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Top-Center Mode Switchers -->
+    <div class="flex items-center gap-2 pointer-events-auto flex-wrap justify-center">
+      <div class="hud-glass rounded-xl p-1 flex items-center gap-1">
+        <button id="modeOrbitBtn" class="seg-btn active">沙盘俯瞰</button>
+        <button id="modeRoamBtn" class="seg-btn">第一人称漫游</button>
+      </div>
+      <div class="hud-glass rounded-xl p-1 flex items-center gap-1">
+        <button id="layerRealBtn" class="seg-btn active">八分现实</button>
+        <button id="layerFoldBtn" class="seg-btn" title="突出城郊偏僻盲区、阴森雾气与不存在的站牌">两分褶皱</button>
+      </div>
+    </div>
+
+    <!-- Top-Right Telemetry -->
+    <div class="hud-glass rounded-xl px-3 py-2 hidden lg:flex items-center gap-3.5 text-[11px] pointer-events-auto">
+      <div>
+        <div class="text-slate-400">三维建筑</div>
+        <div id="statBuildings" class="font-mono text-slate-100 font-semibold">3,200</div>
+      </div>
+      <div class="w-px h-6 bg-white/10"></div>
+      <div>
+        <div class="text-slate-400">现实/盲区</div>
+        <div id="statPins" class="font-mono text-slate-100 font-semibold">9 / 4</div>
+      </div>
+      <div class="w-px h-6 bg-white/10"></div>
+      <div>
+        <div class="text-slate-400">帧率</div>
+        <div id="statFps" class="font-mono text-emerald-300 font-semibold">60</div>
+      </div>
+    </div>
+  </header>
+
+  <!-- LEFT FLOATING CONTROL PANEL -->
+  <aside id="leftPanel" class="fixed left-3 top-[68px] bottom-[84px] w-[212px] z-20 transition-transform duration-200 collapsed-mobile pointer-events-none flex flex-col">
+    <div class="hud-glass rounded-xl p-2.5 flex flex-col gap-2.5 max-h-full overflow-y-auto thin-scroll pointer-events-auto">
+      <div class="flex items-center justify-between px-1">
+        <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">图层控制</span>
+        <span id="zoneStatusTag" class="text-[10px] text-slate-400 font-mono">主城正常</span>
+      </div>
+
+      <div id="layerControls" class="flex flex-col gap-0.5 text-[12px] text-slate-200">
+        <!-- Populated by JS -->
+      </div>
+
+      <div class="h-px bg-white/10 my-0.5"></div>
+
+      <!-- Atmosphere / Weather -->
+      <div>
+        <div class="text-[11px] font-semibold text-slate-400 px-1 mb-1.5">成都天色</div>
+        <div class="grid grid-cols-4 gap-1">
+          <button class="preset-chip active" data-weather="clear">晴朗</button>
+          <button class="preset-chip" data-weather="overcast">阴天</button>
+          <button class="preset-chip" data-weather="fog">浓雾</button>
+          <button class="preset-chip" data-weather="eerie">诡夜</button>
+        </div>
+      </div>
+
+      <div class="h-px bg-white/10 my-0.5"></div>
+
+      <!-- Quick Camera Views -->
+      <div>
+        <div class="text-[11px] font-semibold text-slate-400 px-1 mb-1.5">快速视角</div>
+        <div class="grid grid-cols-2 gap-1.5">
+          <button class="preset-chip" data-view="overview">全城鸟瞰</button>
+          <button class="preset-chip" data-view="downtown">锦江与川大</button>
+          <button class="preset-chip" data-view="gaoxin">金融城双塔</button>
+          <button class="preset-chip" data-view="mcn">艺琳园创</button>
+          <button class="preset-chip horror-btn" data-view="horror_north">北 · 404站牌</button>
+          <button class="preset-chip horror-btn" data-view="horror_east">东 · 七号断轨</button>
+          <button class="preset-chip horror-btn" data-view="horror_sw">西南 · 锦澜鬼楼</button>
+          <button class="preset-chip horror-btn" data-view="horror_se">东南 · 落魂荒渡</button>
+        </div>
+      </div>
+
+      <div class="h-px bg-white/10 my-0.5"></div>
+
+      <!-- Author Worldbuilding Tools -->
+      <div>
+        <div class="text-[11px] font-semibold text-slate-400 px-1 mb-1.5">作者沙盘工具</div>
+        <div class="flex flex-col gap-1.5">
+          <button id="addPinBtn" class="preset-chip w-full flex items-center justify-center gap-1.5 py-1.5">
+            <span>+ 在地图上新增地点</span>
+          </button>
+          <div class="grid grid-cols-2 gap-1.5">
+            <button id="exportJsonBtn" class="preset-chip">导出存档</button>
+            <button id="importJsonBtn" class="preset-chip">导入存档</button>
+          </div>
+          <input id="importFileInput" type="file" accept=".json" class="hidden" />
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- RIGHT DOSSIER DRAWER (Landmark & Novel Character Info) -->
+  <aside id="dossierPanel" class="fixed right-3 top-[68px] bottom-[84px] w-[320px] max-w-[calc(100vw-24px)] z-30 translate-x-[120%] transition-transform duration-250 pointer-events-none flex flex-col justify-start">
+    <div class="hud-glass-strong rounded-xl p-4 flex flex-col gap-3 max-h-full overflow-y-auto thin-scroll pointer-events-auto">
+      <div class="flex items-start justify-between gap-2">
+        <div>
+          <div class="flex items-center gap-1.5 mb-1">
+            <span id="dosBadge" class="text-[10px] font-medium px-2 py-0.5 rounded bg-sky-500/20 text-sky-200 border border-sky-400/25">现实板块</span>
+            <span id="dosCoord" class="text-[10px] font-mono text-slate-400">30.63°N 104.08°E</span>
+          </div>
+          <h2 id="dosTitle" class="text-[16px] font-semibold text-white leading-snug">地标名称</h2>
+          <div id="dosSubtitle" class="text-[12px] text-slate-400 mt-0.5">副标题</div>
+        </div>
+        <button id="closeDossierBtn" class="w-7 h-7 rounded-lg bg-white/5 hover:bg-white/15 flex items-center justify-center text-slate-300 shrink-0">
+          ✕
+        </button>
+      </div>
+
+      <p id="dosDesc" class="text-[12.5px] leading-relaxed text-slate-300"></p>
+
+      <!-- Associated Characters -->
+      <div id="dosCharsBox" class="space-y-1.5">
+        <div class="text-[11px] font-semibold text-slate-400">关联人物档案</div>
+        <div id="dosChars" class="flex flex-wrap gap-1.5"></div>
+      </div>
+
+      <!-- Story Hook / Horror Rule Box -->
+      <div id="dosHookBox" class="rounded-lg p-3 bg-white/[0.04] border border-white/10 space-y-1">
+        <div id="dosHookLabel" class="text-[11px] font-semibold text-amber-300/90">现实张力 / 伏笔线索</div>
+        <div id="dosHookText" class="text-[12px] leading-relaxed text-slate-200"></div>
+      </div>
+
+      <!-- Horror Sign Extra Box -->
+      <div id="dosStopBox" class="hidden rounded-lg p-3 bg-[#091817] border border-teal-400/30 space-y-1.5">
+        <div class="flex items-center justify-between">
+          <span class="text-[11px] font-mono font-semibold text-teal-300">不存在的站牌</span>
+          <span class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-teal-500/20 text-teal-200">地图盲区</span>
+        </div>
+        <div id="dosStopName" class="text-[13px] font-mono text-teal-100 font-semibold"></div>
+        <div id="dosStopRule" class="text-[11.5px] leading-relaxed text-teal-200/80"></div>
+      </div>
+
+      <!-- Actions -->
+      <div class="flex items-center gap-2 pt-1">
+        <button id="roamHereBtn" class="flex-1 py-2 px-3 rounded-lg bg-sky-500/25 hover:bg-sky-500/35 border border-sky-400/35 text-sky-100 text-[12px] font-medium transition">
+          降落此地第一人称漫游
+        </button>
+        <button id="nightHereBtn" class="py-2 px-2.5 rounded-lg bg-white/5 hover:bg-white/15 border border-white/10 text-slate-200 text-[12px] transition" title="切到深夜 01:30 查看此地氛围">
+          深夜
+        </button>
+        <button id="deleteCustomPinBtn" class="hidden py-2 px-2.5 rounded-lg bg-red-500/20 hover:bg-red-500/35 border border-red-400/30 text-red-200 text-[12px] transition">
+          删除
+        </button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ADD CUSTOM PIN MODAL -->
+  <div id="addPinModal" class="fixed inset-0 z-40 hidden items-center justify-center bg-black/55 p-4">
+    <div class="hud-glass-strong rounded-xl w-full max-w-[360px] p-4 space-y-3">
+      <div class="flex items-center justify-between">
+        <h3 class="text-[14px] font-semibold text-white">新增沙盘地点 / 盲区</h3>
+        <button id="cancelAddPinBtn" class="text-slate-400 hover:text-white text-sm">✕</button>
+      </div>
+      <div class="space-y-2.5">
+        <div>
+          <label class="block text-[11px] text-slate-400 mb-1">地点名称</label>
+          <input id="newPinName" class="hud-input" placeholder="例如：三环外废弃砖窑 / 某咖啡馆" />
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="block text-[11px] text-slate-400 mb-1">阵营 / 类型</label>
+            <select id="newPinType" class="hud-input">
+              <option value="horror">都市褶皱 / 恐怖盲区</option>
+              <option value="core">主城现实地标</option>
+              <option value="mcn">艺琳园创阵营</option>
+              <option value="scu">川大八人群 / 大厂</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-[11px] text-slate-400 mb-1">关联人物（逗号分隔）</label>
+            <input id="newPinChars" class="hud-input" placeholder="陈序, 王静瑶" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-[11px] text-slate-400 mb-1">地点描述 / 伏笔备注</label>
+          <textarea id="newPinDesc" rows="3" class="hud-input" placeholder="写下这里的环境氛围、事件编号或规则死律..."></textarea>
+        </div>
+      </div>
+      <div class="flex justify-end gap-2 pt-1">
+        <button id="cancelAddPinBtn2" class="preset-chip px-3 py-1.5">取消</button>
+        <button id="confirmAddPinBtn" class="px-3.5 py-1.5 rounded-md bg-sky-500/35 hover:bg-sky-500/50 border border-sky-400/40 text-xs text-white font-medium">保存标点</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ROAMING HUD HINT -->
+  <div id="roamHint" class="fixed top-[66px] left-1/2 -translate-x-1/2 z-20 hidden hud-glass rounded-full px-4 py-1.5 text-[11.5px] text-slate-200 items-center gap-3">
+    <span><strong class="text-sky-300">WASD</strong> 行走 · <strong class="text-sky-300">拖拽画面</strong> 环顾 · <strong class="text-sky-300">Shift</strong> 疾走</span>
+    <span id="roamDreadAlert" class="hidden font-mono text-teal-300 horror-flicker">⚠ 信号丢失 · 已进入地图盲区</span>
+    <button id="exitRoamBtn" class="px-2 py-0.5 rounded bg-white/10 hover:bg-white/20 text-[11px]">返回沙盘</button>
+  </div>
+
+  <!-- TOUCH D-PAD FOR MOBILE/IPAD ROAMING -->
+  <div id="touchRoamPad" aria-label="触控移动">
+    <div></div>
+    <button class="dpad-btn" data-dpad="KeyW">▲</button>
+    <div></div>
+    <button class="dpad-btn" data-dpad="KeyA">◀</button>
+    <button class="dpad-btn" data-dpad="KeyS">▼</button>
+    <button class="dpad-btn" data-dpad="KeyD">▶</button>
+  </div>
+
+  <!-- ADD MODE BANNER -->
+  <div id="addModeBanner" class="fixed top-[66px] left-1/2 -translate-x-1/2 z-20 hidden hud-glass rounded-full px-4 py-1.5 text-[12px] text-amber-200 items-center gap-2.5 border-amber-400/30">
+    <span>点击三维沙盘上的任意位置放置新地标 / 异常盲区</span>
+    <button id="exitAddModeBtn" class="px-2 py-0.5 rounded bg-white/10 hover:bg-white/20 text-[11px] text-white">取消</button>
+  </div>
+
+  <!-- BOTTOM 24-HOUR TIME SCRUBBER -->
+  <footer class="fixed bottom-3 left-1/2 -translate-x-1/2 z-20 w-[min(620px,calc(100vw-24px))] hud-glass rounded-xl px-4 py-2.5">
+    <div class="flex items-center gap-3">
+      <!-- Clock Display -->
+      <div class="min-w-[82px] shrink-0">
+        <div id="clockDisplay" class="font-mono text-[17px] font-semibold tracking-wider text-white leading-none">14:00</div>
+        <div id="periodDisplay" class="text-[10.5px] text-slate-400 mt-1">午后 · 烟火</div>
+      </div>
+
+      <!-- Play / Pause -->
+      <button id="playTimeBtn" class="w-7 h-7 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-slate-100 shrink-0 transition" title="自动昼夜流转">
+        <span id="playTimeIcon" class="text-[11px] ml-0.5">▶</span>
+      </button>
+
+      <!-- Slider -->
+      <div class="flex-1 flex flex-col gap-1">
+        <input id="timeSlider" type="range" min="0" max="24" step="0.05" value="14.0" class="time-slider" />
+        <div class="flex justify-between text-[9.5px] font-mono text-slate-400 px-0.5">
+          <span>00:00</span>
+          <span class="hidden sm:inline">06:00</span>
+          <span>12:00</span>
+          <span class="hidden sm:inline">18:00</span>
+          <span>24:00</span>
+        </div>
+      </div>
+
+      <!-- Quick Time Presets -->
+      <div class="hidden sm:flex items-center gap-1 shrink-0">
+        <button class="preset-chip" data-time="14">正午</button>
+        <button class="preset-chip" data-time="18.6">黄昏</button>
+        <button class="preset-chip horror-btn" data-time="1.5">深夜01:30</button>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+  (() => {
+    "use strict";
+
+    // =========================================================================
+    // 1. NOVEL & CHENGDU GEOGRAPHIC DATA (Plan A: Micro-Panorama + Secluded Horror Corners)
+    // World coordinates: X in [-220, 220] (West -> East), Z in [-220, 220] (North -> South)
+    // =========================================================================
+    const WORLD_HALF = 220;
+    const WORLD_SIZE = WORLD_HALF * 2;
+
+    const HORROR_ZONES = [
+      { x: -148, z: -158, r: 58, id: 'north_slaughter' },
+      { x:  162, z: -146, r: 56, id: 'east_railyard' },
+      { x: -158, z:  154, r: 62, id: 'sw_jinlan' },
+      { x:  164, z:  148, r: 54, id: 'se_ferry' }
+    ];
+
+    const DEFAULT_LANDMARKS = [
+      // --- 八分现实 · 核心主城与高新南 ---
+      {
+        id: 'scu_wangjiang',
+        name: '四川大学 · 望江校区',
+        subtitle: '川大2014级“八人群”青春锚点',
+        category: 'scu',
+        badge: '八人群锚点',
+        coord: '30.630°N 104.084°E',
+        x: -36, z: 14, y: 14,
+        camDist: 82, camYaw: 0.6, camPitch: 0.52,
+        chars: ['陈序', '赵婧雯', '万家明', '杨硕', '廖思源', '林舒婷', '宋佳妮', '袁晓婷'],
+        desc: '锦江南岸的红砖老校区与大片林荫道。2014年陈序因CMO一名之差入读数学系，与同届八人群在此相识；十二年过去，30岁的众人在成都各自面对降薪、房贷与婚姻暗礁。',
+        hookLabel: '现实羁绊',
+        hook: '八人群在成都散落各区，但每逢聚会与危机，人情纽带总能重新聚拢——这是陈序作为“人间锚点”最重要的情感根基。'
+      },
+      {
+        id: 'yulin_chenxu',
+        name: '玉林 · 芳草街老小区',
+        subtitle: '陈序租住地（隐形2亿的摸鱼栖身处）',
+        category: 'core',
+        badge: '男主住处',
+        coord: '30.625°N 104.058°E',
+        x: -76, z: 22, y: 12,
+        camDist: 70, camYaw: 0.9, camPitch: 0.5,
+        chars: ['陈序（单身¹⁰⁰年）'],
+        desc: '藏在梧桐树荫与宵夜摊之间的九十年代步梯老小区。MIT数学博士、AI公司套现2亿的陈序隐瞒全部履历，只背一只旧帆布摄影包住在这里，过着准点打卡摸鱼的半退休生活。',
+        hookLabel: '玄学底色',
+        hook: '外公是龙虎山天师府长老。陈序不会画符斗法、遇鬼照样逃命，全靠贴身不离的古玉佩护体不误入鬼域，用数学逻辑与现实资源在阳光下捞人。'
+      },
+      {
+        id: 'anshun_339',
+        name: '锦江 · 安顺廊桥 & 339电视塔',
+        subtitle: '府南河合江亭地标 / 新闻与聚会圈',
+        category: 'core',
+        badge: '核心地标',
+        coord: '30.648°N 104.092°E',
+        x: 34, z: -42, y: 46,
+        camDist: 105, camYaw: -0.65, camPitch: 0.45,
+        chars: ['唐雨桐', '万家明', '廖思源'],
+        desc: '府河与南河交汇的成都城市名片，夜间金碧辉煌的廊桥倒映在锦江水面，北侧339熊猫塔航标灯彻夜闪烁。八人群常在这一带聚餐喝酒，唐雨桐所在的新闻媒体也在附近。',
+        hookLabel: '灵异投稿中转站',
+        hook: '唐雨桐（王静瑶发小、廖思源之妻）在互联网新闻后台频繁刷到被系统自动屏蔽的成都诡异投稿——那些无法定位的夜班站牌与外卖订单，都从这里汇入主线。'
+      },
+      {
+        id: 'yilin_mcn',
+        name: '东郊文创园 · 艺琳园创MCN',
+        subtitle: '王静瑶创业基地（15人团队 / 琳园go女团）',
+        category: 'mcn',
+        badge: '女主公司',
+        coord: '30.668°N 104.122°E',
+        x: 84, z: -46, y: 18,
+        camDist: 80, camYaw: -0.95, camPitch: 0.5,
+        chars: ['王静瑶（琳园长）', '陈序', '苏晚晴', '沈书意', '彭宇', '梁子轩', '罗文博', '吴德明'],
+        desc: '旧工业红砖厂房改造的时尚文创园，高耸烟囱旁是通透的玻璃直播棚。2024年底王静瑶带旧部自立门户，粉丝270万，账面却因养团队与垫资常年紧绷。陈序凭硬核作品集在此应聘为全职摄影师。',
+        hookLabel: '明暗交汇点',
+        hook: '首席剪辑彭宇在后期机房里发现外景素材出现 0.04 秒诡异抽帧；女团C位苏晚晴暗中接触富商邀约；司机老吴跑夜路熟知成都停运站牌禁忌。'
+      },
+      {
+        id: 'panchenggang_wjy',
+        name: '攀成钢 · 滨江高层公寓',
+        subtitle: '王静瑶住处（冷白皮女老板的私密避风港）',
+        category: 'mcn',
+        badge: '女主住处',
+        coord: '30.632°N 104.115°E',
+        x: 78, z: 12, y: 26,
+        camDist: 78, camYaw: -1.1, camPitch: 0.48,
+        chars: ['王静瑶（偷一片月光）', '何俊杰'],
+        desc: '俯瞰锦江的精装江景高层，视野极佳却冷清克制。对外逻辑清晰、踩高跟鞋破一米八三的琳园长，回到家受委屈时只能抱着猫独自落泪。',
+        hookLabel: '隐秘暗伤 & 感情裂缝',
+        hook: '2019–2024年在蓉光传媒期间被“上票”潜规则的过往被她死死埋在心底；相恋8年的传统男友何俊杰毫不知情，却连男摄影师扶一下她肩膀都会醋意大发。'
+      },
+      {
+        id: 'grid_center',
+        name: '成都市电网老调度所',
+        subtitle: '廖思源工作锚点 / 城市电力暗线',
+        category: 'scu',
+        badge: '关键资源',
+        coord: '30.665°N 104.052°E',
+        x: -58, z: -42, y: 16,
+        camDist: 75, camYaw: 0.55, camPitch: 0.52,
+        chars: ['廖思源', '唐雨桐'],
+        desc: '老城区边缘的供电调度与旧变电站院落，架设着密织的输电塔。成都土著廖思源在此担任电网工程师，作息规律、无房贷压力，手握大量老旧变电与停运线路图纸。',
+        hookLabel: '物理证据链',
+        hook: '每当地图盲区里的“不存在的站牌”在深夜亮灯，老电网的负荷记录里就会出现一笔本该属于废弃变电站的幽灵用电峰值。'
+      },
+      {
+        id: 'middle_school',
+        name: '成都城北中学',
+        subtitle: '赵婧雯 & 林舒婷任教校园',
+        category: 'scu',
+        badge: '八人群',
+        coord: '30.676°N 104.072°E',
+        x: -16, z: -64, y: 14,
+        camDist: 74, camYaw: 0.35, camPitch: 0.52,
+        chars: ['赵婧雯', '林舒婷'],
+        desc: '秩序井然的公立中学校园。曾经的川大英语系“四金花”里有两位留在这里当了英语老师——林舒婷温婉明亮，赵婧雯则是陈序大学时期“友达以上、恋人未满”的白月光。',
+        hookLabel: '婚姻暗流',
+        hook: '赵婧雯2024年嫁给创业高管周明凯，外人眼里风光体面，她却已隐约察觉丈夫的股权与家庭财务正在滑向深渊。'
+      },
+      {
+        id: 'jiaozi_twin_towers',
+        name: '金融城双子塔 & 交子之环',
+        subtitle: '高新南CBD名利场 / 股权博弈舞台',
+        category: 'core',
+        badge: 'CBD地标',
+        coord: '30.578°N 104.066°E',
+        x: -12, z: 94, y: 66,
+        camDist: 112, camYaw: 0.55, camPitch: 0.42,
+        chars: ['周明凯', '苏晚晴（玖黎）'],
+        desc: '天府大道中轴线上两座220米玻璃幕墙双子塔，脚下是夜间流光溢彩的圆形跨街人行天桥“交子之环”。这里是成都最繁华也最残酷的资本名利场。',
+        hookLabel: '卸磨杀驴 & 欲望漩涡',
+        hook: '周明凯常年在此陪酒应酬，老板画的“两千万上市股权”大饼即将被强行清退；苏晚晴私下接触的富商晚宴也隐匿在附近的私人会所。'
+      },
+      {
+        id: 'tianfu_software_park',
+        name: '天府软件园 · 大厂研发区',
+        subtitle: '95后大厂研发内卷修罗场',
+        category: 'scu',
+        badge: '大厂阵营',
+        coord: '30.548°N 104.068°E',
+        x: -16, z: 146, y: 24,
+        camDist: 92, camYaw: 0.72, camPitch: 0.48,
+        chars: ['何俊杰', '万家明', '杨硕', '袁晓婷'],
+        desc: '成片冷峻的几何玻璃研发楼，凌晨一点依然亮着大片冷白日光灯。大厂降薪与末位淘汰的寒意在这里最为直观。',
+        hookLabel: '裁员危机',
+        hook: '万家明连年降薪微秃；杨硕年薪从40万跌至30万、正处裁员优化边缘，与袁晓婷背负沉重房贷——越是走投无路的现实绝境，越容易在深夜撞见都市褶皱。'
+      },
+
+      // --- 两分悬疑 · 偏僻、阴森、恐怖的“都市褶皱”盲区（四个荒僻角落） ---
+      {
+        id: 'fold_north_meatplant',
+        name: '老肉联厂断头辅道 · 404站牌',
+        subtitle: '事件-01《诡异外卖》核心盲区（极偏僻）',
+        category: 'horror',
+        badge: '事件-01 盲区',
+        coord: '30.731°N 104.011°E · 无信号',
+        x: -148, z: -158, y: 12,
+        camDist: 64, camYaw: 0.85, camPitch: 0.44,
+        chars: ['待触发配角', '陈序（逻辑推演）', '唐雨桐（线索来源）'],
+        desc: '被城北三环外高架断桥与大片荒林彻底吞没的死角。柏油路在这里骤然断成泥泞洼地，几栋半塌的黑红砖冷库厂房与无灯筒子楼在湿冷暗雾中沉默矗立，方圆数里不见人烟。',
+        hookLabel: '现场异常',
+        hook: '所有手机导航驶入这条断头辅道后都会瞬间丢星，外卖订单却仍显示“距离收货人 50 米”。深夜唯一亮着的，只有路边那根接触不良、发出滋滋冷绿频闪的铁皮站牌。',
+        stopName: '404路 · 老冷库北门（23:40末班 · 仅下不上）',
+        stopRule: '【事件-01《诡异外卖》预留死律位】切勿在站牌灯管熄灭的 3 秒内抬头核对门牌号；若听见冷库铁门内传出敲击声，不可应答。'
+      },
+      {
+        id: 'fold_east_railyard',
+        name: '七号废弃铁路编组站 · 断轨月台',
+        subtitle: '停运线路褶皱 / 幽灵夜班车折返点',
+        category: 'horror',
+        badge: '阴森断轨',
+        coord: '30.722°N 104.186°E · 地图空白',
+        x: 162, z: -146, y: 12,
+        camDist: 66, camYaw: -0.9, camPitch: 0.42,
+        chars: ['吴德明（老吴）', '廖思源（电网线索）'],
+        desc: '远在东郊文创园之外的荒僻工业尽头，穿过铁丝网与齐腰荒草，几条锈死断轨通向一座早已被城建档案抹去的旧月台，两节无灯无窗的漆黑绿皮车厢像棺木般横在荒雾里。',
+        hookLabel: '电网与夜路禁忌',
+        hook: '老吴跑了二十年成都夜路，宁可绕远十公里也绝不从此处经过；廖思源从旧变电站图纸上发现，这条早就拆线的支路，每晚凌晨 01:00 后都会出现规律的幽灵电流。',
+        stopName: '夜99路 · 七号编组站（已注销线路）',
+        stopRule: '【停运线路规则】深夜若有一辆无牌照、车厢透出惨绿微光的旧公交在此停靠，无论车门是否打开，绝不可踏上第一步台阶。'
+      },
+      {
+        id: 'fold_sw_jinlan',
+        name: '「锦澜公馆」烂尾群 & B3积水地库',
+        subtitle: '外资开发商黑历史 / 混凝土荒冢',
+        category: 'horror',
+        badge: '阴寒鬼楼',
+        coord: '30.512°N 103.992°E · 禁入区',
+        x: -158, z: 154, y: 24,
+        camDist: 78, camYaw: 0.75, camPitch: 0.44,
+        chars: ['孟津（地产销售经理）', '宋佳妮（自由译员）'],
+        desc: '远离金融城繁华的西南荒地，七栋黑灰裸露的混凝土烂尾楼骨架矗立在荒草与死水中，两座锈死塔吊悬在半空。地下车库斜坡常年积满墨黑反光的死水，风穿过空洞楼层如泣如诉。',
+        hookLabel: '外资工程档案闭环',
+        hook: '孟津熟知这座早年外资拿地后连出事故的滞销鬼盘；宋佳妮熬夜翻译的旧英文工程图纸里，标注着地下三层有一片“无编号、已水泥封死”的诡异夹层。',
+        stopName: '临0路 · 锦澜地库B3（直达）',
+        stopRule: '【地库褶皱异常】站牌立在积水斜坡口。若看见水面倒影里站着穿西装或安全帽的人影，而你身后空无一人，立刻沿原路倒退离开。'
+      },
+      {
+        id: 'fold_se_ferry',
+        name: '锦江下游荒渡 · 黑瓦废祠',
+        subtitle: '湿冷河湾 / 0.04秒抽帧异常源头',
+        category: 'horror',
+        badge: '荒湾鬼影',
+        coord: '30.520°N 104.192°E · 浓雾区',
+        x: 164, z: 148, y: 11,
+        camDist: 64, camYaw: -0.75, camPitch: 0.42,
+        chars: ['沈书意（uu）', '彭宇（小艺）', '罗文博（小九）'],
+        desc: '锦江流出主城灯火尽头后的极偏荒湾。江水在这里变得漆黑迟缓，枯树与芦苇丛深处蜷缩着三间塌了半边脊的青砖黑瓦废祠和残破石码头，入夜后江雾刺骨。',
+        hookLabel: '古镇外景寒意',
+        hook: '罗文博曾带队到下游古镇边缘踩点，沈书意在荒码头附近触碰旧器物后莫名发冷；回公司后，彭宇在剪辑轨上发现 0.04 秒的单帧画面里，荒雾中多出了一道站在旧木站牌下的黑影。',
+        stopName: '渡口专线 · 落魂滩（雾天发车）',
+        stopRule: '【镜头禁忌】切勿在浓雾中用长焦镜头对准废祠门口的旧木站牌连拍——取景器里多出来的人，会顺着对焦距离一步步靠近。'
+      }
+    ];
+
+    // Load saved custom landmarks if any
+    let landmarks = [...DEFAULT_LANDMARKS];
+    try {
+      const saved = localStorage.getItem('chengdu_sandbox_custom_pins_v1');
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (Array.isArray(parsed)) landmarks = [...DEFAULT_LANDMARKS, ...parsed];
+      }
+    } catch (_) {}
+
+    // =========================================================================
+    // 2. SEEDED RNG & MATRIX / VECTOR MATH
+    // =========================================================================
+    let rngState = 20260301;
+    function rand() {
+      rngState = (rngState * 1664525 + 1013904223) >>> 0;
+      return rngState / 4294967296;
+    }
+    function clamp(v, lo, hi) { return v < lo ? lo : (v > hi ? hi : v); }
+    function lerp(a, b, t) { return a + (b - a) * t; }
+    function smoothstep(e0, e1, x) {
+      const t = clamp((x - e0) / (e1 - e0), 0, 1);
+      return t * t * (3 - 2 * t);
+    }
+
+    const Mat4 = {
+      create() { return new Float32Array(16); },
+      perspective(out, fovy, aspect, near, far) {
+        const f = 1.0 / Math.tan(fovy / 2);
+        out.fill(0);
+        out[0] = f / aspect;
+        out[5] = f;
+        out[10] = (far + near) / (near - far);
+        out[11] = -1;
+        out[14] = (2 * far * near) / (near - far);
+        return out;
+      },
+      ortho(out, l, r, b, t, n, f) {
+        out.fill(0);
+        out[0] = 2 / (r - l);
+        out[5] = 2 / (t - b);
+        out[10] = -2 / (f - n);
+        out[12] = -(r + l) / (r - l);
+        out[13] = -(t + b) / (t - b);
+        out[14] = -(f + n) / (f - n);
+        out[15] = 1;
+        return out;
+      },
+      lookAt(out, eye, center, up) {
+        let zx = eye[0] - center[0], zy = eye[1] - center[1], zz = eye[2] - center[2];
+        let len = Math.hypot(zx, zy, zz) || 1;
+        zx /= len; zy /= len; zz /= len;
+        let xx = up[1] * zz - up[2] * zy;
+        let xy = up[2] * zx - up[0] * zz;
+        let xz = up[0] * zy - up[1] * zx;
+        len = Math.hypot(xx, xy, xz) || 1;
+        xx /= len; xy /= len; xz /= len;
+        const yx = zy * xz - zz * xy;
+        const yy = zz * xx - zx * xz;
+        const yz = zx * xy - zy * xx;
+        out[0] = xx; out[1] = yx; out[2] = zx; out[3] = 0;
+        out[4] = xy; out[5] = yy; out[6] = zy; out[7] = 0;
+        out[8] = xz; out[9] = yz; out[10] = zz; out[11] = 0;
+        out[12] = -(xx * eye[0] + xy * eye[1] + xz * eye[2]);
+        out[13] = -(yx * eye[0] + yy * eye[1] + yz * eye[2]);
+        out[14] = -(zx * eye[0] + zy * eye[1] + zz * eye[2]);
+        out[15] = 1;
+        return out;
+      },
+      multiply(out, a, b) {
+        const res = new Float32Array(16);
+        for (let c = 0; c < 4; c++) {
+          for (let r = 0; r < 4; r++) {
+            res[c * 4 + r] =
+              a[0 * 4 + r] * b[c * 4 + 0] +
+              a[1 * 4 + r] * b[c * 4 + 1] +
+              a[2 * 4 + r] * b[c * 4 + 2] +
+              a[3 * 4 + r] * b[c * 4 + 3];
+          }
+        }
+        out.set(res);
+        return out;
+      },
+      invert(out, m) {
+        const a00 = m[0], a01 = m[1], a02 = m[2], a03 = m[3];
+        const a10 = m[4], a11 = m[5], a12 = m[6], a13 = m[7];
+        const a20 = m[8], a21 = m[9], a22 = m[10], a23 = m[11];
+        const a30 = m[12], a31 = m[13], a32 = m[14], a33 = m[15];
+        const b00 = a00 * a11 - a01 * a10, b01 = a00 * a12 - a02 * a10;
+        const b02 = a00 * a13 - a03 * a10, b03 = a01 * a12 - a02 * a11;
+        const b04 = a01 * a13 - a03 * a11, b05 = a02 * a13 - a03 * a12;
+        const b06 = a20 * a31 - a21 * a30, b07 = a20 * a32 - a22 * a30;
+        const b08 = a20 * a33 - a23 * a30, b09 = a21 * a32 - a22 * a31;
+        const b10 = a21 * a33 - a23 * a31, b11 = a22 * a33 - a23 * a32;
+        let det = b00 * b11 - b01 * b10 + b02 * b09 + b03 * b08 - b04 * b07 + b05 * b06;
+        if (!det) return null;
+        det = 1.0 / det;
+        out[0] = (a11 * b11 - a12 * b10 + a13 * b09) * det;
+        out[1] = (a02 * b10 - a01 * b11 - a03 * b09) * det;
+        out[2] = (a31 * b05 - a32 * b04 + a33 * b03) * det;
+        out[3] = (a22 * b04 - a21 * b05 - a23 * b03) * det;
+        out[4] = (a12 * b08 - a10 * b11 - a13 * b07) * det;
+        out[5] = (a00 * b11 - a02 * b08 + a03 * b07) * det;
+        out[6] = (a32 * b02 - a30 * b05 - a33 * b01) * det;
+        out[7] = (a20 * b05 - a22 * b02 + a23 * b01) * det;
+        out[8] = (a10 * b10 - a11 * b08 + a13 * b06) * det;
+        out[9] = (a01 * b08 - a00 * b10 - a03 * b06) * det;
+        out[10] = (a30 * b04 - a31 * b02 + a33 * b00) * det;
+        out[11] = (a21 * b02 - a20 * b04 - a23 * b00) * det;
+        out[12] = (a11 * b07 - a10 * b09 - a12 * b06) * det;
+        out[13] = (a00 * b09 - a01 * b07 + a02 * b06) * det;
+        out[14] = (a31 * b01 - a30 * b03 - a32 * b00) * det;
+        out[15] = (a20 * b03 - a21 * b01 + a22 * b00) * det;
+        return out;
+      }
+    };
+
+    // =========================================================================
+    // 3. CHENGDU SPATIAL GEOMETRY HELPERS (River, Roads, Parks, Horror Darkness)
+    // =========================================================================
+    // Jinjiang Main Curve (Fu River from NW through Anshun Bridge down to SE Lonely Ferry)
+    const RIVER_MAIN = [
+      [-218, -110], [-160, -96], [-108, -76], [-58, -52],
+      [-10, -40], [26, -24], [52, 4], [74, 48],
+      [104, 92], [142, 134], [176, 162], [220, 186]
+    ];
+    // Nan River tributary merging at Anshun / Hejiangting (26, -24)
+    const RIVER_NAN = [
+      [-125, 22], [-84, 8], [-44, -2], [-6, -12], [26, -24]
+    ];
+
+    function distToSegment(px, pz, ax, az, bx, bz) {
+      const dx = bx - ax, dz = bz - az;
+      const len2 = dx * dx + dz * dz || 1;
+      const t = clamp(((px - ax) * dx + (pz - az) * dz) / len2, 0, 1);
+      return Math.hypot(px - (ax + t * dx), pz - (az + t * dz));
+    }
+    function distToPolyline(px, pz, pts) {
+      let best = 1e9;
+      for (let i = 0; i < pts.length - 1; i++) {
+        const d = distToSegment(px, pz, pts[i][0], pts[i][1], pts[i + 1][0], pts[i + 1][1]);
+        if (d < best) best = d;
+      }
+      return best;
+    }
+
+    function isInWater(x, z, pad = 0) {
+      if (distToPolyline(x, z, RIVER_MAIN) < 9.5 + pad) return true;
+      if (distToPolyline(x, z, RIVER_NAN) < 6.2 + pad) return true;
+      // Jiaozi Park Lake
+      const dx = (x + 56) / (21 + pad), dz = (z - 104) / (15 + pad);
+      if (dx * dx + dz * dz < 1) return true;
+      return false;
+    }
+
+    function horrorFactorAt(x, z) {
+      let f = 0;
+      for (const hz of HORROR_ZONES) {
+        const d = Math.hypot(x - hz.x, z - hz.z);
+        const k = 1 - smoothstep(hz.r * 0.42, hz.r * 1.15, d);
+        if (k > f) f = k;
+      }
+      return f;
+    }
+
+    function isOnMainRoad(x, z, pad = 0) {
+      // Tianfu Ave (Central North-South Axis, x = -12)
+      if (Math.abs(x + 12) < 6.5 + pad && z > -165 && z < 195) return true;
+      // Shudu Ave / East-West main arterial (z = -36)
+      if (Math.abs(z + 36) < 5.5 + pad && x > -155 && x < 165) return true;
+      // Jiaozi Ave (z = 94)
+      if (Math.abs(z - 94) < 5.5 + pad && x > -115 && x < 115) return true;
+      // Ring Road (rounded rectangle around core: rx=104, rz=112)
+      const rx = 106, rz = 112;
+      const cx = x, cz = z - 8;
+      const dRing = Math.abs(Math.pow(Math.pow(Math.abs(cx / rx), 3.6) + Math.pow(Math.abs(cz / rz), 3.6), 1 / 3.6) - 1);
+      if (dRing < (4.8 + pad) / 108) return true;
+      // Secondary grid avenues inside city core
+      if (Math.abs(x) < 102 && Math.abs(z - 8) < 108) {
+        if (Math.abs(x - 48) < 3.4 + pad || Math.abs(x + 62) < 3.4 + pad) return true;
+        if (Math.abs(z - 42) < 3.4 + pad || Math.abs(z + 82) < 3.4 + pad || Math.abs(z - 146) < 3.8 + pad) return true;
+      }
+      // Dead-end dark spurs into the 4 horror zones
+      if (distToSegment(x, z, -104, -102, -152, -162) < 3.8 + pad) return true;
+      if (distToSegment(x, z, 102, -94, 166, -148) < 3.5 + pad) return true;
+      if (distToSegment(x, z, -96, 114, -158, 156) < 3.8 + pad) return true;
+      if (distToSegment(x, z, 96, 112, 160, 146) < 3.2 + pad) return true;
+      return false;
+    }
+
+    function isInPark(x, z) {
+      // Jiaozi Park
+      if (Math.hypot(x + 56, z - 104) < 34) return true;
+      // SCU Wangjiang green campus core
+      if (x > -52 && x < -20 && z > 2 && z < 30) return true;
+      // Riverside green corridor (core only, not horror ferry)
+      if (x < 105 && distToPolyline(x, z, RIVER_MAIN) < 17) return true;
+      if (distToPolyline(x, z, RIVER_NAN) < 12) return true;
+      return false;
+    }
+
+    // =========================================================================
+    // 4. WEBGL2 CONTEXT & SHADER COMPILATION
+    // =========================================================================
+    const canvas = document.getElementById('glCanvas');
+    const gl = canvas.getContext('webgl2', { antialias: true, powerPreference: 'high-performance' });
+    if (!gl) {
+      document.body.innerHTML = '<div style="padding:40px;color:#fff;font-size:15px;">当前浏览器不支持 WebGL2，无法渲染三维城市沙盘。</div>';
+      return;
+    }
+
+    function compileShader(type, src) {
+      const s = gl.createShader(type);
+      gl.shaderSource(s, src);
+      gl.compileShader(s);
+      if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) {
+        console.error('Shader error:', gl.getShaderInfoLog(s), src);
+        throw new Error(gl.getShaderInfoLog(s));
+      }
+      return s;
+    }
+    function createProgram(vsSrc, fsSrc) {
+      const p = gl.createProgram();
+      gl.attachShader(p, compileShader(gl.VERTEX_SHADER, vsSrc));
+      gl.attachShader(p, compileShader(gl.FRAGMENT_SHADER, fsSrc));
+      gl.linkProgram(p);
+      if (!gl.getProgramParameter(p, gl.LINK_STATUS)) {
+        console.error('Program link error:', gl.getProgramInfoLog(p));
+        throw new Error(gl.getProgramInfoLog(p));
+      }
+      return p;
+    }
+
+    // --- SHADER 1: SHADOW DEPTH PASS (Instanced) ---
+    const shadowVS = `#version 300 es
+      precision highp float;
+      layout(location=0) in vec3 aPos;
+      layout(location=3) in vec4 aInstPos;   // x, yBase, z, rotY
+      layout(location=4) in vec4 aInstScale; // w, h, d, style
+      uniform mat4 uLightVP;
+      void main() {
+        float c = cos(aInstPos.w), s = sin(aInstPos.w);
+        vec3 p = aPos * aInstScale.xyz;
+        vec3 wp = vec3(p.x * c - p.z * s + aInstPos.x, p.y + aInstPos.y, p.x * s + p.z * c + aInstPos.z);
+        gl_Position = uLightVP * vec4(wp, 1.0);
+      }
+    `;
+    const shadowFS = `#version 300 es
+      precision highp float;
+      void main() {}
+    `;
+
+    // --- SHADER 2: INSTANCED ARCHITECTURE & LANDMARKS (With PCF Shadows + Procedural Windows + Horror Grime) ---
+    const bldgVS = `#version 300 es
+      precision highp float;
+      layout(location=0) in vec3 aPos;
+      layout(location=1) in vec3 aNormal;
+      layout(location=2) in vec2 aUV;
+      layout(location=3) in vec4 aInstPos;   // x, yBase, z, rotY
+      layout(location=4) in vec4 aInstScale; // w, h, d, style
+      layout(location=5) in vec4 aInstColor; // r, g, b, seed
+
+      uniform mat4 uVP;
+      uniform mat4 uLightVP;
+
+      out vec3 vWorldPos;
+      out vec3 vNormal;
+      out vec3 vLocalScaled;
+      out vec4 vLightSpace;
+      out vec4 vColor;
+      out float vStyle;
+      out vec3 vScale;
+
+      void main() {
+        float c = cos(aInstPos.w), s = sin(aInstPos.w);
+        vec3 ls = aPos * aInstScale.xyz;
+        vec3 wp = vec3(ls.x * c - ls.z * s + aInstPos.x, ls.y + aInstPos.y, ls.x * s + ls.z * c + aInstPos.z);
+        vec3 wn = normalize(vec3(aNormal.x * c - aNormal.z * s, aNormal.y, aNormal.x * s + aNormal.z * c));
+        vWorldPos = wp;
+        vNormal = wn;
+        vLocalScaled = ls;
+        vLightSpace = uLightVP * vec4(wp, 1.0);
+        vColor = aInstColor;
+        vStyle = aInstScale.w;
+        vScale = aInstScale.xyz;
+        gl_Position = uVP * vec4(wp, 1.0);
+      }
+    `;
+
+    const bldgFS = `#version 300 es
+      precision highp float;
+      in vec3 vWorldPos;
+      in vec3 vNormal;
+      in vec3 vLocalScaled;
+      in vec4 vLightSpace;
+      in vec4 vColor;
+      in float vStyle;
+      in vec3 vScale;
+
+      uniform sampler2D uShadowMap;
+      uniform vec3 uSunDir;
+      uniform vec3 uSunColor;
+      uniform vec3 uSkyAmbient;
+      uniform vec3 uGroundAmbient;
+      uniform vec3 uFogColor;
+      uniform float uFogDensity;
+      uniform vec3 uCamPos;
+      uniform float uNightFactor;
+      uniform float uFoldMode;
+      uniform float uTime;
+      uniform vec3 uHorrorPos[4];
+
+      out vec4 fragColor;
+
+      float hash21(vec2 p) {
+        p = fract(p * vec2(123.34, 456.21));
+        p += dot(p, p + 45.32);
+        return fract(p.x * p.y);
+      }
+
+      float calcShadow(vec4 lsPos, vec3 n) {
+        vec3 proj = lsPos.xyz / lsPos.w * 0.5 + 0.5;
+        if (proj.z > 0.999 || proj.x < 0.0 || proj.x > 1.0 || proj.y < 0.0 || proj.y > 1.0) return 1.0;
+        float bias = max(0.0018 * (1.0 - dot(n, uSunDir)), 0.00055);
+        float texel = 1.0 / 2048.0;
+        float shadow = 0.0;
+        for (int x = -1; x <= 1; x++) {
+          for (int y = -1; y <= 1; y++) {
+            float d = texture(uShadowMap, proj.xy + vec2(float(x), float(y)) * texel).r;
+            shadow += (proj.z - bias > d) ? 0.0 : 1.0;
+          }
+        }
+        return shadow / 9.0;
+      }
+
+      void main() {
+        vec3 N = normalize(vNormal);
+        vec3 V = normalize(uCamPos - vWorldPos);
+        float isRoof = step(0.75, N.y);
+        float style = floor(vStyle + 0.5);
+
+        // Style 7: Emissive elements (streetlamps, Twin Tower accents, Jiaozi Ring, Ghost Bus Stops!)
+        if (style == 7.0) {
+          float seed = vColor.a;
+          vec3 col = vColor.rgb;
+          float boost = 1.0;
+          // Negative seed marks eerie flickering ghost bus stop sign or ghost bus!
+          if (seed < 0.0) {
+            float t = uTime * 3.7 + abs(seed) * 19.0;
+            float flick = 0.88 + 0.12 * sin(t * 7.0);
+            float drop = step(0.06, fract(sin(floor(uTime * 11.0 + abs(seed)*7.0) * 91.7) * 43758.5));
+            flick *= mix(0.22, 1.0, drop);
+            float vis = max(uNightFactor * 1.15, uFoldMode);
+            boost = mix(0.55, 2.35, clamp(vis, 0.0, 1.0)) * flick;
+            col *= boost;
+          } else {
+            // Regular architectural/street lights
+            float vis = mix(0.28, 1.85, uNightFactor);
+            if (seed > 0.85) vis = mix(0.65, 2.1, uNightFactor); // headlights / beacons
+            col *= vis;
+          }
+          float dist = length(uCamPos - vWorldPos);
+          float fogF = 1.0 - exp(-pow(dist * uFogDensity * 0.7, 1.6));
+          fragColor = vec4(mix(col, uFogColor, clamp(fogF, 0.0, 0.85)), 1.0);
+          return;
+        }
+
+        // Base material albedo
+        vec3 baseCol = vColor.rgb;
+        if (isRoof > 0.5) {
+          baseCol *= 0.84;
+          // Subtle rooftop parapet rim
+          vec2 edge = abs(vLocalScaled.xz) / max(vScale.xz * 0.5, vec2(0.01));
+          float rim = smoothstep(0.86, 0.96, max(edge.x, edge.y));
+          baseCol = mix(baseCol, baseCol * 1.16, rim);
+        }
+
+        vec3 emissive = vec3(0.0);
+        float specStrength = 0.12;
+        float shininess = 24.0;
+
+        // Procedural facade windows for architectural styles 0..5
+        if (isRoof < 0.5 && style <= 5.5) {
+          float horizCoord = (abs(N.x) > 0.5) ? vLocalScaled.z : vLocalScaled.x;
+          float vertCoord = vLocalScaled.y;
+
+          if (style == 0.0 || style == 2.0) {
+            // Residential / Old Chengdu Brick
+            float wx = fract(horizCoord * 0.58 + 0.5);
+            float wy = fract(vertCoord * 0.42);
+            float inWin = step(0.18, wx) * step(wx, 0.82) * step(0.26, wy) * step(wy, 0.78);
+            inWin *= step(1.2, vertCoord) * step(vertCoord, vScale.y - 0.6);
+            vec2 cid = vec2(floor(horizCoord * 0.58 + vColor.a * 40.0), floor(vertCoord * 0.42));
+            float r = hash21(cid);
+
+            vec3 winDay = mix(vec3(0.24, 0.32, 0.40), vec3(0.16, 0.22, 0.28), r);
+            baseCol = mix(baseCol, winDay, inWin * 0.78);
+            specStrength = mix(0.08, 0.45, inWin);
+
+            // Night apartment lights (warm cozy mix)
+            float litThresh = (style == 2.0) ? 0.74 : 0.62;
+            float isLit = step(litThresh, r) * inWin;
+            vec3 warmTint = mix(vec3(1.0, 0.76, 0.44), vec3(0.95, 0.92, 0.84), hash21(cid + 13.7));
+            emissive += warmTint * isLit * uNightFactor * 1.15;
+          } else if (style == 1.0 || style == 3.0) {
+            // Modern Glass Office / Financial City Twin Towers
+            float wx = fract(horizCoord * 0.68);
+            float wy = fract(vertCoord * 0.48);
+            float mullion = step(0.08, wx) * step(0.14, wy);
+            vec2 cid = vec2(floor(horizCoord * 0.68 + vColor.a * 31.0), floor(vertCoord * 0.48));
+            float r = hash21(cid);
+            vec3 glassTint = (style == 3.0) ? vec3(0.16, 0.24, 0.33) : vec3(0.22, 0.31, 0.41);
+            vec3 skyRefl = mix(uFogColor, uSkyAmbient * 1.35, clamp(N.y * 0.5 + 0.5, 0.0, 1.0));
+            float fresnel = pow(1.0 - max(dot(N, V), 0.0), 3.0);
+            baseCol = mix(baseCol * 0.65, mix(glassTint, skyRefl, 0.35 + fresnel * 0.45), mullion);
+            specStrength = 0.75 * mullion;
+            shininess = 64.0;
+
+            float floorLit = step(0.55, hash21(vec2(cid.y, floor(vColor.a * 99.0)))) * step(0.35, r);
+            vec3 offCol = mix(vec3(0.75, 0.88, 1.0), vec3(1.0, 0.86, 0.62), hash21(cid + 7.1));
+            emissive += offCol * mullion * floorLit * uNightFactor * 0.95;
+
+            // Twin Towers subtle media facade horizontal light ribbons at night
+            if (style == 3.0) {
+              float band = smoothstep(0.84, 0.96, sin(vertCoord * 0.35 - uTime * 0.75) * 0.5 + 0.5);
+              float rib = smoothstep(0.78, 0.92, fract(vertCoord * 0.24));
+              vec3 ledCol = mix(vec3(0.95, 0.72, 0.36), vec3(0.45, 0.78, 0.96), 0.5 + 0.5 * sin(uTime * 0.2 + vertCoord * 0.05));
+              emissive += ledCol * (0.28 + 0.55 * band) * rib * uNightFactor * 0.9;
+            }
+          } else if (style == 4.0) {
+            // Unfinished Concrete Ruin (烂尾楼): dark skeletal concrete slabs + hollow black cavities!
+            float wy = fract(vertCoord * 0.36);
+            float wx = fract(horizCoord * 0.34);
+            float cavity = step(0.18, wy) * step(wy, 0.84) * step(0.14, wx) * step(wx, 0.86);
+            cavity *= step(0.6, vertCoord) * step(vertCoord, vScale.y - 0.5);
+            baseCol = mix(baseCol, vec3(0.03, 0.035, 0.04), cavity * 0.94);
+            specStrength = 0.02;
+          } else if (style == 5.0) {
+            // Abandoned Horror Industrial / Ruined Shed: grime & dead dark windows
+            float grime = hash21(floor(vec2(horizCoord, vertCoord) * 0.65));
+            baseCol *= (0.76 + grime * 0.24);
+            float wx = fract(horizCoord * 0.45);
+            float wy = fract(vertCoord * 0.38);
+            float win = step(0.24, wx) * step(wx, 0.76) * step(0.32, wy) * step(wy, 0.74) * step(1.0, vertCoord);
+            baseCol = mix(baseCol, vec3(0.03, 0.04, 0.045), win * 0.92);
+            // Very rare eerie dead-cold flicker inside a single broken window in Fold mode / deep night
+            vec2 cid = vec2(floor(horizCoord * 0.45), floor(vertCoord * 0.38));
+            float haunt = step(0.965, hash21(cid + vColor.a * 53.0)) * win;
+            emissive += vec3(0.38, 0.78, 0.68) * haunt * max(uNightFactor, uFoldMode) * 0.65;
+          }
+        }
+
+        // Ground Contact Ambient Occlusion (makes architectural models look crisp & grounded!)
+        float ao = mix(0.62, 1.0, smoothstep(0.0, 3.2, vWorldPos.y));
+
+        // Lighting
+        float ndotl = max(dot(N, uSunDir), 0.0);
+        float sh = (ndotl > 0.01) ? calcShadow(vLightSpace, N) : 0.0;
+        vec3 hemi = mix(uGroundAmbient, uSkyAmbient, N.y * 0.5 + 0.5);
+        vec3 diffuse = (hemi * ao) + (uSunColor * ndotl * mix(0.25, 1.0, sh));
+
+        vec3 H = normalize(uSunDir + V);
+        float spec = pow(max(dot(N, H), 0.0), shininess) * specStrength * sh * (1.0 - uNightFactor * 0.7);
+
+        vec3 lit = baseCol * diffuse + uSunColor * spec + emissive;
+
+        // Subtle localized eerie cold cyan glow near the 4 Non-existent Bus Stops!
+        float horrorGlowVis = max(uNightFactor * 0.95, uFoldMode * 1.1);
+        float localMist = 0.0;
+        for (int i = 0; i < 4; i++) {
+          vec3 hp = uHorrorPos[i];
+          float d = length(vWorldPos - hp);
+          float att = 1.0 / (1.0 + d * d * 0.0045);
+          float flick = 0.85 + 0.15 * sin(uTime * 6.5 + float(i) * 3.1);
+          lit += vec3(0.18, 0.56, 0.48) * att * horrorGlowVis * flick * 1.35;
+          // Localized cold damp horror fog around each secluded blind spot
+          float d2 = length(vWorldPos.xz - hp.xz);
+          localMist = max(localMist, (1.0 - smoothstep(14.0, 62.0, d2)) * clamp(1.0 - vWorldPos.y / 26.0, 0.0, 1.0));
+        }
+
+        // Fold mode desaturates downtown slightly & amplifies dread in horror corners
+        if (uFoldMode > 0.01) {
+          float lum = dot(lit, vec3(0.299, 0.587, 0.114));
+          lit = mix(lit, mix(vec3(lum), lit * vec3(0.75, 0.88, 0.88), 0.45), uFoldMode * 0.55);
+        }
+
+        // Distance + Localized Horror Fog
+        float dist = length(uCamPos - vWorldPos);
+        float fogF = 1.0 - exp(-pow(dist * uFogDensity, 1.55));
+        vec3 eerieFogCol = mix(vec3(0.16, 0.22, 0.23), vec3(0.04, 0.09, 0.09), uNightFactor);
+        lit = mix(lit, eerieFogCol, localMist * mix(0.22, 0.62, max(uNightFactor, uFoldMode)));
+        vec3 finalCol = mix(lit, uFogColor, clamp(fogF, 0.0, 0.96));
+
+        fragColor = vec4(finalCol, 1.0);
+      }
+    `;
+
+    // --- SHADER 3: GROUND SLAB + PROCEDURAL TEXTURE + SHADOWS + WATER ---
+    const groundVS = `#version 300 es
+      precision highp float;
+      layout(location=0) in vec3 aPos;
+      layout(location=1) in vec3 aNormal;
+      layout(location=2) in vec2 aUV;
+      uniform mat4 uVP;
+      uniform mat4 uLightVP;
+      out vec3 vWorldPos;
+      out vec3 vNormal;
+      out vec2 vUV;
+      out vec4 vLightSpace;
+      void main() {
+        vWorldPos = aPos;
+        vNormal = aNormal;
+        vUV = aUV;
+        vLightSpace = uLightVP * vec4(aPos, 1.0);
+        gl_Position = uVP * vec4(aPos, 1.0);
+      }
+    `;
+
+    const groundFS = `#version 300 es
+      precision highp float;
+      in vec3 vWorldPos;
+      in vec3 vNormal;
+      in vec2 vUV;
+      in vec4 vLightSpace;
+
+      uniform sampler2D uGroundTex;
+      uniform sampler2D uShadowMap;
+      uniform vec3 uSunDir;
+      uniform vec3 uSunColor;
+      uniform vec3 uSkyAmbient;
+      uniform vec3 uGroundAmbient;
+      uniform vec3 uFogColor;
+      uniform float uFogDensity;
+      uniform vec3 uCamPos;
+      uniform float uNightFactor;
+      uniform float uFoldMode;
+      uniform float uTime;
+      uniform float uShowRoads;
+      uniform vec3 uHorrorPos[4];
+      uniform int uPassType; // 0 = ground top, 1 = plinth side, 2 = water, 3 = outer void sea
+
+      out vec4 fragColor;
+
+      float calcShadow(vec4 lsPos) {
+        vec3 proj = lsPos.xyz / lsPos.w * 0.5 + 0.5;
+        if (proj.z > 0.999 || proj.x < 0.0 || proj.x > 1.0 || proj.y < 0.0 || proj.y > 1.0) return 1.0;
+        float texel = 1.0 / 2048.0;
+        float shadow = 0.0;
+        for (int x = -1; x <= 1; x++) {
+          for (int y = -1; y <= 1; y++) {
+            float d = texture(uShadowMap, proj.xy + vec2(float(x), float(y)) * texel).r;
+            shadow += (proj.z - 0.0009 > d) ? 0.0 : 1.0;
+          }
+        }
+        return shadow / 9.0;
+      }
+
+      void main() {
+        vec3 N = normalize(vNormal);
+        vec3 V = normalize(uCamPos - vWorldPos);
+        float dist = length(uCamPos - vWorldPos);
+
+        if (uPassType == 3) {
+          // Outer atmospheric sea/horizon below diorama slab
+          vec3 sea = mix(vec3(0.08, 0.14, 0.21), vec3(0.02, 0.04, 0.06), uNightFactor);
+          float fogF = 1.0 - exp(-pow(dist * uFogDensity * 1.15, 1.3));
+          fragColor = vec4(mix(sea, uFogColor, clamp(fogF, 0.0, 1.0)), 1.0);
+          return;
+        }
+
+        if (uPassType == 1) {
+          // Architectural diorama slab edge
+          vec3 slab = mix(vec3(0.24, 0.27, 0.31), vec3(0.08, 0.10, 0.13), uNightFactor);
+          float shade = 0.65 + 0.35 * max(dot(N, uSunDir), 0.0);
+          float fogF = 1.0 - exp(-pow(dist * uFogDensity, 1.55));
+          fragColor = vec4(mix(slab * shade, uFogColor, clamp(fogF, 0.0, 0.96)), 1.0);
+          return;
+        }
+
+        float sh = calcShadow(vLightSpace);
+
+        if (uPassType == 2) {
+          // Animated Jinjiang River & Lake Water
+          float wave = sin(vWorldPos.x * 0.42 + uTime * 1.6) * cos(vWorldPos.z * 0.38 - uTime * 1.2) * 0.04;
+          vec3 wN = normalize(vec3(wave, 1.0, wave * 0.8));
+          float fresnel = pow(1.0 - max(dot(wN, V), 0.0), 3.0);
+          // Murkier near SE lonely ferry
+          float murky = smoothstep(75.0, 165.0, vWorldPos.x) * smoothstep(75.0, 165.0, vWorldPos.z);
+          vec3 deepCol = mix(vec3(0.14, 0.29, 0.36), vec3(0.04, 0.08, 0.11), uNightFactor);
+          deepCol = mix(deepCol, vec3(0.04, 0.07, 0.065), murky * 0.78);
+          vec3 skyRef = mix(uFogColor * 0.95, uSkyAmbient * 1.2, 0.5);
+          vec3 col = mix(deepCol, skyRef, 0.25 + fresnel * 0.55);
+
+          vec3 H = normalize(uSunDir + V);
+          float spec = pow(max(dot(wN, H), 0.0), 96.0) * (1.0 - uNightFactor * 0.6) * sh;
+          col += uSunColor * spec * 0.85;
+
+          // Warm golden river shimmer near Anshun Corridor Bridge at night
+          float dBridge = length(vWorldPos.xz - vec2(26.0, -24.0));
+          float bShimmer = exp(-dBridge * 0.065) * (0.7 + 0.3 * sin(vWorldPos.z * 1.8 + uTime * 3.0));
+          col += vec3(1.0, 0.72, 0.34) * bShimmer * uNightFactor * 0.75;
+
+          float fogF = 1.0 - exp(-pow(dist * uFogDensity, 1.55));
+          fragColor = vec4(mix(col, uFogColor, clamp(fogF, 0.0, 0.95)), 0.94);
+          return;
+        }
+
+        // Ground top surface
+        vec3 tex = texture(uGroundTex, vUV).rgb;
+        if (uShowRoads < 0.5) {
+          // Soften road contrast when road layer is toggled off
+          tex = mix(tex, vec3(0.68, 0.70, 0.69), 0.42);
+        }
+
+        float ndotl = max(dot(N, uSunDir), 0.0);
+        vec3 lit = tex * (uSkyAmbient * 0.85 + uSunColor * ndotl * mix(0.32, 1.0, sh));
+
+        // Night warm urban road ambient bounce in core only
+        float coreDist = length(vWorldPos.xz);
+        float coreGlow = (1.0 - smoothstep(85.0, 155.0, coreDist)) * uNightFactor;
+        lit += vec3(0.14, 0.11, 0.07) * coreGlow * 0.35;
+
+        // Eerie cold bus-stop pools & localized damp mist in the 4 secluded horror corners
+        float horrorGlowVis = max(uNightFactor * 1.05, uFoldMode * 1.15);
+        float localMist = 0.0;
+        for (int i = 0; i < 4; i++) {
+          vec3 hp = uHorrorPos[i];
+          float d = length(vWorldPos.xz - hp.xz);
+          float pool = exp(-d * 0.11);
+          float flick = 0.82 + 0.18 * sin(uTime * 7.2 + float(i) * 4.3);
+          lit += vec3(0.20, 0.65, 0.55) * pool * horrorGlowVis * flick * 1.25;
+          // Eerie dashed ring indicator in Fold mode
+          if (uFoldMode > 0.05) {
+            float ring = smoothstep(1.2, 0.0, abs(d - 22.0));
+            lit += vec3(0.30, 0.82, 0.70) * ring * uFoldMode * 0.42;
+          }
+          localMist = max(localMist, 1.0 - smoothstep(16.0, 66.0, d));
+        }
+
+        vec3 eerieFogCol = mix(vec3(0.15, 0.21, 0.22), vec3(0.035, 0.08, 0.08), uNightFactor);
+        lit = mix(lit, eerieFogCol, localMist * mix(0.24, 0.66, max(uNightFactor, uFoldMode)));
+
+        float fogF = 1.0 - exp(-pow(dist * uFogDensity, 1.55));
+        fragColor = vec4(mix(lit, uFogColor, clamp(fogF, 0.0, 0.96)), 1.0);
+      }
+    `;
+
+    // --- SHADER 4: ATMOSPHERIC SKY DOME ---
+    const skyVS = `#version 300 es
+      precision highp float;
+      layout(location=0) in vec2 aPos;
+      out vec2 vNDC;
+      void main() {
+        vNDC = aPos;
+        gl_Position = vec4(aPos, 0.9999, 1.0);
+      }
+    `;
+    const skyFS = `#version 300 es
+      precision highp float;
+      in vec2 vNDC;
+      uniform mat4 uInvVP;
+      uniform vec3 uCamPos;
+      uniform vec3 uSunDir;
+      uniform vec3 uZenithColor;
+      uniform vec3 uHorizonColor;
+      uniform vec3 uGroundHorizonColor;
+      uniform float uNightFactor;
+      out vec4 fragColor;
+
+      float hash(vec2 p) {
+        return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);
+      }
+
+      void main() {
+        vec4 farPt = uInvVP * vec4(vNDC, 1.0, 1.0);
+        vec3 dir = normalize(farPt.xyz / farPt.w - uCamPos);
+        float h = dir.y;
+        vec3 col;
+        if (h >= 0.0) {
+          col = mix(uHorizonColor, uZenithColor, pow(clamp(h, 0.0, 1.0), 0.55));
+        } else {
+          col = mix(uHorizonColor, uGroundHorizonColor, clamp(-h * 4.5, 0.0, 1.0));
+        }
+        // Subtle sun / moon glow
+        float sunDot = max(dot(dir, uSunDir), 0.0);
+        vec3 discCol = mix(vec3(1.0, 0.91, 0.74), vec3(0.72, 0.84, 0.95), uNightFactor);
+        col += discCol * pow(sunDot, 28.0) * mix(0.45, 0.16, uNightFactor);
+        col += discCol * smoothstep(0.9982, 0.9994, sunDot) * 0.9;
+
+        // Faint stars at night
+        if (uNightFactor > 0.35 && h > 0.08) {
+          vec2 sc = floor(dir.xz / max(h + 0.15, 0.1) * 140.0);
+          float st = step(0.9965, hash(sc)) * (uNightFactor - 0.35) * 1.1;
+          col += vec3(0.78, 0.86, 0.96) * st * smoothstep(0.08, 0.35, h);
+        }
+        fragColor = vec4(col, 1.0);
+      }
+    `;
+
+    // --- SHADER 5: TRANSLUCENT LOCALIZED HORROR MIST SHEETS ---
+    const mistVS = `#version 300 es
+      precision highp float;
+      layout(location=0) in vec3 aPos;
+      layout(location=1) in vec2 aUV;
+      layout(location=2) in vec4 aInstPos; // x, y, z, scale
+      uniform mat4 uVP;
+      out vec2 vUV;
+      out float vSeed;
+      void main() {
+        vec3 wp = vec3(aPos.x * aInstPos.w + aInstPos.x, aInstPos.y, aPos.z * aInstPos.w + aInstPos.z);
+        vUV = aUV;
+        vSeed = aInstPos.x * 0.07 + aInstPos.z * 0.05;
+        gl_Position = uVP * vec4(wp, 1.0);
+      }
+    `;
+    const mistFS = `#version 300 es
+      precision highp float;
+      in vec2 vUV;
+      in float vSeed;
+      uniform float uTime;
+      uniform float uIntensity;
+      uniform float uNightFactor;
+      out vec4 fragColor;
+
+      float noise(vec2 p) {
+        vec2 i = floor(p), f = fract(p);
+        f = f * f * (3.0 - 2.0 * f);
+        float a = fract(sin(dot(i, vec2(127.1, 311.7))) * 43758.5);
+        float b = fract(sin(dot(i + vec2(1, 0), vec2(127.1, 311.7))) * 43758.5);
+        float c = fract(sin(dot(i + vec2(0, 1), vec2(127.1, 311.7))) * 43758.5);
+        float d = fract(sin(dot(i + vec2(1, 1), vec2(127.1, 311.7))) * 43758.5);
+        return mix(mix(a, b, f.x), mix(c, d, f.x), f.y);
+      }
+
+      void main() {
+        vec2 p = vUV * 2.0 - 1.0;
+        float r = length(p);
+        if (r > 1.0) discard;
+        float n = noise(vUV * 3.8 + vec2(uTime * 0.055 + vSeed, -uTime * 0.038)) * 0.65
+                + noise(vUV * 7.5 - vec2(uTime * 0.08, uTime * 0.04)) * 0.35;
+        float alpha = smoothstep(1.0, 0.18, r) * smoothstep(0.28, 0.85, n) * uIntensity;
+        vec3 col = mix(vec3(0.45, 0.56, 0.54), vec3(0.14, 0.28, 0.26), uNightFactor);
+        fragColor = vec4(col, alpha);
+      }
+    `;
+
+    const progShadow = createProgram(shadowVS, shadowFS);
+    const progBldg = createProgram(bldgVS, bldgFS);
+    const progGround = createProgram(groundVS, groundFS);
+    const progSky = createProgram(skyVS, skyFS);
+    const progMist = createProgram(mistVS, mistFS);
+
+    // =========================================================================
+    // 5. SHADOW MAP FRAMEBUFFER (2048x2048)
+    // =========================================================================
+    const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    const SHADOW_RES = isIOS ? 1024 : 2048;
+    const shadowTex = gl.createTexture();
+    gl.bindTexture(gl.TEXTURE_2D, shadowTex);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.DEPTH_COMPONENT24, SHADOW_RES, SHADOW_RES, 0, gl.DEPTH_COMPONENT, gl.UNSIGNED_INT, null);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+
+    const shadowFBO = gl.createFramebuffer();
+    gl.bindFramebuffer(gl.FRAMEBUFFER, shadowFBO);
+    gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.TEXTURE_2D, shadowTex, 0);
+    gl.drawBuffers([gl.NONE]);
+    gl.readBuffer(gl.NONE);
+    let shadowsEnabled = gl.checkFramebufferStatus(gl.FRAMEBUFFER) === gl.FRAMEBUFFER_COMPLETE;
+    if (!shadowsEnabled) {
+      gl.bindTexture(gl.TEXTURE_2D, shadowTex);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.DEPTH_COMPONENT16, SHADOW_RES, SHADOW_RES, 0, gl.DEPTH_COMPONENT, gl.UNSIGNED_SHORT, null);
+      shadowsEnabled = gl.checkFramebufferStatus(gl.FRAMEBUFFER) === gl.FRAMEBUFFER_COMPLETE;
+    }
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+
+    // =========================================================================
+    // 6. PROCEDURAL 2048x2048 CHENGDU GROUND TEXTURE
+    // =========================================================================
+    function createChengduGroundTexture() {
+      const S = 2048;
+      const c = document.createElement('canvas');
+      c.width = S; c.height = S;
+      const ctx = c.getContext('2d');
+      const toPx = (w) => ((w + WORLD_HALF) / WORLD_SIZE) * S;
+      const toLen = (w) => (w / WORLD_SIZE) * S;
+
+      // 1. Base Chengdu urban concrete / light warm grey-stone ground
+      ctx.fillStyle = '#c4c7c3';
+      ctx.fillRect(0, 0, S, S);
+
+      // Subtle urban block variation grid
+      for (let gx = -210; gx < 210; gx += 26) {
+        for (let gz = -210; gz < 210; gz += 26) {
+          const shade = 186 + Math.floor(rand() * 20);
+          ctx.fillStyle = `rgb(${shade},${shade + 2},${shade - 2})`;
+          ctx.fillRect(toPx(gx), toPx(gz), toLen(24), toLen(24));
+        }
+      }
+
+      // 2. Lush Green Parks & Urban Greenery (Downtown + SCU + Jiaozi Park + Riverside)
+      // Jiaozi Park
+      const jpGrad = ctx.createRadialGradient(toPx(-56), toPx(104), toLen(8), toPx(-56), toPx(104), toLen(42));
+      jpGrad.addColorStop(0, '#5a9455');
+      jpGrad.addColorStop(0.75, '#6da464');
+      jpGrad.addColorStop(1, 'rgba(109,164,100,0)');
+      ctx.fillStyle = jpGrad;
+      ctx.beginPath(); ctx.arc(toPx(-56), toPx(104), toLen(42), 0, Math.PI * 2); ctx.fill();
+
+      // SCU Wangjiang Campus green grounds + athletic running track
+      ctx.fillStyle = '#6c9d64';
+      ctx.fillRect(toPx(-54), toPx(-2), toLen(36), toLen(34));
+      // Running Track oval at SCU
+      ctx.strokeStyle = '#b45a4a';
+      ctx.lineWidth = toLen(2.8);
+      ctx.beginPath();
+      ctx.ellipse(toPx(-34), toPx(22), toLen(6.5), toLen(4.0), 0, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.fillStyle = '#589650';
+      ctx.beginPath();
+      ctx.ellipse(toPx(-34), toPx(22), toLen(4.8), toLen(2.4), 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Riverside park ribbons (core city)
+      function strokePolyline(pts, width, color, dash = []) {
+        ctx.save();
+        ctx.strokeStyle = color;
+        ctx.lineWidth = toLen(width);
+        ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+        ctx.setLineDash(dash.map(toLen));
+        ctx.beginPath();
+        pts.forEach((p, idx) => idx === 0 ? ctx.moveTo(toPx(p[0]), toPx(p[1])) : ctx.lineTo(toPx(p[0]), toPx(p[1])));
+        ctx.stroke();
+        ctx.restore();
+      }
+      strokePolyline(RIVER_MAIN.slice(0, 9), 34, 'rgba(104, 154, 94, 0.72)');
+      strokePolyline(RIVER_NAN, 24, 'rgba(104, 154, 94, 0.72)');
+
+      // Dongjiao MCN Park plaza & brick tone
+      ctx.fillStyle = '#a9978c';
+      ctx.fillRect(toPx(68), toPx(-62), toLen(34), toLen(32));
+
+      // Financial City CBD sleek granite plaza
+      ctx.fillStyle = '#b4bcc2';
+      ctx.fillRect(toPx(-32), toPx(76), toLen(44), toLen(40));
+
+      // 3. DARK DESOLATE / EERIE WASTELAND IN THE 4 SECLUDED HORROR CORNERS!
+      for (const hz of HORROR_ZONES) {
+        const g = ctx.createRadialGradient(toPx(hz.x), toPx(hz.z), toLen(6), toPx(hz.x), toPx(hz.z), toLen(hz.r * 1.28));
+        g.addColorStop(0, '#2a302d');
+        g.addColorStop(0.55, '#3b423d');
+        g.addColorStop(0.85, '#686e68');
+        g.addColorStop(1, 'rgba(120,124,120,0)');
+        ctx.fillStyle = g;
+        ctx.beginPath();
+        ctx.arc(toPx(hz.x), toPx(hz.z), toLen(hz.r * 1.28), 0, Math.PI * 2);
+        ctx.fill();
+
+        // Muddy stagnant dark puddles / rubble patches
+        for (let k = 0; k < 14; k++) {
+          const ang = rand() * Math.PI * 2;
+          const rr = rand() * hz.r * 0.7;
+          ctx.fillStyle = k % 3 === 0 ? 'rgba(18, 28, 28, 0.75)' : 'rgba(54, 62, 52, 0.55)';
+          ctx.beginPath();
+          ctx.ellipse(toPx(hz.x + Math.cos(ang) * rr), toPx(hz.z + Math.sin(ang) * rr), toLen(3 + rand() * 8), toLen(2 + rand() * 6), rand() * 3, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+
+      // 4. Riverbed & Lake bed (underneath water shader)
+      strokePolyline(RIVER_MAIN, 21, '#4c6770');
+      strokePolyline(RIVER_NAN, 14, '#4c6770');
+      ctx.fillStyle = '#476570';
+      ctx.beginPath();
+      ctx.ellipse(toPx(-56), toPx(104), toLen(22), toLen(16), 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // 5. Crisp Road Network (Asphalt + White Dashed Lanes + Ring Road)
+      function drawRoad(x1, z1, x2, z2, w, color = '#4f565f', dashed = true) {
+        ctx.save();
+        ctx.strokeStyle = color;
+        ctx.lineWidth = toLen(w);
+        ctx.lineCap = 'butt';
+        ctx.beginPath(); ctx.moveTo(toPx(x1), toPx(z1)); ctx.lineTo(toPx(x2), toPx(z2)); ctx.stroke();
+        if (dashed) {
+          ctx.strokeStyle = 'rgba(235, 240, 244, 0.58)';
+          ctx.lineWidth = toLen(0.42);
+          ctx.setLineDash([toLen(2.5), toLen(2.5)]);
+          ctx.beginPath(); ctx.moveTo(toPx(x1), toPx(z1)); ctx.lineTo(toPx(x2), toPx(z2)); ctx.stroke();
+        }
+        ctx.restore();
+      }
+
+      // Ring Road (rounded superellipse path)
+      const ringPts = [];
+      for (let i = 0; i <= 96; i++) {
+        const a = (i / 96) * Math.PI * 2;
+        const ca = Math.cos(a), sa = Math.sin(a);
+        const rx = 106, rz = 112;
+        const x = Math.sign(ca) * Math.pow(Math.abs(ca), 0.55) * rx;
+        const z = Math.sign(sa) * Math.pow(Math.abs(sa), 0.55) * rz + 8;
+        ringPts.push([x, z]);
+      }
+      strokePolyline(ringPts, 9.6, '#505760');
+      strokePolyline(ringPts, 0.55, 'rgba(235,238,242,0.52)', [3, 3]);
+
+      // Secondary grid avenues
+      drawRoad(48, -104, 48, 120, 6.2);
+      drawRoad(-62, -104, -62, 120, 6.2);
+      drawRoad(-105, 42, 105, 42, 6.2);
+      drawRoad(-105, -82, 105, -82, 6.2);
+      drawRoad(-96, 146, 90, 146, 7.0);
+
+      // Major Arterials: Tianfu Ave, Shudu Ave, Jiaozi Ave
+      drawRoad(-12, -165, -12, 196, 12.2, '#474e57', false);
+      // Median green strip on Tianfu Ave
+      drawRoad(-12, -155, -12, 188, 1.5, '#598a54', false);
+      drawRoad(-15.5, -160, -15.5, 190, 0.4, 'rgba(240,242,245,0.5)', true);
+      drawRoad(-8.5, -160, -8.5, 190, 0.4, 'rgba(240,242,245,0.5)', true);
+
+      drawRoad(-156, -36, 165, -36, 9.8, '#4a515a');
+      drawRoad(-116, 94, 116, 94, 9.6, '#4a515a');
+
+      // Broken / Dark Unlit Dead-End Roads into the 4 Secluded Horror Corners
+      drawRoad(-104, -102, -152, -162, 5.4, '#363a3b', false);
+      drawRoad(-96, 114, -158, 156, 5.4, '#363a3b', false);
+      drawRoad(96, 112, 160, 146, 4.4, '#3a3e3c', false);
+
+      // Abandoned rusty railway tracks into East Railyard (162, -146)
+      strokePolyline([[102, -94], [142, -126], [176, -156]], 6.0, '#373634');
+      strokePolyline([[102, -94], [142, -126], [176, -156]], 2.2, '#5a4337', [1.2, 1.8]);
+      strokePolyline([[124, -112], [164, -138], [192, -160]], 2.0, '#5a4337', [1.2, 1.8]);
+
+      const tex = gl.createTexture();
+      gl.bindTexture(gl.TEXTURE_2D, tex);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, c);
+      gl.generateMipmap(gl.TEXTURE_2D);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+      return tex;
+    }
+    const groundTex = createChengduGroundTexture();
+
+    // =========================================================================
+    // 7. BASE PRIMITIVE GEOMETRIES (Unit Box, Stylized Tree, Ground Slab, River, Mist)
+    // =========================================================================
+    function createBoxGeometry() {
+      // 36 vertices: x,y,z (y in [0,1]), nx,ny,nz, u,v
+      const f = [
+        // +Z
+        [-.5,0,.5, 0,0,1, 0,0], [.5,0,.5, 0,0,1, 1,0], [.5,1,.5, 0,0,1, 1,1],
+        [-.5,0,.5, 0,0,1, 0,0], [.5,1,.5, 0,0,1, 1,1], [-.5,1,.5, 0,0,1, 0,1],
+        // -Z
+        [.5,0,-.5, 0,0,-1, 0,0], [-.5,0,-.5, 0,0,-1, 1,0], [-.5,1,-.5, 0,0,-1, 1,1],
+        [.5,0,-.5, 0,0,-1, 0,0], [-.5,1,-.5, 0,0,-1, 1,1], [.5,1,-.5, 0,0,-1, 0,1],
+        // +X
+        [.5,0,.5, 1,0,0, 0,0], [.5,0,-.5, 1,0,0, 1,0], [.5,1,-.5, 1,0,0, 1,1],
+        [.5,0,.5, 1,0,0, 0,0], [.5,1,-.5, 1,0,0, 1,1], [.5,1,.5, 1,0,0, 0,1],
+        // -X
+        [-.5,0,-.5, -1,0,0, 0,0], [-.5,0,.5, -1,0,0, 1,0], [-.5,1,.5, -1,0,0, 1,1],
+        [-.5,0,-.5, -1,0,0, 0,0], [-.5,1,.5, -1,0,0, 1,1], [-.5,1,-.5, -1,0,0, 0,1],
+        // +Y (Roof)
+        [-.5,1,.5, 0,1,0, 0,0], [.5,1,.5, 0,1,0, 1,0], [.5,1,-.5, 0,1,0, 1,1],
+        [-.5,1,.5, 0,1,0, 0,0], [.5,1,-.5, 0,1,0, 1,1], [-.5,1,-.5, 0,1,0, 0,1]
+      ];
+      return new Float32Array(f.flat());
+    }
+
+    function createTreeGeometry() {
+      // Stylized layered low-poly hexagonal tree canopy (y in [0,1])
+      const verts = [];
+      const sides = 6;
+      function addCone(y0, y1, r0, r1) {
+        for (let i = 0; i < sides; i++) {
+          const a0 = (i / sides) * Math.PI * 2;
+          const a1 = ((i + 1) / sides) * Math.PI * 2;
+          const c0 = Math.cos(a0), s0 = Math.sin(a0), c1 = Math.cos(a1), s1 = Math.sin(a1);
+          const nx = Math.cos((a0 + a1) * 0.5), nz = Math.sin((a0 + a1) * 0.5);
+          const ny = 0.45;
+          const nl = Math.hypot(nx, ny, nz);
+          const N = [nx / nl, ny / nl, nz / nl];
+          const p00 = [c0 * r0, y0, s0 * r0], p10 = [c1 * r0, y0, s1 * r0];
+          const p01 = [c0 * r1, y1, s0 * r1], p11 = [c1 * r1, y1, s1 * r1];
+          verts.push(...p00, ...N, 0, 0, ...p10, ...N, 1, 0, ...p11, ...N, 1, 1);
+          if (r1 > 0.01) verts.push(...p00, ...N, 0, 0, ...p11, ...N, 1, 1, ...p01, ...N, 0, 1);
+        }
+      }
+      addCone(0.0, 0.35, 0.14, 0.10); // trunk
+      addCone(0.28, 0.72, 0.52, 0.18); // lower canopy
+      addCone(0.56, 1.00, 0.38, 0.0);  // upper crown
+      return new Float32Array(verts);
+    }
+
+    function createGroundMeshes() {
+      const H = WORLD_HALF;
+      // Top surface
+      const top = new Float32Array([
+        -H, 0,  H, 0, 1, 0, 0, 1,
+         H, 0,  H, 0, 1, 0, 1, 1,
+         H, 0, -H, 0, 1, 0, 1, 0,
+        -H, 0,  H, 0, 1, 0, 0, 1,
+         H, 0, -H, 0, 1, 0, 1, 0,
+        -H, 0, -H, 0, 1, 0, 0, 0
+      ]);
+      // Plinth sides (y from 0 down to -14)
+      const D = -14;
+      const sides = new Float32Array([
+        -H,D, H, 0,0,1, 0,0,  H,D, H, 0,0,1, 1,0,  H,0, H, 0,0,1, 1,1,
+        -H,D, H, 0,0,1, 0,0,  H,0, H, 0,0,1, 1,1, -H,0, H, 0,0,1, 0,1,
+         H,D,-H, 0,0,-1,0,0, -H,D,-H, 0,0,-1,1,0, -H,0,-H, 0,0,-1,1,1,
+         H,D,-H, 0,0,-1,0,0, -H,0,-H, 0,0,-1,1,1,  H,0,-H, 0,0,-1,0,1,
+         H,D, H, 1,0,0, 0,0,  H,D,-H, 1,0,0, 1,0,  H,0,-H, 1,0,0, 1,1,
+         H,D, H, 1,0,0, 0,0,  H,0,-H, 1,0,0, 1,1,  H,0, H, 1,0,0, 0,1,
+        -H,D,-H,-1,0,0, 0,0, -H,D, H,-1,0,0, 1,0, -H,0, H,-1,0,0, 1,1,
+        -H,D,-H,-1,0,0, 0,0, -H,0, H,-1,0,0, 1,1, -H,0,-H,-1,0,0, 0,1
+      ]);
+      // Huge outer sea / void plane
+      const S = 1800, Y = -14.5;
+      const sea = new Float32Array([
+        -S,Y, S, 0,1,0, 0,0,  S,Y, S, 0,1,0, 1,0,  S,Y,-S, 0,1,0, 1,1,
+        -S,Y, S, 0,1,0, 0,0,  S,Y,-S, 0,1,0, 1,1, -S,Y,-S, 0,1,0, 0,1
+      ]);
+      // River + Jiaozi Lake Water mesh (y = 0.14)
+      const wVerts = [];
+      const wy = 0.14;
+      function addRibbon(pts, halfW) {
+        const left = [], right = [];
+        for (let i = 0; i < pts.length; i++) {
+          const prev = pts[Math.max(0, i - 1)], next = pts[Math.min(pts.length - 1, i + 1)];
+          const tx = next[0] - prev[0], tz = next[1] - prev[1];
+          const tl = Math.hypot(tx, tz) || 1;
+          const nx = -tz / tl, nz = tx / tl;
+          left.push([pts[i][0] + nx * halfW, pts[i][1] + nz * halfW]);
+          right.push([pts[i][0] - nx * halfW, pts[i][1] - nz * halfW]);
+        }
+        for (let i = 0; i < pts.length - 1; i++) {
+          const a = left[i], b = right[i], c = right[i + 1], d = left[i + 1];
+          wVerts.push(a[0],wy,a[1], 0,1,0, 0,0, b[0],wy,b[1], 0,1,0, 1,0, c[0],wy,c[1], 0,1,0, 1,1);
+          wVerts.push(a[0],wy,a[1], 0,1,0, 0,0, c[0],wy,c[1], 0,1,0, 1,1, d[0],wy,d[1], 0,1,0, 0,1);
+        }
+      }
+      addRibbon(RIVER_MAIN, 9.8);
+      addRibbon(RIVER_NAN, 6.4);
+      // Jiaozi Lake ellipse fan
+      const lSegs = 28;
+      for (let i = 0; i < lSegs; i++) {
+        const a0 = (i / lSegs) * Math.PI * 2, a1 = ((i + 1) / lSegs) * Math.PI * 2;
+        const cx = -56, cz = 104;
+        wVerts.push(
+          cx, wy, cz, 0,1,0, 0.5,0.5,
+          cx + Math.cos(a0) * 21.5, wy, cz + Math.sin(a0) * 15.5, 0,1,0, 0,0,
+          cx + Math.cos(a1) * 21.5, wy, cz + Math.sin(a1) * 15.5, 0,1,0, 1,1
+        );
+      }
+      return { top, sides, sea, water: new Float32Array(wVerts) };
+    }
+
+    function makeSimpleVAO(data) {
+      const vao = gl.createVertexArray();
+      gl.bindVertexArray(vao);
+      const buf = gl.createBuffer();
+      gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+      gl.bufferData(gl.ARRAY_BUFFER, data, gl.STATIC_DRAW);
+      gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 32, 0);
+      gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1, 3, gl.FLOAT, false, 32, 12);
+      gl.enableVertexAttribArray(2); gl.vertexAttribPointer(2, 2, gl.FLOAT, false, 32, 24);
+      gl.bindVertexArray(null);
+      return { vao, count: data.length / 8 };
+    }
+
+    const groundMeshes = createGroundMeshes();
+    const vaoGroundTop = makeSimpleVAO(groundMeshes.top);
+    const vaoPlinth = makeSimpleVAO(groundMeshes.sides);
+    const vaoSea = makeSimpleVAO(groundMeshes.sea);
+    const vaoWater = makeSimpleVAO(groundMeshes.water);
+
+    // Sky fullscreen quad
+    const vaoSky = gl.createVertexArray();
+    gl.bindVertexArray(vaoSky);
+    const skyBuf = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, skyBuf);
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1, 1,-1, 1,1, -1,-1, 1,1, -1,1]), gl.STATIC_DRAW);
+    gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+    gl.bindVertexArray(null);
+
+    // =========================================================================
+    // 8. BUILD THE CHENGDU 3D CITY (Buildings, Hero Landmarks, Horror Corners, Trees, Lights, Traffic)
+    // =========================================================================
+    class InstanceList {
+      constructor() { this.pos = []; this.scale = []; this.color = []; this.count = 0; }
+      add(x, y, z, rot, w, h, d, style, r, g, b, seed) {
+        this.pos.push(x, y, z, rot);
+        this.scale.push(w, h, d, style);
+        this.color.push(r, g, b, seed);
+        this.count++;
+      }
+      buildVAO(baseVerts) {
+        const vao = gl.createVertexArray();
+        gl.bindVertexArray(vao);
+        const vbo = gl.createBuffer();
+        gl.bindBuffer(gl.ARRAY_BUFFER, vbo);
+        gl.bufferData(gl.ARRAY_BUFFER, baseVerts, gl.STATIC_DRAW);
+        gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 32, 0);
+        gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1, 3, gl.FLOAT, false, 32, 12);
+        gl.enableVertexAttribArray(2); gl.vertexAttribPointer(2, 2, gl.FLOAT, false, 32, 24);
+
+        const pBuf = gl.createBuffer();
+        gl.bindBuffer(gl.ARRAY_BUFFER, pBuf);
+        gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(this.pos), gl.DYNAMIC_DRAW);
+        gl.enableVertexAttribArray(3); gl.vertexAttribPointer(3, 4, gl.FLOAT, false, 0, 0);
+        gl.vertexAttribDivisor(3, 1);
+
+        const sBuf = gl.createBuffer();
+        gl.bindBuffer(gl.ARRAY_BUFFER, sBuf);
+        gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(this.scale), gl.STATIC_DRAW);
+        gl.enableVertexAttribArray(4); gl.vertexAttribPointer(4, 4, gl.FLOAT, false, 0, 0);
+        gl.vertexAttribDivisor(4, 1);
+
+        const cBuf = gl.createBuffer();
+        gl.bindBuffer(gl.ARRAY_BUFFER, cBuf);
+        gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(this.color), gl.STATIC_DRAW);
+        gl.enableVertexAttribArray(5); gl.vertexAttribPointer(5, 4, gl.FLOAT, false, 0, 0);
+        gl.vertexAttribDivisor(5, 1);
+
+        gl.bindVertexArray(null);
+        return { vao, vertCount: baseVerts.length / 8, instCount: this.count, pBuf, posArr: new Float32Array(this.pos) };
+      }
+    }
+
+    const boxVerts = createBoxGeometry();
+    const treeVerts = createTreeGeometry();
+
+    const buildings = new InstanceList();
+    const trees = new InstanceList();
+    const streetLights = new InstanceList();
+    const horrorProps = new InstanceList();
+    const transitTrack = new InstanceList();
+
+    // --- A. HERO LANDMARKS (Chengdu Signature Architecture) ---
+    // 1. Financial City Twin Towers (金融城双子塔) at x = -12 ± 14, z = 94
+    function addTwinTower(tx, tz) {
+      buildings.add(tx, 0, tz, 0, 11.5, 58, 9.2, 3, 0.65, 0.72, 0.78, rand());
+      buildings.add(tx, 58, tz, 0, 10.6, 3.5, 8.4, 3, 0.58, 0.66, 0.74, rand());
+      // Crown accent glow
+      buildings.add(tx, 61.5, tz, 0, 10.2, 0.8, 8.0, 7, 0.95, 0.80, 0.45, 0.5);
+      // Sleek podium
+      buildings.add(tx, 0, tz, 0, 17, 5.5, 14, 1, 0.75, 0.78, 0.82, rand());
+    }
+    addTwinTower(-26, 94);
+    addTwinTower(2, 94);
+
+    // 2. Jiaozi Ring (交子之环) elevated glowing circular pedestrian bridge over Tianfu Ave at (-12, 82)
+    const ringSegs = 28, ringR = 11.5;
+    for (let i = 0; i < ringSegs; i++) {
+      const a = (i / ringSegs) * Math.PI * 2;
+      const rx = -12 + Math.cos(a) * ringR;
+      const rz = 81 + Math.sin(a) * ringR;
+      buildings.add(rx, 5.2, rz, -a, 1.5, 0.85, 2.9, 6, 0.88, 0.78, 0.62, 0.2);
+      buildings.add(rx, 6.05, rz, -a, 1.2, 0.35, 2.8, 7, 1.0, 0.68, 0.28, 0.5);
+      if (i % 7 === 0) buildings.add(rx, 0, rz, 0, 0.8, 5.2, 0.8, 6, 0.68, 0.71, 0.75, 0.1);
+    }
+
+    // 3. 339 Panda TV Tower (天府熊猫塔) at (38, -56)
+    buildings.add(38, 0, -56, 0, 12, 5.5, 12, 1, 0.78, 0.80, 0.82, 0.1);
+    buildings.add(38, 5.5, -56, 0, 3.2, 34, 3.2, 6, 0.84, 0.86, 0.88, 0.1);
+    buildings.add(38, 36, -56, 0, 7.6, 4.2, 7.6, 1, 0.72, 0.78, 0.86, 0.2);
+    buildings.add(38, 37.5, -56, 0, 8.0, 0.7, 8.0, 7, 0.55, 0.85, 1.0, 0.6);
+    buildings.add(38, 40.2, -56, 0, 1.8, 12, 1.8, 6, 0.86, 0.88, 0.90, 0.1);
+    buildings.add(38, 52.2, -56, 0, 0.55, 10, 0.55, 6, 0.88, 0.88, 0.90, 0.1);
+    buildings.add(38, 62.2, -56, 0, 0.8, 0.9, 0.8, 7, 1.0, 0.22, 0.18, 0.9); // aviation red beacon
+
+    // 4. Anshun Corridor Bridge (安顺廊桥) spanning Jinjiang at (26, -24)
+    const brAng = 0.65;
+    buildings.add(26, 2.2, -24, brAng, 22, 1.2, 5.2, 6, 0.76, 0.72, 0.65, 0.1);
+    buildings.add(26, 3.4, -24, brAng, 18, 2.4, 4.2, 6, 0.62, 0.34, 0.26, 0.2);
+    buildings.add(26, 5.8, -24, brAng, 19.5, 1.1, 5.4, 6, 0.32, 0.35, 0.39, 0.2); // gray tiled eaves
+    buildings.add(26, 6.9, -24, brAng, 11, 1.8, 3.2, 6, 0.58, 0.32, 0.24, 0.2);
+    buildings.add(26, 8.7, -24, brAng, 12.6, 0.9, 4.2, 6, 0.30, 0.33, 0.37, 0.2);
+    // Warm golden night corridor glow
+    buildings.add(26, 3.8, -24, brAng, 17.6, 0.65, 4.4, 7, 1.0, 0.76, 0.36, 0.7);
+    buildings.add(26, 5.6, -24, brAng, 19.2, 0.35, 5.2, 7, 1.0, 0.72, 0.32, 0.7);
+
+    // 5. SCU Wangjiang Historic Administration Building (川大望江红砖主楼) at (-36, 10)
+    buildings.add(-36, 0, 10, 0, 18, 7.5, 7.5, 2, 0.72, 0.42, 0.36, 0.3);
+    buildings.add(-36, 7.5, 10, 0, 19, 1.4, 8.2, 6, 0.35, 0.38, 0.42, 0.1);
+    buildings.add(-36, 8.8, 10, 0, 6.5, 3.8, 5.5, 2, 0.74, 0.44, 0.38, 0.3);
+    buildings.add(-48, 0, 14, 0, 6.5, 9.5, 14, 2, 0.78, 0.74, 0.68, 0.4);
+
+    // 6. Dongjiao Memory · Yilin MCN Studio Loft (东郊艺琳园创基地) at (84, -46)
+    buildings.add(84, 0, -46, 0, 16, 7.5, 11, 2, 0.68, 0.42, 0.35, 0.5); // Red brick main loft
+    buildings.add(84, 0, -34, 0, 11, 6.0, 7.5, 1, 0.58, 0.68, 0.76, 0.6); // Glass livestream studio wing
+    buildings.add(84, 6.0, -34, 0, 10.5, 0.5, 7.0, 7, 1.0, 0.88, 0.76, 0.5); // Studio softbox sign glow
+    // Iconic twin red-brick industrial chimneys
+    buildings.add(73, 0, -54, 0, 2.4, 24, 2.4, 6, 0.65, 0.38, 0.32, 0.2);
+    buildings.add(78, 0, -56, 0, 2.0, 19, 2.0, 6, 0.62, 0.36, 0.30, 0.2);
+
+    // 7. Chengdu Grid Dispatch Center (成都市电网调度所) at (-58, -42)
+    buildings.add(-58, 0, -42, 0, 14, 11, 9, 1, 0.74, 0.77, 0.80, 0.2);
+    buildings.add(-70, 0, -44, 0, 2.2, 16, 2.2, 6, 0.58, 0.62, 0.66, 0.1); // Power pylon
+    buildings.add(-70, 12, -44, 0, 7.5, 0.5, 0.6, 6, 0.58, 0.62, 0.66, 0.1);
+
+    // 8. Tianfu Software Park Tech Campuses (天府软件园) around (-16, 146)
+    const techSpots = [[-36, 134], [-36, 156], [8, 134], [8, 156], [30, 144], [-58, 144]];
+    for (const [tx, tz] of techSpots) {
+      buildings.add(tx, 0, tz, 0, 15, 13 + rand() * 8, 10, 1, 0.76, 0.80, 0.84, rand());
+      buildings.add(tx + 5, 0, tz + 7, 0, 8, 9 + rand() * 5, 8, 1, 0.70, 0.75, 0.80, rand());
+    }
+
+    // --- B. SECLUDED, EERIE, HORROR URBAN FOLDS (4 Remote Corners) ---
+    function addNonExistentBusStop(bx, bz, rot, seedNeg) {
+      // Weathered dark iron post
+      horrorProps.add(bx, 0, bz, rot, 0.22, 4.2, 0.22, 6, 0.20, 0.22, 0.23, 0.1);
+      // Small rusted awning roof
+      horrorProps.add(bx, 4.1, bz, rot, 2.6, 0.18, 1.1, 6, 0.18, 0.21, 0.22, 0.1);
+      // Eerie flickering cold cyan-green lightbox sign (negative seed triggers flicker in shader!)
+      horrorProps.add(bx, 2.5, bz + 0.18, rot, 1.35, 1.45, 0.24, 7, 0.52, 0.96, 0.84, seedNeg);
+      // Subtle ghostly vertical light beam marker (only visible in Fold mode / deep night)
+      horrorProps.add(bx, 4.3, bz, rot, 0.14, 18.0, 0.14, 7, 0.25, 0.62, 0.54, seedNeg - 0.13);
+    }
+
+    // Horror Zone 1: 城北老肉联厂断头辅道 (-148, -158) - 事件-01《诡异外卖》
+    buildings.add(-162, 0, -166, 0.2, 18, 8.5, 11, 5, 0.32, 0.28, 0.26, rand()); // Cold storage ruin
+    buildings.add(-136, 0, -172, -0.1, 14, 11.5, 7, 5, 0.34, 0.33, 0.31, rand()); // Dark 筒子楼 dorm
+    buildings.add(-168, 0, -142, 0.05, 12, 5.5, 9, 5, 0.28, 0.26, 0.25, rand()); // Collapsed workshop
+    // Broken dead-end overpass ramp hovering ominously
+    buildings.add(-124, 6.5, -132, 0.72, 26, 1.4, 6.2, 6, 0.35, 0.37, 0.38, 0.1);
+    buildings.add(-116, 0, -124, 0, 1.6, 6.5, 1.6, 6, 0.32, 0.34, 0.35, 0.1);
+    buildings.add(-132, 0, -140, 0, 1.6, 6.5, 1.6, 6, 0.32, 0.34, 0.35, 0.1);
+    addNonExistentBusStop(-148, -158, 0.6, -1.1);
+
+    // Horror Zone 2: 城东七号废弃铁路编组站 (162, -146)
+    buildings.add(174, 0, -154, -0.58, 22, 3.8, 5.5, 5, 0.26, 0.28, 0.27, rand()); // Abandoned concrete platform & canopy
+    buildings.add(154, 0, -164, -0.58, 9, 7.5, 7.5, 5, 0.30, 0.28, 0.26, rand());  // Signal tower ruin
+    // Two pitch-black derelict green-train carriages sitting dead on the tracks
+    buildings.add(150, 0.4, -134, -0.62, 14, 3.0, 2.6, 5, 0.14, 0.19, 0.16, 0.2);
+    buildings.add(136, 0.4, -123, -0.62, 14, 3.0, 2.6, 5, 0.13, 0.18, 0.15, 0.3);
+    addNonExistentBusStop(162, -146, -0.6, -2.3);
+
+    // Horror Zone 3: 城西南「锦澜公馆」烂尾楼群 (-158, 154)
+    const ruinTowers = [
+      [-172, 142, 11, 29, 8.5], [-152, 136, 10, 24, 8.5], [-178, 164, 12, 33, 9.0],
+      [-158, 174, 11, 21, 8.0], [-136, 162, 10, 27, 8.5], [-140, 182, 9.5, 16, 7.5]
+    ];
+    for (const [rx, rz, rw, rh, rd] of ruinTowers) {
+      buildings.add(rx, 0, rz, 0.12, rw, rh, rd, 4, 0.34, 0.35, 0.35, rand());
+    }
+    // Frozen rusted tower crane looms over the concrete skeletons!
+    buildings.add(-164, 0, 154, 0, 1.3, 38, 1.3, 6, 0.44, 0.22, 0.18, 0.1);
+    buildings.add(-156, 36.5, 154, 0.35, 24, 1.1, 1.1, 6, 0.44, 0.22, 0.18, 0.1);
+    buildings.add(-146, 22, 157, 0, 0.16, 15, 0.16, 6, 0.22, 0.22, 0.24, 0.1); // hanging steel cable
+    // Flooded B3 basement entrance concrete mouth
+    buildings.add(-154, 0, 150, -0.4, 8.5, 3.2, 6.5, 4, 0.24, 0.25, 0.26, 0.1);
+    addNonExistentBusStop(-158, 154, 0.4, -3.7);
+
+    // Horror Zone 4: 锦江下游荒渡·黑瓦废祠 (164, 148)
+    buildings.add(174, 0, 142, -0.35, 11, 4.4, 7.5, 5, 0.28, 0.29, 0.30, rand()); // Ruined shrine main hall
+    buildings.add(174, 4.4, 142, -0.35, 12.4, 1.2, 8.6, 6, 0.16, 0.17, 0.19, 0.1); // Dark collapsed tile roof
+    buildings.add(162, 0, 134, 0.2, 6.5, 3.6, 5.5, 5, 0.26, 0.27, 0.27, rand());
+    buildings.add(182, 0, 156, -0.5, 8.0, 3.2, 5.2, 5, 0.25, 0.26, 0.27, rand());
+    addNonExistentBusStop(164, 148, -0.8, -4.9);
+
+    // --- C. DENSE PROCEDURAL CHENGDU URBAN FABRIC (~2,900 Buildings) ---
+    // Keep hero clearings clean
+    const heroExclusions = [
+      [-12, 94, 26], [38, -56, 13], [26, -24, 14], [-36, 14, 21],
+      [84, -46, 20], [-58, -42, 15], [-16, 146, 26],
+      [-148, -158, 48], [162, -146, 48], [-158, 154, 52], [164, 148, 46]
+    ];
+    function isExcluded(x, z) {
+      for (const [ex, ez, er] of heroExclusions) {
+        if (Math.hypot(x - ex, z - ez) < er) return true;
+      }
+      return false;
+    }
+
+    // Grid-jittered urban parcels across Chengdu core & suburbs (~2,000 crisp architectural blocks!)
+    for (let gx = -198; gx <= 198; gx += 5.4) {
+      for (let gz = -198; gz <= 198; gz += 5.4) {
+        const x = gx + (rand() - 0.5) * 1.9;
+        const z = gz + (rand() - 0.5) * 1.9;
+        if (Math.abs(x) > 206 || Math.abs(z) > 206) continue;
+        if (isInWater(x, z, 2.8)) continue;
+        if (isOnMainRoad(x, z, 2.5)) continue;
+        if (isInPark(x, z)) continue;
+        if (isExcluded(x, z)) continue;
+
+        const hf = horrorFactorAt(x, z);
+        if (hf > 0.22) continue; // Keep outer buffer around horror zones desolate & sparse!
+
+        const distCore = Math.hypot(x, z - 8);
+        // Natural suburban falloff so outer edges open up before the lonely horror corners
+        if (distCore > 142 && rand() < 0.64) continue;
+        if (distCore > 168 && rand() < 0.74) continue;
+        if (rand() < 0.14) continue; // Natural courtyards & plazas
+
+        let w, h, d, style, r, g, b;
+        const distCBD = Math.hypot(x + 12, z - 94);
+        const distPancheng = Math.hypot(x - 78, z - 12);
+        const distYulin = Math.hypot(x + 76, z - 22);
+        const distCenter = Math.hypot(x - 10, z + 35);
+
+        if (distCBD < 54) {
+          // Gaoxin Financial City modern glass towers
+          style = rand() < 0.72 ? 1 : 0;
+          w = 3.2 + rand() * 3.0; d = 3.0 + rand() * 2.8;
+          h = 11 + Math.pow(rand(), 1.45) * 30 * (1 - distCBD / 74);
+          const v = 0.76 + rand() * 0.16;
+          r = v * 0.94; g = v * 0.98; b = v * 1.03;
+        } else if (distPancheng < 40) {
+          // Panchenggang upscale residential high-rises
+          style = 0;
+          w = 3.6 + rand() * 2.6; d = 2.6 + rand() * 1.8;
+          h = 13 + rand() * 18;
+          const v = 0.82 + rand() * 0.13;
+          r = v; g = v * 0.98; b = v * 0.95;
+        } else if (distYulin < 38) {
+          // Yulin warm low-rise Chengdu compounds
+          style = 2;
+          w = 3.6 + rand() * 2.8; d = 2.6 + rand() * 2.0;
+          h = 4.6 + rand() * 5.8;
+          r = 0.85 + rand() * 0.09; g = 0.78 + rand() * 0.08; b = 0.70 + rand() * 0.08;
+        } else if (distCenter < 58) {
+          // Downtown Jinjiang / Chunxi mix
+          style = rand() < 0.45 ? 1 : 0;
+          w = 3.4 + rand() * 2.8; d = 2.9 + rand() * 2.5;
+          h = 9 + Math.pow(rand(), 1.55) * 24;
+          const v = 0.80 + rand() * 0.14;
+          r = v; g = v * 0.99; b = v * 0.97;
+        } else if (distCore > 126) {
+          // Outer Chengdu rim: older muted mid-rises & warehouses
+          style = rand() < 0.35 ? 2 : 0;
+          w = 3.4 + rand() * 2.8; d = 2.6 + rand() * 2.2;
+          h = 3.8 + rand() * 8.5;
+          const v = 0.68 + rand() * 0.15;
+          r = v * 0.98; g = v * 0.97; b = v * 0.95;
+        } else {
+          // Standard Chengdu urban residential estates
+          style = rand() < 0.2 ? 1 : 0;
+          w = 3.6 + rand() * 2.6; d = 2.5 + rand() * 2.0;
+          h = 6.5 + rand() * 13.5;
+          const v = 0.82 + rand() * 0.13;
+          r = v; g = v * 0.98; b = v * 0.95;
+        }
+
+        const rot = (rand() < 0.88) ? 0 : (rand() - 0.5) * 0.28;
+        buildings.add(x, 0, z, rot, w, h, d, style, r, g, b, rand());
+        // Occasional small rooftop penthouse / mechanical box
+        if (h > 13 && rand() < 0.38) {
+          buildings.add(x, h, z, rot, w * 0.42, 1.2 + rand() * 1.2, d * 0.42, 6, r * 0.86, g * 0.86, b * 0.86, rand());
+        }
+      }
+    }
+
+    // --- D. URBAN GREENERY & EERIE WITHERED FOREST BUFFERS (~2,600 Trees) ---
+    for (let i = 0; i < 3200; i++) {
+      const x = (rand() * 2 - 1) * 208;
+      const z = (rand() * 2 - 1) * 208;
+      if (isInWater(x, z, 2.2) || isOnMainRoad(x, z, 2.4)) continue;
+
+      const hf = horrorFactorAt(x, z);
+      const inPark = isInPark(x, z);
+      const nearRiver = distToPolyline(x, z, RIVER_MAIN) < 16 || distToPolyline(x, z, RIVER_NAN) < 12;
+      const nearRoad = isOnMainRoad(x, z, 5.2);
+
+      if (hf > 0.25) {
+        // Dense dark eerie pine/deadwood forest belt isolating the 4 secluded horror corners!
+        if (Math.hypot(x + 148, z + 158) < 14 || Math.hypot(x - 162, z + 146) < 14 ||
+            Math.hypot(x + 158, z - 154) < 22 || Math.hypot(x - 164, z - 148) < 12) continue;
+        const sc = 2.6 + rand() * 3.4;
+        trees.add(x, 0, z, rand() * 6.28, sc * 0.85, sc * 1.55, sc * 0.85, 6, 0.14 + rand() * 0.06, 0.19 + rand() * 0.06, 0.16 + rand() * 0.05, rand());
+      } else if (inPark || nearRiver || (nearRoad && rand() < 0.35)) {
+        const sc = 2.2 + rand() * 2.6;
+        trees.add(x, 0, z, rand() * 6.28, sc, sc * 1.3, sc, 6, 0.24 + rand() * 0.10, 0.44 + rand() * 0.14, 0.22 + rand() * 0.08, rand());
+      }
+    }
+
+    // --- E. STREETLIGHTS & TRAFFIC SIGNALS (Core City Only — Cuts off abruptly before Horror Zones!) ---
+    function addLamp(x, z, warm = true) {
+      if (horrorFactorAt(x, z) > 0.18) return;
+      streetLights.add(x, 0, z, 0, 0.18, 3.6, 0.18, 6, 0.35, 0.38, 0.42, 0.1);
+      if (warm) streetLights.add(x, 3.65, z, 0, 0.55, 0.35, 0.55, 7, 1.0, 0.80, 0.48, 0.6);
+      else streetLights.add(x, 3.65, z, 0, 0.5, 0.45, 0.5, 7, 0.95, 0.25, 0.22, 0.9);
+    }
+    for (let z = -150; z <= 185; z += 14) {
+      addLamp(-19, z, true);
+      addLamp(-5, z, true);
+    }
+    for (let x = -130; x <= 130; x += 16) {
+      if (!isInWater(x, -36, 2)) addLamp(x, -42, true);
+      if (!isInWater(x, 94, 2) && Math.abs(x) < 110) addLamp(x, 100, true);
+    }
+    // Intersection signals
+    [[-12, -36], [-12, 42], [-12, 94], [-12, 146], [48, -36], [-62, -36]].forEach(([ix, iz]) => {
+      addLamp(ix + 6, iz + 6, false);
+    });
+
+    // --- F. ELEVATED METRO VIADUCT & ANIMATED TRAINS + GHOST NIGHT BUS ---
+    // Metro Line 1/18 style curve running South-North along East side of Tianfu Ave
+    const METRO_PATH = [];
+    for (let i = 0; i <= 40; i++) {
+      const t = i / 40;
+      const z = lerp(192, -162, t);
+      const x = -2 + Math.sin(t * Math.PI * 1.4) * 14 + (t > 0.55 ? (t - 0.55) * 45 : 0);
+      METRO_PATH.push([x, z]);
+    }
+    for (let i = 0; i < METRO_PATH.length - 1; i++) {
+      const a = METRO_PATH[i], b = METRO_PATH[i + 1];
+      const mx = (a[0] + b[0]) * 0.5, mz = (a[1] + b[1]) * 0.5;
+      const len = Math.hypot(b[0] - a[0], b[1] - a[1]);
+      const ang = Math.atan2(b[0] - a[0], b[1] - a[1]);
+      transitTrack.add(mx, 4.4, mz, ang, 1.8, 0.65, len + 0.4, 6, 0.68, 0.71, 0.74, 0.1);
+      if (i % 3 === 0) transitTrack.add(mx, 0, mz, ang, 0.9, 4.4, 0.9, 6, 0.60, 0.63, 0.66, 0.1);
+    }
+
+    // Dynamic Vehicles: 210 City Cars + 2 Metro Trains (4 cars each) + 1 Eerie Ghost Night Bus!
+    const CAR_COUNT = 210;
+    const carSpecs = [];
+    const carList = new InstanceList();
+    const carPaths = [
+      // Tianfu Ave Southbound & Northbound
+      { type: 'line', x1: -15.5, z1: -160, x2: -15.5, z2: 190 },
+      { type: 'line', x1: -8.5,  z1: 190,  x2: -8.5,  z2: -160 },
+      // Shudu Ave E-W
+      { type: 'line', x1: -150, z1: -33.5, x2: 158, z2: -33.5 },
+      { type: 'line', x1: 158,  z1: -38.5, x2: -150, z2: -38.5 },
+      // Jiaozi Ave E-W
+      { type: 'line', x1: -112, z1: 96.5, x2: 112, z2: 96.5 },
+      { type: 'line', x1: 112,  z1: 91.5, x2: -112, z2: 91.5 },
+      // Ring Road loop CW & CCW
+      { type: 'ring', dir: 1, rScale: 1.018 },
+      { type: 'ring', dir: -1, rScale: 0.982 }
+    ];
+    for (let i = 0; i < CAR_COUNT; i++) {
+      const p = carPaths[i % carPaths.length];
+      const t = rand();
+      const speed = 0.018 + rand() * 0.016;
+      carSpecs.push({ path: p, t, speed });
+      // Alternating subtle headlight/taillight emissive tone so traffic pops beautifully at night
+      const isWarm = i % 2 === 0;
+      carList.add(0, 0.32, 0, 0, 0.64, 0.42, 1.38, 7,
+        isWarm ? 0.96 : 0.92,
+        isWarm ? 0.86 : 0.32,
+        isWarm ? 0.68 : 0.26, 0.88);
+    }
+
+    // Metro Trains (8 segments = 2 trains of 4 carriages)
+    const trainList = new InstanceList();
+    for (let i = 0; i < 8; i++) {
+      trainList.add(0, 5.15, 0, 0, 1.45, 1.45, 4.6, 7, 0.76, 0.90, 1.0, 0.72);
+    }
+
+    // Ghost Night Bus patrolling the dark perimeter linking all 4 Non-existent Bus Stops!
+    const GHOST_ROUTE = [
+      [-148, -158], [-115, -135], [-104, -102], [0, -108], [102, -94],
+      [162, -146], [135, -100], [116, 40], [164, 148], [105, 120],
+      [0, 178], [-110, 130], [-158, 154], [-132, 60], [-145, -60], [-148, -158]
+    ];
+    const ghostBusList = new InstanceList();
+    ghostBusList.add(0, 0.7, 0, 0, 1.65, 1.75, 4.8, 7, 0.35, 0.92, 0.78, -9.5); // ghostly sickly-green bus
+
+    // Build Instanced VAOs
+    const vaoBuildings = buildings.buildVAO(boxVerts);
+    const vaoTrees = trees.buildVAO(treeVerts);
+    const vaoLights = streetLights.buildVAO(boxVerts);
+    const vaoHorrorProps = horrorProps.buildVAO(boxVerts);
+    const vaoTransitTrack = transitTrack.buildVAO(boxVerts);
+    const vaoCars = carList.buildVAO(boxVerts);
+    const vaoTrains = trainList.buildVAO(boxVerts);
+    const vaoGhostBus = ghostBusList.buildVAO(boxVerts);
+
+    document.getElementById('statBuildings').textContent = buildings.count.toLocaleString();
+
+    // --- G. LOCALIZED HORROR MIST SHEETS (Strictly over the 4 Remote Secluded Corners) ---
+    const mistData = [];
+    for (const hz of HORROR_ZONES) {
+      for (let layer = 0; layer < 5; layer++) {
+        mistData.push(
+          hz.x + (rand() - 0.5) * 20,
+          1.4 + layer * 2.8,
+          hz.z + (rand() - 0.5) * 20,
+          46 + layer * 9
+        );
+      }
+    }
+    const vaoMist = gl.createVertexArray();
+    gl.bindVertexArray(vaoMist);
+    const mQuad = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, mQuad);
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([
+      -1,0, 1, 0,1,  1,0, 1, 1,1,  1,0,-1, 1,0,
+      -1,0, 1, 0,1,  1,0,-1, 1,0, -1,0,-1, 0,0
+    ]), gl.STATIC_DRAW);
+    gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 20, 0);
+    gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1, 2, gl.FLOAT, false, 20, 12);
+    const mInst = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, mInst);
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(mistData), gl.STATIC_DRAW);
+    gl.enableVertexAttribArray(2); gl.vertexAttribPointer(2, 4, gl.FLOAT, false, 0, 0);
+    gl.vertexAttribDivisor(2, 1);
+    gl.bindVertexArray(null);
+    const mistCount = mistData.length / 4;
+
+    // =========================================================================
+    // 9. INTERACTIVE STATE, CAMERA (ORBIT + FIRST-PERSON ROAM) & CONTROLS
+    // =========================================================================
+    const state = {
+      timeOfDay: 14.0,     // Start at 14:00 sunny afternoon just like the reference image!
+      autoPlayTime: false,
+      weather: 'clear',    // clear | overcast | fog | eerie
+      mode: 'orbit',       // orbit | roam
+      foldMode: 0,         // 0 = real, 1 = urban fold horror emphasis
+      foldTarget: 0,
+      addPinMode: false,
+      selectedPinId: null,
+      layers: {
+        buildings: true,
+        roads: true,
+        trees: true,
+        traffic: true,
+        lights: true,
+        transit: true,
+        skyFog: true,
+        labels: true,
+        horror: true
+      }
+    };
+
+    const cam = {
+      // Orbit state
+      target: [0, 2, 10],
+      yaw: 0.40,
+      pitch: 0.44,
+      dist: 425,
+      // Smooth fly-to animation
+      anim: null,
+      // First-person roam state
+      roamPos: [-12, 2.2, 62],
+      roamYaw: 0,
+      roamPitch: -0.05,
+      // Matrices
+      pos: [0, 160, 280],
+      view: Mat4.create(),
+      proj: Mat4.create(),
+      vp: Mat4.create(),
+      invVP: Mat4.create(),
+      lightVP: Mat4.create()
+    };
+
+    function flyTo(tx, ty, tz, dist, yaw, pitch) {
+      cam.anim = {
+        t: 0, dur: 0.85,
+        sTarget: [...cam.target], eTarget: [tx, ty, tz],
+        sDist: cam.dist, eDist: dist,
+        sYaw: cam.yaw, eYaw: yaw,
+        sPitch: cam.pitch, ePitch: pitch
+      };
+    }
+
+    // Input handling (Mouse + Multi-Touch Pinch/Pan + Keyboard + Touch D-Pad)
+    const activePointers = new Map();
+    let dragBtn = 0, lastX = 0, lastY = 0, pointerDownX = 0, pointerDownY = 0;
+    let lastPinchDist = 0, lastPinchMidX = 0, lastPinchMidY = 0;
+    const keys = {};
+
+    document.querySelectorAll('[data-dpad]').forEach(btn => {
+      const code = btn.dataset.dpad;
+      const onDown = e => { e.preventDefault(); keys[code] = true; };
+      const onUp = e => { e.preventDefault(); keys[code] = false; };
+      btn.addEventListener('pointerdown', onDown);
+      btn.addEventListener('pointerup', onUp);
+      btn.addEventListener('pointercancel', onUp);
+      btn.addEventListener('pointerleave', onUp);
+    });
+
+    canvas.addEventListener('contextmenu', e => e.preventDefault());
+    canvas.addEventListener('pointerdown', e => {
+      activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      dragBtn = e.button;
+      lastX = pointerDownX = e.clientX;
+      lastY = pointerDownY = e.clientY;
+      cam.anim = null;
+      if (activePointers.size === 2) {
+        const pts = [...activePointers.values()];
+        lastPinchDist = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y);
+        lastPinchMidX = (pts[0].x + pts[1].x) * 0.5;
+        lastPinchMidY = (pts[0].y + pts[1].y) * 0.5;
+      }
+      try { canvas.setPointerCapture(e.pointerId); } catch (_) {}
+    });
+    canvas.addEventListener('pointermove', e => {
+      if (!activePointers.has(e.pointerId)) return;
+      activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+
+      if (activePointers.size === 2 && state.mode === 'orbit') {
+        const pts = [...activePointers.values()];
+        const dist = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y);
+        const midX = (pts[0].x + pts[1].x) * 0.5;
+        const midY = (pts[0].y + pts[1].y) * 0.5;
+        if (lastPinchDist > 0 && dist > 0) {
+          cam.dist = clamp(cam.dist * (lastPinchDist / dist), 34, 520);
+        }
+        const dx = midX - lastPinchMidX, dy = midY - lastPinchMidY;
+        const panScale = cam.dist * 0.0014;
+        const rx = Math.cos(cam.yaw), rz = -Math.sin(cam.yaw);
+        const fx = -Math.sin(cam.yaw), fz = -Math.cos(cam.yaw);
+        cam.target[0] = clamp(cam.target[0] - (dx * rx - dy * fx) * panScale, -205, 205);
+        cam.target[2] = clamp(cam.target[2] - (dx * rz - dy * fz) * panScale, -205, 205);
+        lastPinchDist = dist;
+        lastPinchMidX = midX;
+        lastPinchMidY = midY;
+        return;
+      }
+
+      if (activePointers.size !== 1) return;
+      const dx = e.clientX - lastX, dy = e.clientY - lastY;
+      lastX = e.clientX; lastY = e.clientY;
+      if (state.mode === 'roam') {
+        cam.roamYaw -= dx * 0.0045;
+        cam.roamPitch = clamp(cam.roamPitch - dy * 0.0038, -0.75, 0.75);
+      } else {
+        if (dragBtn === 2 || e.shiftKey) {
+          const panScale = cam.dist * 0.0014;
+          const rx = Math.cos(cam.yaw), rz = -Math.sin(cam.yaw);
+          const fx = -Math.sin(cam.yaw), fz = -Math.cos(cam.yaw);
+          cam.target[0] = clamp(cam.target[0] - (dx * rx - dy * fx) * panScale, -205, 205);
+          cam.target[2] = clamp(cam.target[2] - (dx * rz - dy * fz) * panScale, -205, 205);
+        } else {
+          cam.yaw -= dx * 0.0055;
+          cam.pitch = clamp(cam.pitch + dy * 0.005, 0.14, 1.42);
+        }
+      }
+    });
+    function onPointerEnd(e) {
+      const wasOne = activePointers.size === 1;
+      activePointers.delete(e.pointerId);
+      if (activePointers.size === 1) {
+        const rem = [...activePointers.values()][0];
+        lastX = rem.x; lastY = rem.y;
+      }
+      lastPinchDist = 0;
+      if (wasOne) {
+        const moved = Math.hypot(e.clientX - pointerDownX, e.clientY - pointerDownY);
+        if (state.addPinMode && moved < 6) {
+          handleMapClickForNewPin(e.clientX, e.clientY);
+        }
+      }
+    }
+    canvas.addEventListener('pointerup', onPointerEnd);
+    canvas.addEventListener('pointercancel', onPointerEnd);
+    canvas.addEventListener('wheel', e => {
+      e.preventDefault();
+      cam.anim = null;
+      if (state.mode === 'orbit') {
+        cam.dist = clamp(cam.dist * (1 + Math.sign(e.deltaY) * 0.09), 34, 520);
+      }
+    }, { passive: false });
+
+    window.addEventListener('keydown', e => {
+      if (document.activeElement && ['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement.tagName)) return;
+      keys[e.code] = true;
+      if (e.code === 'Escape') {
+        if (state.mode === 'roam') setMode('orbit');
+        if (state.addPinMode) setAddPinMode(false);
+      }
+    });
+    window.addEventListener('keyup', e => { keys[e.code] = false; });
+
+    // Raycast click to ground plane (y = 0) for adding custom author pins
+    let pendingPinWorld = null;
+    function handleMapClickForNewPin(clientX, clientY) {
+      const rect = canvas.getBoundingClientRect();
+      const nx = ((clientX - rect.left) / rect.width) * 2 - 1;
+      const ny = 1 - ((clientY - rect.top) / rect.height) * 2;
+      const pNear = unproject(nx, ny, -1);
+      const pFar = unproject(nx, ny, 1);
+      const dir = [pFar[0] - pNear[0], pFar[1] - pNear[1], pFar[2] - pNear[2]];
+      if (Math.abs(dir[1]) < 1e-5) return;
+      const t = -pNear[1] / dir[1];
+      if (t <= 0) return;
+      const wx = clamp(pNear[0] + dir[0] * t, -205, 205);
+      const wz = clamp(pNear[2] + dir[2] * t, -205, 205);
+      pendingPinWorld = { x: Math.round(wx), z: Math.round(wz) };
+      document.getElementById('addPinModal').classList.remove('hidden');
+      document.getElementById('addPinModal').classList.add('flex');
+      document.getElementById('newPinName').value = '';
+      document.getElementById('newPinChars').value = '';
+      document.getElementById('newPinDesc').value = '';
+      document.getElementById('newPinName').focus();
+    }
+    function unproject(nx, ny, nz) {
+      const m = cam.invVP;
+      const x = m[0]*nx + m[4]*ny + m[8]*nz + m[12];
+      const y = m[1]*nx + m[5]*ny + m[9]*nz + m[13];
+      const z = m[2]*nx + m[6]*ny + m[10]*nz + m[14];
+      const w = m[3]*nx + m[7]*ny + m[11]*nz + m[15] || 1;
+      return [x / w, y / w, z / w];
+    }
+
+    // =========================================================================
+    // 10. UI WIRING (Layer Toggles, Dossier, Floating Pins, Export/Import)
+    // =========================================================================
+    const LAYER_META = [
+      { key: 'buildings', label: '建筑群落' },
+      { key: 'roads',     label: '道路路网' },
+      { key: 'trees',     label: '城市绿化' },
+      { key: 'traffic',   label: '动态车流' },
+      { key: 'lights',    label: '路灯信号' },
+      { key: 'transit',   label: '轨道列车' },
+      { key: 'skyFog',    label: '天空雾效' },
+      { key: 'labels',    label: '地标标注' },
+      { key: 'horror',    label: '都市褶皱 / 站牌', horror: true }
+    ];
+
+    const layerContainer = document.getElementById('layerControls');
+    LAYER_META.forEach(item => {
+      const row = document.createElement('div');
+      row.className = 'layer-row';
+      row.innerHTML = `
+        <span class="${item.horror ? 'text-teal-200/95' : 'text-slate-200'}">${item.label}</span>
+        <div class="switch-track on ${item.horror ? 'horror' : ''}" data-key="${item.key}">
+          <div class="switch-thumb"></div>
+        </div>
+      `;
+      row.addEventListener('click', () => {
+        state.layers[item.key] = !state.layers[item.key];
+        row.querySelector('.switch-track').classList.toggle('on', state.layers[item.key]);
+        if (item.key === 'labels') {
+          document.getElementById('pinLayer').style.display = state.layers.labels ? 'block' : 'none';
+        }
+      });
+      layerContainer.appendChild(row);
+    });
+
+    // Floating Pin Elements
+    const pinLayer = document.getElementById('pinLayer');
+    let pinElements = [];
+    const CAT_COLORS = {
+      core: '#eab65c',
+      mcn: '#e87ca0',
+      scu: '#64b5f6',
+      horror: '#7ee6cc'
+    };
+
+    function rebuildPinsDOM() {
+      pinLayer.innerHTML = '';
+      pinElements = landmarks.map(lm => {
+        const el = document.createElement('div');
+        el.className = `map-pin ${lm.category === 'horror' ? 'horror' : ''}`;
+        el.innerHTML = `
+          <div class="pin-pill ${lm.category === 'horror' ? 'horror-flicker' : ''}">
+            <span class="pin-dot" style="background:${CAT_COLORS[lm.category] || '#90caf9'}"></span>
+            <span>${lm.name}</span>
+          </div>
+          <div class="pin-stem"></div>
+          <div class="pin-anchor"></div>
+        `;
+        el.addEventListener('click', e => {
+          e.stopPropagation();
+          selectLandmark(lm);
+        });
+        pinLayer.appendChild(el);
+        return { lm, el };
+      });
+      const realCnt = landmarks.filter(l => l.category !== 'horror').length;
+      const horCnt = landmarks.filter(l => l.category === 'horror').length;
+      document.getElementById('statPins').textContent = `${realCnt} / ${horCnt}`;
+    }
+    rebuildPinsDOM();
+
+    function selectLandmark(lm) {
+      state.selectedPinId = lm.id;
+      pinElements.forEach(p => p.el.classList.toggle('active', p.lm.id === lm.id));
+      if (state.mode === 'orbit') {
+        flyTo(lm.x, 4, lm.z, lm.camDist || 76, lm.camYaw ?? 0.6, lm.camPitch ?? 0.48);
+      }
+      // Populate right dossier
+      const isHorror = lm.category === 'horror';
+      const badge = document.getElementById('dosBadge');
+      badge.textContent = lm.badge || (isHorror ? '都市褶皱' : '现实地点');
+      badge.className = isHorror
+        ? 'text-[10px] font-mono font-medium px-2 py-0.5 rounded bg-teal-500/20 text-teal-200 border border-teal-400/35'
+        : 'text-[10px] font-medium px-2 py-0.5 rounded bg-sky-500/20 text-sky-200 border border-sky-400/25';
+
+      document.getElementById('dosCoord').textContent = lm.coord || `X:${lm.x} Z:${lm.z}`;
+      document.getElementById('dosTitle').textContent = lm.name;
+      document.getElementById('dosSubtitle').textContent = lm.subtitle || '';
+      document.getElementById('dosDesc').textContent = lm.desc || '';
+
+      const charsEl = document.getElementById('dosChars');
+      charsEl.innerHTML = '';
+      (lm.chars || []).forEach(c => {
+        const sp = document.createElement('span');
+        sp.className = 'text-[11px] px-2 py-0.5 rounded bg-white/[0.08] text-slate-200 border border-white/10';
+        sp.textContent = c;
+        charsEl.appendChild(sp);
+      });
+      document.getElementById('dosCharsBox').style.display = (lm.chars && lm.chars.length) ? 'block' : 'none';
+
+      document.getElementById('dosHookLabel').textContent = lm.hookLabel || (isHorror ? '异常现象' : '现实伏笔');
+      document.getElementById('dosHookText').textContent = lm.hook || '暂无补充记录。';
+      document.getElementById('dosHookBox').style.display = lm.hook ? 'block' : 'none';
+
+      const stopBox = document.getElementById('dosStopBox');
+      if (lm.stopName) {
+        stopBox.classList.remove('hidden');
+        document.getElementById('dosStopName').textContent = lm.stopName;
+        document.getElementById('dosStopRule').textContent = lm.stopRule || '';
+      } else {
+        stopBox.classList.add('hidden');
+      }
+
+      document.getElementById('deleteCustomPinBtn').classList.toggle('hidden', !lm.custom);
+      document.getElementById('dossierPanel').style.transform = 'translateX(0)';
+    }
+
+    document.getElementById('closeDossierBtn').addEventListener('click', () => {
+      document.getElementById('dossierPanel').style.transform = 'translateX(120%)';
+      state.selectedPinId = null;
+      pinElements.forEach(p => p.el.classList.remove('active'));
+    });
+
+    document.getElementById('roamHereBtn').addEventListener('click', () => {
+      const lm = landmarks.find(l => l.id === state.selectedPinId);
+      if (!lm) return;
+      // Drop cleanly onto nearby road/ground facing the landmark
+      cam.roamPos = [clamp(lm.x + 11, -205, 205), 2.1, clamp(lm.z + 11, -205, 205)];
+      cam.roamYaw = Math.atan2(lm.x - cam.roamPos[0], lm.z - cam.roamPos[2]) + Math.PI;
+      cam.roamPitch = 0.02;
+      setMode('roam');
+    });
+
+    document.getElementById('nightHereBtn').addEventListener('click', () => {
+      setTimeOfDay(1.5);
+      setFoldMode(true);
+    });
+
+    document.getElementById('deleteCustomPinBtn').addEventListener('click', () => {
+      landmarks = landmarks.filter(l => l.id !== state.selectedPinId);
+      saveCustomPins();
+      rebuildPinsDOM();
+      document.getElementById('closeDossierBtn').click();
+    });
+
+    function saveCustomPins() {
+      try {
+        localStorage.setItem('chengdu_sandbox_custom_pins_v1', JSON.stringify(landmarks.filter(l => l.custom)));
+      } catch (_) {}
+    }
+
+    // Mode Switching
+    function setMode(m) {
+      state.mode = m;
+      document.getElementById('modeOrbitBtn').classList.toggle('active', m === 'orbit');
+      document.getElementById('modeRoamBtn').classList.toggle('active', m === 'roam');
+      const hint = document.getElementById('roamHint');
+      const touchPad = document.getElementById('touchRoamPad');
+      const hasTouch = 'ontouchstart' in window || navigator.maxTouchPoints > 0;
+      if (m === 'roam') {
+        hint.classList.remove('hidden'); hint.classList.add('flex');
+        if (hasTouch && touchPad) touchPad.classList.add('visible');
+      } else {
+        hint.classList.add('hidden'); hint.classList.remove('flex');
+        if (touchPad) touchPad.classList.remove('visible');
+      }
+    }
+    document.getElementById('modeOrbitBtn').addEventListener('click', () => setMode('orbit'));
+    document.getElementById('modeRoamBtn').addEventListener('click', () => {
+      if (state.mode !== 'roam') {
+        cam.roamPos = [clamp(cam.target[0], -195, 195), 2.1, clamp(cam.target[2] + 14, -195, 195)];
+        cam.roamYaw = 0; cam.roamPitch = 0;
+      }
+      setMode('roam');
+    });
+    document.getElementById('exitRoamBtn').addEventListener('click', () => setMode('orbit'));
+
+    // Real vs Urban Fold Mode
+    function setFoldMode(isFold) {
+      state.foldTarget = isFold ? 1 : 0;
+      document.getElementById('layerRealBtn').classList.toggle('active', !isFold);
+      const fb = document.getElementById('layerFoldBtn');
+      fb.classList.toggle('active', isFold);
+      fb.classList.toggle('fold-active', isFold);
+      document.getElementById('zoneStatusTag').textContent = isFold ? '褶皱显影中' : '主城正常';
+      document.getElementById('zoneStatusTag').className = isFold
+        ? 'text-[10px] text-teal-300 font-mono'
+        : 'text-[10px] text-slate-400 font-mono';
+    }
+    document.getElementById('layerRealBtn').addEventListener('click', () => setFoldMode(false));
+    document.getElementById('layerFoldBtn').addEventListener('click', () => {
+      setFoldMode(true);
+      if (state.timeOfDay > 6 && state.timeOfDay < 19.5) setTimeOfDay(23.5);
+    });
+
+    // Weather Buttons
+    document.querySelectorAll('[data-weather]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.weather = btn.dataset.weather;
+        document.querySelectorAll('[data-weather]').forEach(b => b.classList.toggle('active', b === btn));
+        if (state.weather === 'eerie') {
+          setTimeOfDay(1.5);
+          setFoldMode(true);
+        }
+      });
+    });
+
+    // Camera Presets
+    const VIEWS = {
+      overview:     () => { setMode('orbit'); flyTo(0, 2, 10, 425, 0.40, 0.44); },
+      downtown:     () => { setMode('orbit'); flyTo(-6, 4, -12, 138, 0.52, 0.48); },
+      gaoxin:       () => { setMode('orbit'); flyTo(-12, 8, 106, 128, 0.62, 0.42); },
+      mcn:          () => { setMode('orbit'); flyTo(84, 4, -42, 92, -0.88, 0.48); },
+      horror_north: () => {
+        setMode('orbit'); setFoldMode(true);
+        if (state.timeOfDay > 6 && state.timeOfDay < 20) setTimeOfDay(1.5);
+        selectLandmark(landmarks.find(l => l.id === 'fold_north_meatplant'));
+      },
+      horror_east:  () => {
+        setMode('orbit'); setFoldMode(true);
+        if (state.timeOfDay > 6 && state.timeOfDay < 20) setTimeOfDay(2.0);
+        selectLandmark(landmarks.find(l => l.id === 'fold_east_railyard'));
+      },
+      horror_sw:    () => {
+        setMode('orbit'); setFoldMode(true);
+        if (state.timeOfDay > 6 && state.timeOfDay < 20) setTimeOfDay(0.75);
+        selectLandmark(landmarks.find(l => l.id === 'fold_sw_jinlan'));
+      },
+      horror_se:    () => {
+        setMode('orbit'); setFoldMode(true);
+        if (state.timeOfDay > 6 && state.timeOfDay < 20) setTimeOfDay(2.5);
+        selectLandmark(landmarks.find(l => l.id === 'fold_se_ferry'));
+      }
+    };
+    document.querySelectorAll('[data-view]').forEach(btn => {
+      btn.addEventListener('click', () => VIEWS[btn.dataset.view]?.());
+    });
+
+    // Time of Day Controls
+    const timeSlider = document.getElementById('timeSlider');
+    function setTimeOfDay(h) {
+      state.timeOfDay = ((h % 24) + 24) % 24;
+      timeSlider.value = state.timeOfDay.toFixed(2);
+      const hh = Math.floor(state.timeOfDay);
+      const mm = Math.floor((state.timeOfDay - hh) * 60);
+      document.getElementById('clockDisplay').textContent = `${String(hh).padStart(2, '0')}:${String(mm).padStart(2, '0')}`;
+      let period = '午后 · 烟火';
+      if (hh >= 23 || hh < 4) period = '深夜 · 褶皱活跃';
+      else if (hh < 6) period = '凌晨 · 残雾';
+      else if (hh < 9) period = '清晨 · 通勤';
+      else if (hh < 12) period = '上午 · 晴明';
+      else if (hh < 17) period = '午后 · 烟火';
+      else if (hh < 20) period = '黄昏 · 华灯初上';
+      else period = '入夜 · 万家灯火';
+      const pEl = document.getElementById('periodDisplay');
+      pEl.textContent = period;
+      pEl.className = (hh >= 23 || hh < 4) ? 'text-[10.5px] text-teal-300 mt-1' : 'text-[10.5px] text-slate-400 mt-1';
+    }
+    timeSlider.addEventListener('input', e => setTimeOfDay(parseFloat(e.target.value)));
+    document.querySelectorAll('[data-time]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const t = parseFloat(btn.dataset.time);
+        setTimeOfDay(t);
+        if (t < 4) setFoldMode(true);
+      });
+    });
+    document.getElementById('playTimeBtn').addEventListener('click', () => {
+      state.autoPlayTime = !state.autoPlayTime;
+      document.getElementById('playTimeIcon').textContent = state.autoPlayTime ? '❚❚' : '▶';
+    });
+
+    // Add Pin Mode + Modal
+    function setAddPinMode(on) {
+      state.addPinMode = on;
+      canvas.classList.toggle('add-mode', on);
+      const b = document.getElementById('addModeBanner');
+      if (on) { b.classList.remove('hidden'); b.classList.add('flex'); }
+      else { b.classList.add('hidden'); b.classList.remove('flex'); }
+    }
+    document.getElementById('addPinBtn').addEventListener('click', () => {
+      setMode('orbit');
+      setAddPinMode(!state.addPinMode);
+    });
+    document.getElementById('exitAddModeBtn').addEventListener('click', () => setAddPinMode(false));
+
+    function closeAddModal() {
+      document.getElementById('addPinModal').classList.add('hidden');
+      document.getElementById('addPinModal').classList.remove('flex');
+      setAddPinMode(false);
+    }
+    document.getElementById('cancelAddPinBtn').addEventListener('click', closeAddModal);
+    document.getElementById('cancelAddPinBtn2').addEventListener('click', closeAddModal);
+    document.getElementById('confirmAddPinBtn').addEventListener('click', () => {
+      if (!pendingPinWorld) return;
+      const name = document.getElementById('newPinName').value.trim();
+      if (!name) return;
+      const cat = document.getElementById('newPinType').value;
+      const chars = document.getElementById('newPinChars').value.split(/[,，]/).map(s => s.trim()).filter(Boolean);
+      const desc = document.getElementById('newPinDesc').value.trim() || '作者新增的自定义沙盘地点。';
+      const newLm = {
+        id: 'custom_' + Date.now(),
+        name,
+        subtitle: cat === 'horror' ? '作者新增 · 都市褶皱盲区' : '作者新增 · 现实落点',
+        category: cat,
+        badge: cat === 'horror' ? '自定义盲区' : '自定义地点',
+        coord: `X:${pendingPinWorld.x} Z:${pendingPinWorld.z}`,
+        x: pendingPinWorld.x, z: pendingPinWorld.z, y: 12,
+        camDist: 75, camYaw: cam.yaw, camPitch: 0.48,
+        chars, desc,
+        hookLabel: cat === 'horror' ? '异常记录' : '剧情备注',
+        hook: desc,
+        custom: true
+      };
+      landmarks.push(newLm);
+      saveCustomPins();
+      rebuildPinsDOM();
+      closeAddModal();
+      selectLandmark(newLm);
+    });
+
+    // Export / Import Sandbox JSON
+    document.getElementById('exportJsonBtn').addEventListener('click', () => {
+      const blob = new Blob([JSON.stringify({ version: 1, title: '成都三维沙盘档案', landmarks }, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = '成都_不存在的站牌_沙盘存档.json';
+      a.click();
+      URL.revokeObjectURL(a.href);
+    });
+    document.getElementById('importJsonBtn').addEventListener('click', () => document.getElementById('importFileInput').click());
+    document.getElementById('importFileInput').addEventListener('change', e => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const data = JSON.parse(reader.result);
+          if (Array.isArray(data.landmarks)) {
+            landmarks = data.landmarks;
+            saveCustomPins();
+            rebuildPinsDOM();
+          }
+        } catch (_) {}
+      };
+      reader.readAsText(file);
+    });
+
+    // Mobile Menu Toggle
+    document.getElementById('mobileMenuBtn').addEventListener('click', () => {
+      document.getElementById('leftPanel').classList.toggle('collapsed-mobile');
+    });
+
+    // =========================================================================
+    // 11. ATMOSPHERE & 24-HOUR LIGHTING MODEL
+    // =========================================================================
+    function computeAtmosphere(hour) {
+      // Sun angle across 24h: rises at 6:00, zenith at 12:30, sets at 19:00
+      const sunAngle = ((hour - 6.0) / 13.0) * Math.PI;
+      const isDay = hour >= 5.5 && hour <= 19.6;
+      const elev = isDay ? Math.sin(clamp(sunAngle, 0.04, Math.PI - 0.04)) : 0.42;
+      const azim = isDay ? lerp(-1.1, 1.15, clamp((hour - 6.0) / 13.0, 0, 1)) : 0.7;
+
+      const sunDir = [
+        Math.sin(azim) * Math.cos(elev * 1.15),
+        Math.max(0.22, Math.sin(elev * 1.25)),
+        Math.cos(azim) * Math.cos(elev * 1.15)
+      ];
+      const sl = Math.hypot(...sunDir);
+      sunDir[0] /= sl; sunDir[1] /= sl; sunDir[2] /= sl;
+
+      // Night factor: 0 = full day, 1 = deep night
+      let night = 0;
+      if (hour < 5.5 || hour > 20.0) night = 1;
+      else if (hour < 7.6) night = 1 - smoothstep(5.5, 7.6, hour);
+      else if (hour > 17.8) night = smoothstep(17.8, 20.0, hour);
+
+      // Golden hour dusk/dawn warmth
+      const dusk = Math.exp(-Math.pow((hour - 18.45) / 1.05, 2)) + Math.exp(-Math.pow((hour - 6.35) / 0.9, 2));
+
+      // Sky & Fog Palette
+      let zenith = [lerp(0.24, 0.025, night), lerp(0.50, 0.045, night), lerp(0.76, 0.085, night)];
+      let horizon = [lerp(0.74, 0.055, night), lerp(0.84, 0.082, night), lerp(0.90, 0.13, night)];
+      let groundH = [lerp(0.10, 0.015, night), lerp(0.17, 0.025, night), lerp(0.24, 0.04, night)];
+      let sunCol = [lerp(1.02, 0.18, night), lerp(0.97, 0.24, night), lerp(0.88, 0.34, night)];
+      let skyAmb = [lerp(0.46, 0.09, night), lerp(0.53, 0.12, night), lerp(0.60, 0.18, night)];
+      let gndAmb = [lerp(0.28, 0.05, night), lerp(0.29, 0.06, night), lerp(0.28, 0.08, night)];
+
+      // Warm dusk blend
+      horizon = [lerp(horizon[0], 0.92, dusk * 0.7), lerp(horizon[1], 0.56, dusk * 0.65), lerp(horizon[2], 0.38, dusk * 0.6)];
+      sunCol  = [lerp(sunCol[0], 1.15, dusk * 0.7), lerp(sunCol[1], 0.62, dusk * 0.65), lerp(sunCol[2], 0.34, dusk * 0.7)];
+
+      let fogDensity = state.layers.skyFog ? lerp(0.00145, 0.0021, night) : 0.0001;
+
+      if (state.weather === 'overcast') {
+        zenith = zenith.map((v, i) => lerp(v, 0.44 - night * 0.36, 0.65));
+        horizon = horizon.map(v => lerp(v, 0.56 - night * 0.46, 0.65));
+        sunCol = sunCol.map(v => v * 0.52);
+        fogDensity *= 1.55;
+      } else if (state.weather === 'fog') {
+        horizon = [lerp(0.68, 0.08, night), lerp(0.72, 0.11, night), lerp(0.73, 0.13, night)];
+        zenith = horizon.map(v => v * 0.85);
+        sunCol = sunCol.map(v => v * 0.45);
+        fogDensity *= 2.45;
+      } else if (state.weather === 'eerie') {
+        zenith = [0.02, 0.045, 0.05];
+        horizon = [0.05, 0.095, 0.095];
+        sunCol = [0.14, 0.24, 0.25];
+        skyAmb = [0.08, 0.13, 0.14];
+        fogDensity *= 2.25;
+      }
+
+      if (state.foldMode > 0.01) {
+        horizon = [lerp(horizon[0], 0.06, state.foldMode * 0.45), lerp(horizon[1], 0.11, state.foldMode * 0.45), lerp(horizon[2], 0.11, state.foldMode * 0.45)];
+        fogDensity *= (1 + state.foldMode * 0.38);
+      }
+
+      return { sunDir, sunCol, skyAmb, gndAmb, zenith, horizon, groundH, fogCol: horizon, fogDensity, night };
+    }
+
+    // =========================================================================
+    // 12. DYNAMIC TRAFFIC, METRO & GHOST BUS UPDATES
+    // =========================================================================
+    function samplePolyline(pts, tNorm) {
+      const totalSegs = pts.length - 1;
+      const scaled = clamp(tNorm, 0, 0.9999) * totalSegs;
+      const idx = Math.floor(scaled);
+      const frac = scaled - idx;
+      const a = pts[idx], b = pts[idx + 1];
+      return {
+        x: lerp(a[0], b[0], frac),
+        z: lerp(a[1], b[1], frac),
+        ang: Math.atan2(b[0] - a[0], b[1] - a[1])
+      };
+    }
+
+    function updateVehicles(dt, simTime, showGhostBus) {
+      // Cars
+      if (state.layers.traffic) {
+        const arr = vaoCars.posArr;
+        for (let i = 0; i < CAR_COUNT; i++) {
+          const sp = carSpecs[i];
+          sp.t = (sp.t + dt * sp.speed) % 1;
+          let x, z, ang;
+          if (sp.path.type === 'line') {
+            x = lerp(sp.path.x1, sp.path.x2, sp.t);
+            z = lerp(sp.path.z1, sp.path.z2, sp.t);
+            ang = Math.atan2(sp.path.x2 - sp.path.x1, sp.path.z2 - sp.path.z1);
+          } else {
+            const a = sp.t * Math.PI * 2 * sp.path.dir;
+            const ca = Math.cos(a), sa = Math.sin(a);
+            const rx = 106 * sp.path.rScale, rz = 112 * sp.path.rScale;
+            x = Math.sign(ca) * Math.pow(Math.abs(ca), 0.55) * rx;
+            z = Math.sign(sa) * Math.pow(Math.abs(sa), 0.55) * rz + 8;
+            const a2 = a + 0.03 * sp.path.dir;
+            const x2 = Math.sign(Math.cos(a2)) * Math.pow(Math.abs(Math.cos(a2)), 0.55) * rx;
+            const z2 = Math.sign(Math.sin(a2)) * Math.pow(Math.abs(Math.sin(a2)), 0.55) * rz + 8;
+            ang = Math.atan2(x2 - x, z2 - z);
+          }
+          arr[i * 4] = x; arr[i * 4 + 1] = 0.45; arr[i * 4 + 2] = z; arr[i * 4 + 3] = ang;
+        }
+        gl.bindBuffer(gl.ARRAY_BUFFER, vaoCars.pBuf);
+        gl.bufferSubData(gl.ARRAY_BUFFER, 0, arr);
+      }
+
+      // Metro Trains (2 trains of 4 carriages)
+      if (state.layers.transit) {
+        const tArr = vaoTrains.posArr;
+        for (let tr = 0; tr < 2; tr++) {
+          const baseT = ((simTime * 0.035 + tr * 0.5) % 1);
+          for (let c = 0; c < 4; c++) {
+            const idx = tr * 4 + c;
+            const sample = samplePolyline(METRO_PATH, (baseT - c * 0.013 + 1) % 1);
+            tArr[idx * 4] = sample.x; tArr[idx * 4 + 1] = 5.15; tArr[idx * 4 + 2] = sample.z; tArr[idx * 4 + 3] = sample.ang;
+          }
+        }
+        gl.bindBuffer(gl.ARRAY_BUFFER, vaoTrains.pBuf);
+        gl.bufferSubData(gl.ARRAY_BUFFER, 0, tArr);
+      }
+
+      // Ghost Night Bus along the remote dark perimeter
+      if (showGhostBus) {
+        const gt = (simTime * 0.014) % 1;
+        const gSample = samplePolyline(GHOST_ROUTE, gt);
+        const ga = vaoGhostBus.posArr;
+        ga[0] = gSample.x; ga[1] = 0.7; ga[2] = gSample.z; ga[3] = gSample.ang;
+        gl.bindBuffer(gl.ARRAY_BUFFER, vaoGhostBus.pBuf);
+        gl.bufferSubData(gl.ARRAY_BUFFER, 0, ga);
+      }
+    }
+
+    // =========================================================================
+    // 13. MAIN RENDER LOOP
+    // =========================================================================
+    const horrorPositionsFlat = new Float32Array([
+      -148, 3.2, -158,
+       162, 3.2, -146,
+      -158, 3.2,  154,
+       164, 3.2,  148
+    ]);
+
+    function resize() {
+      const dpr = Math.min(window.devicePixelRatio || 1, isIOS ? 1.5 : 2);
+      const w = Math.floor(window.innerWidth * dpr);
+      const h = Math.floor(window.innerHeight * dpr);
+      if (canvas.width !== w || canvas.height !== h) {
+        canvas.width = w; canvas.height = h;
+      }
+    }
+    window.addEventListener('resize', resize);
+    resize();
+
+    // Cache Uniform Locations
+    function getUniforms(prog, names) {
+      const map = {};
+      names.forEach(n => { map[n] = gl.getUniformLocation(prog, n); });
+      return map;
+    }
+    const uShadow = getUniforms(progShadow, ['uLightVP']);
+    const uBldg = getUniforms(progBldg, [
+      'uVP', 'uLightVP', 'uShadowMap', 'uSunDir', 'uSunColor', 'uSkyAmbient', 'uGroundAmbient',
+      'uFogColor', 'uFogDensity', 'uCamPos', 'uNightFactor', 'uFoldMode', 'uTime', 'uHorrorPos'
+    ]);
+    const uGround = getUniforms(progGround, [
+      'uVP', 'uLightVP', 'uGroundTex', 'uShadowMap', 'uSunDir', 'uSunColor', 'uSkyAmbient', 'uGroundAmbient',
+      'uFogColor', 'uFogDensity', 'uCamPos', 'uNightFactor', 'uFoldMode', 'uTime', 'uShowRoads', 'uHorrorPos', 'uPassType'
+    ]);
+    const uSky = getUniforms(progSky, [
+      'uInvVP', 'uCamPos', 'uSunDir', 'uZenithColor', 'uHorizonColor', 'uGroundHorizonColor', 'uNightFactor'
+    ]);
+    const uMist = getUniforms(progMist, ['uVP', 'uTime', 'uIntensity', 'uNightFactor']);
+
+    let lastFrameTime = performance.now();
+    let fpsFrames = 0, fpsTimer = 0;
+    const dreadOverlay = document.getElementById('dreadOverlay');
+    const glitchBar = document.getElementById('glitchBar');
+    const roamDreadAlert = document.getElementById('roamDreadAlert');
+
+    function frame(now) {
+      const dt = Math.min((now - lastFrameTime) / 1000, 0.05);
+      lastFrameTime = now;
+      const simTime = now * 0.001;
+
+      // FPS counter
+      fpsFrames++; fpsTimer += dt;
+      if (fpsTimer >= 0.5) {
+        document.getElementById('statFps').textContent = Math.round(fpsFrames / fpsTimer);
+        fpsFrames = 0; fpsTimer = 0;
+      }
+
+      if (state.autoPlayTime) {
+        setTimeOfDay(state.timeOfDay + dt * 0.85);
+      }
+
+      // Smooth fold mode transition
+      state.foldMode = lerp(state.foldMode, state.foldTarget, clamp(dt * 4.5, 0, 1));
+
+      // Camera Update
+      if (state.mode === 'orbit') {
+        if (cam.anim) {
+          cam.anim.t += dt / cam.anim.dur;
+          const k = smoothstep(0, 1, Math.min(cam.anim.t, 1));
+          cam.target[0] = lerp(cam.anim.sTarget[0], cam.anim.eTarget[0], k);
+          cam.target[1] = lerp(cam.anim.sTarget[1], cam.anim.eTarget[1], k);
+          cam.target[2] = lerp(cam.anim.sTarget[2], cam.anim.eTarget[2], k);
+          cam.dist = lerp(cam.anim.sDist, cam.anim.eDist, k);
+          cam.yaw = lerp(cam.anim.sYaw, cam.anim.eYaw, k);
+          cam.pitch = lerp(cam.anim.sPitch, cam.anim.ePitch, k);
+          if (cam.anim.t >= 1) cam.anim = null;
+        }
+        cam.pos[0] = cam.target[0] + Math.sin(cam.yaw) * Math.cos(cam.pitch) * cam.dist;
+        cam.pos[1] = cam.target[1] + Math.sin(cam.pitch) * cam.dist;
+        cam.pos[2] = cam.target[2] + Math.cos(cam.yaw) * Math.cos(cam.pitch) * cam.dist;
+        Mat4.lookAt(cam.view, cam.pos, cam.target, [0, 1, 0]);
+      } else {
+        // First-Person Street Roam (WASD)
+        const spd = (keys['ShiftLeft'] || keys['ShiftRight']) ? 26 : 12;
+        const fwdX = -Math.sin(cam.roamYaw), fwdZ = -Math.cos(cam.roamYaw);
+        const rightX = Math.cos(cam.roamYaw), rightZ = -Math.sin(cam.roamYaw);
+        let moving = false;
+        if (keys['KeyW'] || keys['ArrowUp'])    { cam.roamPos[0] += fwdX * spd * dt; cam.roamPos[2] += fwdZ * spd * dt; moving = true; }
+        if (keys['KeyS'] || keys['ArrowDown'])  { cam.roamPos[0] -= fwdX * spd * dt; cam.roamPos[2] -= fwdZ * spd * dt; moving = true; }
+        if (keys['KeyD'] || keys['ArrowRight']) { cam.roamPos[0] += rightX * spd * dt; cam.roamPos[2] += rightZ * spd * dt; moving = true; }
+        if (keys['KeyA'] || keys['ArrowLeft'])  { cam.roamPos[0] -= rightX * spd * dt; cam.roamPos[2] -= rightZ * spd * dt; moving = true; }
+        if (keys['KeyQ']) cam.roamYaw += 1.4 * dt;
+        if (keys['KeyE']) cam.roamYaw -= 1.4 * dt;
+        cam.roamPos[0] = clamp(cam.roamPos[0], -212, 212);
+        cam.roamPos[2] = clamp(cam.roamPos[2], -212, 212);
+        const bob = moving ? Math.sin(simTime * 11) * 0.12 : 0;
+        cam.pos[0] = cam.roamPos[0];
+        cam.pos[1] = 2.15 + bob;
+        cam.pos[2] = cam.roamPos[2];
+        const lookPt = [
+          cam.pos[0] + fwdX * Math.cos(cam.roamPitch),
+          cam.pos[1] + Math.sin(cam.roamPitch),
+          cam.pos[2] + fwdZ * Math.cos(cam.roamPitch)
+        ];
+        Mat4.lookAt(cam.view, cam.pos, lookPt, [0, 1, 0]);
+      }
+
+      const aspect = canvas.width / Math.max(canvas.height, 1);
+      Mat4.perspective(cam.proj, (state.mode === 'roam' ? 56 : 42) * Math.PI / 180, aspect, 0.8, 2200);
+      Mat4.multiply(cam.vp, cam.proj, cam.view);
+      Mat4.invert(cam.invVP, cam.vp);
+
+      // Compute Atmosphere & Light Matrix
+      const atm = computeAtmosphere(state.timeOfDay);
+      const lightEye = [atm.sunDir[0] * 320, atm.sunDir[1] * 320, atm.sunDir[2] * 320];
+      const lightV = Mat4.lookAt(Mat4.create(), lightEye, [0, 0, 0], [0, 1, 0]);
+      const lightP = Mat4.ortho(Mat4.create(), -265, 265, -265, 265, 30, 740);
+      Mat4.multiply(cam.lightVP, lightP, lightV);
+
+      const showGhostBus = state.layers.horror && (atm.night > 0.45 || state.foldMode > 0.25);
+      updateVehicles(dt, simTime, showGhostBus);
+
+      // Dread Vignette & 0.04s Glitch Effect when near secluded horror corners!
+      const camHorror = horrorFactorAt(
+        state.mode === 'roam' ? cam.pos[0] : cam.target[0],
+        state.mode === 'roam' ? cam.pos[2] : cam.target[2]
+      );
+      const dreadLevel = clamp(camHorror * (0.45 + 0.55 * Math.max(atm.night, state.foldMode)) + state.foldMode * 0.22, 0, 0.92);
+      dreadOverlay.style.opacity = dreadLevel.toFixed(2);
+      if (state.mode === 'roam') {
+        roamDreadAlert.classList.toggle('hidden', camHorror < 0.35);
+      }
+      // Subtle occasional 0.04s frame glitch bar when inspecting a horror blind spot at night
+      if (dreadLevel > 0.5 && Math.random() < 0.015) {
+        glitchBar.style.top = (15 + Math.random() * 70) + '%';
+        glitchBar.style.opacity = '0.55';
+        setTimeout(() => { glitchBar.style.opacity = '0'; }, 45);
+      }
+
+      // -----------------------------------------------------------------------
+      // PASS 1: REAL-TIME SHADOW MAP
+      // -----------------------------------------------------------------------
+      if (shadowsEnabled) {
+      gl.bindFramebuffer(gl.FRAMEBUFFER, shadowFBO);
+      gl.viewport(0, 0, SHADOW_RES, SHADOW_RES);
+      gl.clear(gl.DEPTH_BUFFER_BIT);
+      gl.enable(gl.DEPTH_TEST);
+      gl.enable(gl.CULL_FACE);
+      gl.cullFace(gl.FRONT);
+
+      gl.useProgram(progShadow);
+      gl.uniformMatrix4fv(uShadow.uLightVP, false, cam.lightVP);
+
+      if (state.layers.buildings) {
+        gl.bindVertexArray(vaoBuildings.vao);
+        gl.drawArraysInstanced(gl.TRIANGLES, 0, vaoBuildings.vertCount, vaoBuildings.instCount);
+      }
+      if (state.layers.trees) {
+        gl.bindVertexArray(vaoTrees.vao);
+        gl.drawArraysInstanced(gl.TRIANGLES, 0, vaoTrees.vertCount, vaoTrees.instCount);
+      }
+      if (state.layers.transit) {
+        gl.bindVertexArray(vaoTransitTrack.vao);
+        gl.drawArraysInstanced(gl.TRIANGLES, 0, vaoTransitTrack.vertCount, vaoTransitTrack.instCount);
+      }
+      }
+
+      // -----------------------------------------------------------------------
+      // PASS 2: MAIN SCENE
+      // -----------------------------------------------------------------------
+      gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+      gl.viewport(0, 0, canvas.width, canvas.height);
+      gl.clearColor(atm.fogCol[0], atm.fogCol[1], atm.fogCol[2], 1);
+      gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+      gl.cullFace(gl.BACK);
+
+      // 2.1 Sky Dome
+      gl.disable(gl.DEPTH_TEST);
+      gl.disable(gl.CULL_FACE);
+      gl.useProgram(progSky);
+      gl.uniformMatrix4fv(uSky.uInvVP, false, cam.invVP);
+      gl.uniform3fv(uSky.uCamPos, cam.pos);
+      gl.uniform3fv(uSky.uSunDir, atm.sunDir);
+      gl.uniform3fv(uSky.uZenithColor, atm.zenith);
+      gl.uniform3fv(uSky.uHorizonColor, atm.horizon);
+      gl.uniform3fv(uSky.uGroundHorizonColor, atm.groundH);
+      gl.uniform1f(uSky.uNightFactor, atm.night);
+      gl.bindVertexArray(vaoSky);
+      gl.drawArrays(gl.TRIANGLES, 0, 6);
+
+      // 2.2 Ground Slab, Plinth, Outer Sea, and Reflective Jinjiang River
+      gl.enable(gl.DEPTH_TEST);
+      gl.enable(gl.CULL_FACE);
+      gl.useProgram(progGround);
+      gl.uniformMatrix4fv(uGround.uVP, false, cam.vp);
+      gl.uniformMatrix4fv(uGround.uLightVP, false, cam.lightVP);
+      gl.uniform3fv(uGround.uSunDir, atm.sunDir);
+      gl.uniform3fv(uGround.uSunColor, atm.sunCol);
+      gl.uniform3fv(uGround.uSkyAmbient, atm.skyAmb);
+      gl.uniform3fv(uGround.uGroundAmbient, atm.gndAmb);
+      gl.uniform3fv(uGround.uFogColor, atm.fogCol);
+      gl.uniform1f(uGround.uFogDensity, atm.fogDensity);
+      gl.uniform3fv(uGround.uCamPos, cam.pos);
+      gl.uniform1f(uGround.uNightFactor, atm.night);
+      gl.uniform1f(uGround.uFoldMode, state.foldMode);
+      gl.uniform1f(uGround.uTime, simTime);
+      gl.uniform1f(uGround.uShowRoads, state.layers.roads ? 1.0 : 0.0);
+      gl.uniform3fv(uGround.uHorrorPos, horrorPositionsFlat);
+
+      gl.activeTexture(gl.TEXTURE0);
+      gl.bindTexture(gl.TEXTURE_2D, groundTex);
+      gl.uniform1i(uGround.uGroundTex, 0);
+      gl.activeTexture(gl.TEXTURE1);
+      gl.bindTexture(gl.TEXTURE_2D, shadowTex);
+      gl.uniform1i(uGround.uShadowMap, 1);
+
+      // Outer sea
+      gl.uniform1i(uGround.uPassType, 3);
+      gl.bindVertexArray(vaoSea.vao);
+      gl.drawArrays(gl.TRIANGLES, 0, vaoSea.count);
+
+      // Diorama plinth sides
+      gl.uniform1i(uGround.uPassType, 1);
+      gl.bindVertexArray(vaoPlinth.vao);
+      gl.drawArrays(gl.TRIANGLES, 0, vaoPlinth.count);
+
+      // Ground top
+      gl.uniform1i(uGround.uPassType, 0);
+      gl.bindVertexArray(vaoGroundTop.vao);
+      gl.drawArrays(gl.TRIANGLES, 0, vaoGroundTop.count);
+
+      // Reflective Water
+      gl.enable(gl.BLEND);
+      gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+      gl.uniform1i(uGround.uPassType, 2);
+      gl.bindVertexArray(vaoWater.vao);
+      gl.drawArrays(gl.TRIANGLES, 0, vaoWater.count);
+      gl.disable(gl.BLEND);
+
+      // 2.3 Instanced Buildings, Trees, Streetlights, Transit, Traffic & Horror Bus Stops
+      gl.useProgram(progBldg);
+      gl.uniformMatrix4fv(uBldg.uVP, false, cam.vp);
+      gl.uniformMatrix4fv(uBldg.uLightVP, false, cam.lightVP);
+      gl.uniform1i(uBldg.uShadowMap, 1);
+      gl.uniform3fv(uBldg.uSunDir, atm.sunDir);
+      gl.uniform3fv(uBldg.uSunColor, atm.sunCol);
+      gl.uniform3fv(uBldg.uSkyAmbient, atm.skyAmb);
+      gl.uniform3fv(uBldg.uGroundAmbient, atm.gndAmb);
+      gl.uniform3fv(uBldg.uFogColor, atm.fogCol);
+      gl.uniform1f(uBldg.uFogDensity, atm.fogDensity);
+      gl.uniform3fv(uBldg.uCamPos, cam.pos);
+      gl.uniform1f(uBldg.uNightFactor, atm.night);
+      gl.uniform1f(uBldg.uFoldMode, state.foldMode);
+      gl.uniform1f(uBldg.uTime, simTime);
+      gl.uniform3fv(uBldg.uHorrorPos, horrorPositionsFlat);
+
+      if (state.layers.buildings) {
+        gl.bindVertexArray(vaoBuildings.vao);
+        gl.drawArraysInstanced(gl.TRIANGLES, 0, vaoBuildings.vertCount, vaoBuildings.instCount);
+      }
+      if (state.layers.trees) {
+        gl.bindVertexArray(vaoTrees.vao);
+        gl.drawArraysInstanced(gl.TRIANGLES, 0, vaoTrees.vertCount, vaoTrees.instCount);
+      }
+      if (state.layers.lights) {
+        gl.bindVertexArray(vaoLights.vao);
+        gl.drawArraysInstanced(gl.TRIANGLES, 0, vaoLights.vertCount, vaoLights.instCount);
+      }
+      if (state.layers.transit) {
+        gl.bindVertexArray(vaoTransitTrack.vao);
+        gl.drawArraysInstanced(gl.TRIANGLES, 0, vaoTransitTrack.vertCount, vaoTransitTrack.instCount);
+        gl.bindVertexArray(vaoTrains.vao);
+        gl.drawArraysInstanced(gl.TRIANGLES, 0, vaoTrains.vertCount, vaoTrains.instCount);
+      }
+      if (state.layers.traffic) {
+        gl.bindVertexArray(vaoCars.vao);
+        gl.drawArraysInstanced(gl.TRIANGLES, 0, vaoCars.vertCount, vaoCars.instCount);
+      }
+      if (state.layers.horror) {
+        gl.bindVertexArray(vaoHorrorProps.vao);
+        gl.drawArraysInstanced(gl.TRIANGLES, 0, vaoHorrorProps.vertCount, vaoHorrorProps.instCount);
+        if (showGhostBus) {
+          gl.bindVertexArray(vaoGhostBus.vao);
+          gl.drawArraysInstanced(gl.TRIANGLES, 0, vaoGhostBus.vertCount, vaoGhostBus.instCount);
+        }
+      }
+
+      // 2.4 Localized Eerie Mist over the 4 Remote Secluded Horror Blind Spots
+      if (state.layers.horror && state.layers.skyFog) {
+        gl.enable(gl.BLEND);
+        gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+        gl.depthMask(false);
+        gl.disable(gl.CULL_FACE);
+        gl.useProgram(progMist);
+        gl.uniformMatrix4fv(uMist.uVP, false, cam.vp);
+        gl.uniform1f(uMist.uTime, simTime);
+        gl.uniform1f(uMist.uNightFactor, atm.night);
+        const mistStrength = mixVal(0.14, 0.42, Math.max(atm.night, state.foldMode));
+        gl.uniform1f(uMist.uIntensity, mistStrength);
+        gl.bindVertexArray(vaoMist);
+        gl.drawArraysInstanced(gl.TRIANGLES, 0, 6, mistCount);
+        gl.depthMask(true);
+        gl.disable(gl.BLEND);
+      }
+
+      // -----------------------------------------------------------------------
+      // PASS 3: PROJECT 3D LANDMARK PINS ONTO 2D OVERLAY
+      // -----------------------------------------------------------------------
+      if (state.layers.labels) {
+        const vw = window.innerWidth, vh = window.innerHeight;
+        const m = cam.vp;
+        for (const item of pinElements) {
+          const lm = item.lm;
+          if (lm.category === 'horror' && !state.layers.horror) {
+            item.el.style.display = 'none';
+            continue;
+          }
+          const wx = lm.x, wy = (lm.y || 12), wz = lm.z;
+          const cx = m[0]*wx + m[4]*wy + m[8]*wz + m[12];
+          const cy = m[1]*wx + m[5]*wy + m[9]*wz + m[13];
+          const cw = m[3]*wx + m[7]*wy + m[11]*wz + m[15];
+          if (cw <= 0.5) {
+            item.el.style.display = 'none';
+            continue;
+          }
+          const sx = (cx / cw * 0.5 + 0.5) * vw;
+          const sy = (0.5 - cy / cw * 0.5) * vh;
+          if (sx < -120 || sx > vw + 120 || sy < -80 || sy > vh + 80) {
+            item.el.style.display = 'none';
+            continue;
+          }
+          item.el.style.display = 'flex';
+          item.el.style.transform = `translate3d(${sx.toFixed(1)}px, ${sy.toFixed(1)}px, 0) translate(-50%, -100%)`;
+          // Fade non-horror pins slightly when Fold mode is active to spotlight the secluded horror zones
+          if (state.foldMode > 0.25 && lm.category !== 'horror' && state.selectedPinId !== lm.id) {
+            item.el.style.opacity = (1 - state.foldMode * 0.55).toFixed(2);
+          } else {
+            item.el.style.opacity = '1';
+          }
+        }
+      }
+
+      requestAnimationFrame(frame);
+    }
+
+    function mixVal(a, b, t) { return a + (b - a) * clamp(t, 0, 1); }
+
+    setTimeOfDay(14.0);
+    requestAnimationFrame(frame);
+  })();
+  </script>
+</body>
+</html>
