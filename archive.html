@@ -386,6 +386,22 @@ body.mode-eerie .finder-item.active { background: rgba(0, 240, 255, 0.18); }
   #heroineFloatCard { right: 12px; bottom: 12px; width: 210px; }
   .hf-photo-box { height: 230px; }
 }
+
+.site-nav-pill {
+  display: inline-flex; align-items: center; gap: 3px;
+  background: rgba(0, 0, 0, 0.42); border: 1px solid var(--glass-border);
+  border-radius: 999px; padding: 3px;
+}
+.site-nav-link {
+  padding: 5px 11px; border-radius: 999px; font-size: 12px; font-weight: 600;
+  color: var(--text-muted); text-decoration: none; white-space: nowrap;
+  transition: all 0.2s ease;
+}
+.site-nav-link:hover { color: #fff; background: rgba(255,255,255,0.08); }
+.site-nav-link.current {
+  background: linear-gradient(135deg, var(--accent-main), var(--accent-sub));
+  color: #fff; box-shadow: 0 0 12px rgba(255, 107, 139, 0.35);
+}
 </style>
 </head>
 <body>
@@ -404,6 +420,12 @@ body.mode-eerie .finder-item.active { background: rgba(0, 240, 255, 0.18); }
       <p>2026年3月 · 四川成都 ｜ 八分现实烟火 × 两分都市褶皱规则</p>
     </div>
   </div>
+
+  <nav class="site-nav-pill" aria-label="站点页面切换">
+    <a href="./index.html" class="site-nav-link">🗺️ 三维沙盘</a>
+    <a href="./archive.html" class="site-nav-link current">📖 人物档案</a>
+    <a href="./zhiwang_pro.html" class="site-nav-link">🕸️ 织网Pro</a>
+  </nav>
 
   <div class="module-switcher">
     <button class="mod-btn active-urban" id="btnModUrban" onclick="switchModule('urban')">🏙️ 都市名利场</button>

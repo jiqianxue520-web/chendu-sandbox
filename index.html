@@ -449,6 +449,26 @@
     }
     .dpad-btn:active { background: rgba(108, 179, 204, 0.4); }
 
+
+    .site-nav-pill {
+      display: flex; align-items: center; gap: 3px; padding: 4px;
+      border-radius: 12px;
+      background: rgba(13, 19, 27, 0.78);
+      backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(185, 206, 228, 0.14);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.36);
+      pointer-events: auto;
+    }
+    .site-nav-link {
+      padding: 5px 10px; font-size: 12px; border-radius: 7px;
+      color: #a6b7ca; text-decoration: none; font-weight: 500;
+      white-space: nowrap; transition: all 0.16s ease;
+    }
+    .site-nav-link:hover { color: #eef5fc; background: rgba(255,255,255,0.08); }
+    .site-nav-link.current {
+      background: rgba(108, 179, 204, 0.28); color: #f2f8ff;
+      box-shadow: inset 0 0 0 1px rgba(144, 206, 228, 0.4);
+    }
   </style>
 </head>
 <body>
@@ -480,8 +500,13 @@
       </div>
     </div>
 
-    <!-- Top-Center Mode Switchers -->
+    <!-- Top-Center Mode Switchers + Site Nav -->
     <div class="flex items-center gap-2 pointer-events-auto flex-wrap justify-center">
+      <nav class="site-nav-pill" aria-label="站点页面切换">
+        <a href="./index.html" class="site-nav-link current">🗺️ 三维沙盘</a>
+        <a href="./archive.html" class="site-nav-link">📖 人物档案</a>
+        <a href="./zhiwang_pro.html" class="site-nav-link">🕸️ 织网Pro</a>
+      </nav>
       <div class="hud-glass rounded-xl p-1 flex items-center gap-1">
         <button id="modeOrbitBtn" class="seg-btn active">沙盘俯瞰</button>
         <button id="modeRoamBtn" class="seg-btn">第一人称漫游</button>

@@ -1228,6 +1228,24 @@
         padding: 8px 12px;
       }
     }
+
+    .site-nav-bar {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px;
+      padding: 4px; border-radius: 10px;
+      background: var(--bg-subtle); border: 1px solid var(--border-color);
+    }
+    .site-nav-item {
+      text-align: center; padding: 5px 6px; border-radius: 7px;
+      font-size: 12px; font-weight: 600; color: var(--text-secondary);
+      text-decoration: none; white-space: nowrap;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+    .site-nav-item:hover { background: var(--bg-hover); color: var(--text-primary); }
+    .site-nav-item.current {
+      background: var(--accent); color: #FFFFFF;
+    }
+    html[data-theme="dark"] .site-nav-item.current { color: #0D1414; }
+    .tool-chip-link { text-decoration: none; }
   </style>
 </head>
 <body>
@@ -1259,6 +1277,12 @@
           <select id="bookSelect" class="book-select" onchange="switchBook(this.value)" aria-label="切换小说"></select>
           <button class="icon-btn" onclick="openModal('bookModal')" title="新建 / 管理小说">📚 管理</button>
         </div>
+
+        <nav class="site-nav-bar" aria-label="站点页面切换">
+          <a href="./index.html" class="site-nav-item">🗺️ 三维沙盘</a>
+          <a href="./archive.html" class="site-nav-item">📖 人物档案</a>
+          <a href="./zhiwang_pro.html" class="site-nav-item current">🕸️ 织网Pro</a>
+        </nav>
       </div>
 
       <div class="sidebar-body no-scrollbar">
@@ -1382,6 +1406,8 @@
         </div>
 
         <div class="canvas-tools">
+          <a href="./index.html" class="tool-chip tool-chip-link" title="切换到成都三维沙盘">🗺️ 沙盘</a>
+          <a href="./archive.html" class="tool-chip tool-chip-link" title="切换到人物档案">📖 档案</a>
           <button id="connectModeBtn" class="tool-chip" onclick="toggleConnectMode()" title="开启触屏拖拽连线模式">🔗 手动连线</button>
           <button id="lockLayoutBtn" class="tool-chip" onclick="toggleLayoutLock()" title="锁定节点坐标防乱飘">🔓 自动排版</button>
           <button class="tool-chip" onclick="fitGraph()" title="居中全图">🎯 居中</button>
