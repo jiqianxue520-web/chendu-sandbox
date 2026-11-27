@@ -1,0 +1,2852 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+<meta name="description" content="《三十岁这年，成都出现了不存在的站牌》人物与世界观防吃书设定集 Pro 版 · 支持百人级关系检索与双线管理">
+<title>《三十岁这年，成都出现了不存在的站牌》· 人物与世界观档案 Pro</title>
+<style>
+:root {
+  --bg-primary: #0f0c1b;
+  --bg-secondary: #1a142d;
+  --glass-bg: rgba(30, 23, 52, 0.74);
+  --glass-border: rgba(255, 205, 215, 0.24);
+  --accent-main: #ff6b8b;
+  --accent-gold: #f6c976;
+  --accent-sub: #a98eff;
+  --text-main: #f9f5ff;
+  --text-muted: #b9b0d0;
+  --card-glow: 0 12px 32px -8px rgba(255, 107, 139, 0.22), 0 0 18px rgba(169, 142, 255, 0.1);
+  --heroine-glow: 0 0 28px rgba(230, 57, 86, 0.48), 0 0 50px rgba(246, 201, 118, 0.22);
+}
+body.mode-eerie {
+  --bg-primary: #05080d;
+  --bg-secondary: #0a121c;
+  --glass-bg: rgba(12, 22, 34, 0.8);
+  --glass-border: rgba(64, 224, 208, 0.28);
+  --accent-main: #00f0ff;
+  --accent-gold: #ff4769;
+  --accent-sub: #38b6ff;
+  --text-main: #e6f9ff;
+  --text-muted: #84a5ba;
+  --card-glow: 0 12px 32px -8px rgba(0, 240, 255, 0.2), 0 0 22px rgba(255, 51, 85, 0.14);
+  --heroine-glow: 0 0 28px rgba(0, 240, 255, 0.42), 0 0 50px rgba(255, 51, 85, 0.26);
+}
+body.eye-care {
+  --bg-primary: #14141b;
+  --bg-secondary: #1d1d26;
+  --glass-bg: rgba(30, 31, 42, 0.95);
+  --glass-border: rgba(255, 255, 255, 0.14);
+  --card-glow: 0 6px 18px rgba(0, 0, 0, 0.32);
+  --heroine-glow: 0 6px 22px rgba(246, 201, 118, 0.2);
+}
+body.eye-care #particleCanvas, body.eye-care .aurora-orb { display: none !important; }
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: "Inter", "PingFang SC", "Microsoft YaHei", system-ui, -apple-system, sans-serif;
+  background: var(--bg-primary); color: var(--text-main);
+  min-height: 100vh; overflow-x: hidden;
+  transition: background 0.45s ease, color 0.35s ease; line-height: 1.55;
+}
+#particleCanvas { position: fixed; inset: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 0; }
+.aurora-orb { position: fixed; border-radius: 50%; filter: blur(95px); pointer-events: none; z-index: 0; opacity: 0.35; transition: background 0.8s ease; animation: floatOrb 16s infinite alternate ease-in-out; }
+.orb-1 { width: 460px; height: 460px; top: -120px; left: -100px; background: radial-gradient(circle, #ff4b72, #7928ca); }
+.orb-2 { width: 520px; height: 520px; bottom: -160px; right: -120px; background: radial-gradient(circle, #f6c976, #c83e6b); animation-delay: -5s; }
+.orb-3 { width: 380px; height: 380px; top: 35%; left: 42%; background: radial-gradient(circle, #7058ff, transparent); animation-delay: -9s; }
+body.mode-eerie .orb-1 { background: radial-gradient(circle, #00c8ff, #05263b); }
+body.mode-eerie .orb-2 { background: radial-gradient(circle, #ff1e42, #1f0510); }
+body.mode-eerie .orb-3 { background: radial-gradient(circle, #007799, transparent); }
+@keyframes floatOrb { 0% { transform: translate(0, 0) scale(1); } 100% { transform: translate(40px, -30px) scale(1.1); } }
+
+/* Header */
+.top-header {
+  position: sticky; top: 0; z-index: 100;
+  backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+  background: rgba(15, 12, 27, 0.86); border-bottom: 1px solid var(--glass-border);
+  padding: 10px 20px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+  box-shadow: 0 8px 26px rgba(0,0,0,0.4);
+}
+body.mode-eerie .top-header { background: rgba(6, 11, 18, 0.9); }
+body.eye-care .top-header { background: rgba(20, 20, 27, 0.96); }
+
+.brand-title { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.bus-sign-icon {
+  width: 38px; height: 38px; border-radius: 11px; flex-shrink: 0;
+  background: linear-gradient(135deg, var(--accent-main), var(--accent-gold));
+  display: flex; align-items: center; justify-content: center; font-size: 20px;
+  box-shadow: 0 0 16px rgba(255, 107, 139, 0.45);
+}
+.brand-text h1 {
+  font-size: 16px; font-weight: 700;
+  background: linear-gradient(90deg, #fff, var(--accent-gold), var(--accent-main));
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+}
+.brand-text p { font-size: 11px; color: var(--text-muted); margin-top: 1px; }
+
+.module-switcher {
+  display: flex; background: rgba(0, 0, 0, 0.45);
+  border: 1px solid var(--glass-border); border-radius: 999px; padding: 3px;
+}
+.mod-btn {
+  border: none; background: transparent; color: var(--text-muted);
+  padding: 6px 14px; border-radius: 999px; font-size: 12.5px; font-weight: 600;
+  cursor: pointer; transition: all 0.25s ease; display: flex; align-items: center; gap: 5px; user-select: none;
+}
+.mod-btn.active-urban { background: linear-gradient(135deg, #ff5e84, #c94b8c, #f6c976); color: #fff; box-shadow: 0 0 14px rgba(255, 94, 132, 0.45); }
+.mod-btn.active-eerie { background: linear-gradient(135deg, #00d2ff, #006688, #ff2a55); color: #fff; box-shadow: 0 0 16px rgba(0, 210, 255, 0.5); }
+
+.header-actions { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+.btn-glass {
+  background: var(--glass-bg); border: 1px solid var(--glass-border); color: var(--text-main);
+  padding: 6px 11px; border-radius: 9px; font-size: 12px; font-weight: 500;
+  cursor: pointer; transition: all 0.2s ease; display: inline-flex; align-items: center; gap: 5px;
+  backdrop-filter: blur(8px); user-select: none; white-space: nowrap; font-family: inherit;
+}
+.btn-glass:hover { border-color: var(--accent-gold); transform: translateY(-1px); box-shadow: 0 5px 14px rgba(0,0,0,0.3); }
+.btn-glass.primary-action { background: linear-gradient(135deg, rgba(255, 107, 139, 0.36), rgba(246, 201, 118, 0.26)); border-color: var(--accent-gold); color: #fff; }
+.btn-glass.finder-action { background: linear-gradient(135deg, rgba(169, 142, 255, 0.32), rgba(56, 182, 255, 0.24)); border-color: #a98eff; color: #fff; }
+.btn-glass.active-view { background: linear-gradient(135deg, var(--accent-main), var(--accent-sub)); border-color: #fff; color: #fff; }
+.btn-glass.danger-btn { color: #ff7b8e; border-color: rgba(255, 107, 129, 0.35); }
+.btn-glass.danger-btn:hover { background: rgba(255, 71, 87, 0.2); border-color: #ff4757; }
+
+.dropdown-wrap { position: relative; }
+.dropdown-menu {
+  position: absolute; right: 0; top: calc(100% + 6px); min-width: 215px;
+  background: #1a152e; border: 1px solid var(--accent-gold); border-radius: 12px;
+  padding: 6px; box-shadow: 0 16px 40px rgba(0,0,0,0.65); z-index: 150;
+  display: none; flex-direction: column; gap: 4px;
+}
+body.mode-eerie .dropdown-menu { background: #0c1724; }
+.dropdown-menu.open { display: flex; }
+.dropdown-item {
+  background: transparent; border: none; color: var(--text-main); text-align: left;
+  padding: 8px 10px; border-radius: 8px; font-size: 12.5px; cursor: pointer;
+  display: flex; align-items: center; gap: 8px; font-family: inherit;
+}
+.dropdown-item:hover { background: rgba(255,255,255,0.1); }
+.dropdown-divider { height: 1px; background: var(--glass-border); margin: 3px 0; }
+
+/* Sub-toolbars */
+.sub-toolbar {
+  position: relative; z-index: 10; max-width: 1460px; margin: 12px auto 6px;
+  padding: 0 20px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+}
+.view-tabs, .faction-pills { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.pill {
+  padding: 5px 12px; border-radius: 999px; font-size: 12px;
+  background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.12);
+  color: var(--text-muted); cursor: pointer; transition: all 0.2s ease; user-select: none;
+}
+.pill.macro-pill { border-style: dashed; border-color: rgba(246, 201, 118, 0.45); color: var(--accent-gold); }
+.pill:hover, .pill.active { background: rgba(255, 107, 139, 0.26); border-color: var(--accent-main); border-style: solid; color: #fff; }
+body.mode-eerie .pill:hover, body.mode-eerie .pill.active { background: rgba(0, 240, 255, 0.22); border-color: var(--accent-main); }
+
+.search-wrap { position: relative; display: inline-flex; align-items: center; }
+.input-glass {
+  background: rgba(0,0,0,0.42); border: 1px solid var(--glass-border); color: var(--text-main);
+  padding: 6px 11px; border-radius: 9px; font-size: 12.5px; outline: none; font-family: inherit;
+}
+.search-wrap .input-glass { padding-right: 28px; min-width: 245px; }
+.input-glass:focus { border-color: var(--accent-gold); }
+.search-clear-btn {
+  position: absolute; right: 7px; background: transparent; border: none; color: var(--text-muted);
+  cursor: pointer; font-size: 13px; display: none; padding: 2px 4px;
+}
+.search-clear-btn.visible { display: inline-block; }
+
+.module-banner {
+  position: relative; z-index: 10; max-width: 1420px; margin: 8px auto 14px; padding: 9px 16px; border-radius: 13px;
+  background: linear-gradient(90deg, rgba(255,107,139,0.15), rgba(246,201,118,0.07), rgba(169,142,255,0.11));
+  border: 1px solid var(--glass-border); display: flex; align-items: center; justify-content: space-between;
+  flex-wrap: wrap; gap: 8px; font-size: 12px; backdrop-filter: blur(10px);
+}
+body.mode-eerie .module-banner { background: linear-gradient(90deg, rgba(0,240,255,0.14), rgba(255,51,85,0.11), rgba(10,25,45,0.65)); }
+
+.main-container { position: relative; z-index: 10; max-width: 1460px; margin: 0 auto 90px; padding: 0 20px; }
+
+/* Cards Grid */
+.cards-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 16px; }
+.char-card {
+  position: relative; background: var(--glass-bg); border: 1px solid var(--glass-border);
+  border-radius: 17px; padding: 15px; backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+  box-shadow: var(--card-glow); transition: transform 0.25s ease, border-color 0.25s, box-shadow 0.25s;
+  overflow: hidden; display: flex; flex-direction: column; gap: 9px;
+}
+.char-card:hover { transform: translateY(-3px); border-color: var(--accent-gold); }
+.char-card.dragging { opacity: 0.45; transform: scale(0.96); border: 2px dashed var(--accent-gold); }
+.char-card.is-heroine { border: 1.5px solid rgba(246, 201, 118, 0.72); background: linear-gradient(155deg, rgba(65, 18, 38, 0.78), rgba(28, 20, 48, 0.84)); box-shadow: var(--heroine-glow); }
+.char-card.is-hero { border: 1.5px solid rgba(169, 142, 255, 0.65); background: linear-gradient(155deg, rgba(24, 34, 68, 0.78), rgba(25, 20, 48, 0.84)); }
+.char-card::before { content: ""; position: absolute; top: 0; left: -50%; width: 200%; height: 3px; background: linear-gradient(90deg, transparent, var(--accent-main), var(--accent-gold), var(--accent-sub), transparent); }
+
+.card-top { display: flex; gap: 12px; align-items: center; }
+.avatar-wrap {
+  position: relative; width: 72px; height: 72px; border-radius: 16px; flex-shrink: 0;
+  overflow: hidden; border: 2px solid rgba(246, 201, 118, 0.55); background: #1c122e;
+  cursor: pointer; display: flex; align-items: center; justify-content: center; user-select: none;
+}
+.is-heroine .avatar-wrap { width: 80px; height: 80px; border: 2px solid #f6c976; box-shadow: 0 0 16px rgba(255, 75, 114, 0.6); }
+.avatar-wrap img { width: 100%; height: 100%; object-fit: cover; object-position: center top; transition: transform 0.3s ease; }
+.avatar-wrap:hover img { transform: scale(1.07); }
+.avatar-upload-hint {
+  position: absolute; inset: 0; background: rgba(0,0,0,0.68); color: #fff; font-size: 10px;
+  display: flex; align-items: center; justify-content: center; text-align: center;
+  opacity: 0; transition: opacity 0.2s; padding: 4px;
+}
+.avatar-wrap:hover .avatar-upload-hint { opacity: 1; }
+
+.card-title-area { flex: 1; min-width: 0; cursor: pointer; }
+.name-row { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+.char-name { font-size: 15.5px; font-weight: 700; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.char-name:hover { text-decoration: underline; text-decoration-color: var(--accent-gold); }
+.is-heroine .char-name { background: linear-gradient(90deg, #fff, #ffd6e0, #f6c976); -webkit-background-clip: text; -webkit-text-fill-color: transparent; font-size: 17px; }
+
+.status-badge { font-size: 11px; padding: 2px 8px; border-radius: 999px; font-weight: 600; flex-shrink: 0; user-select: none; }
+.st-活跃 { background: rgba(46, 213, 115, 0.18); color: #55efc4; border: 1px solid rgba(85, 239, 196, 0.4); }
+.st-隐患 { background: rgba(255, 165, 2, 0.22); color: #ffbe76; border: 1px solid rgba(255, 190, 118, 0.5); }
+.st-预警 { background: rgba(255, 71, 87, 0.28); color: #ff6b81; border: 1px solid #ff4757; box-shadow: 0 0 10px rgba(255, 71, 87, 0.45); }
+.st-已卷入 { background: rgba(156, 136, 255, 0.28); color: #d6a2e8; border: 1px solid #9c88ff; }
+.st-未出场 { background: rgba(148, 163, 184, 0.18); color: #cbd5e1; border: 1px dashed rgba(203, 213, 225, 0.45); }
+.st-已下线 { background: rgba(71, 85, 105, 0.32); color: #94a3b8; border: 1px solid rgba(148, 163, 184, 0.35); }
+
+.faction-tag { display: inline-block; font-size: 11px; color: var(--accent-gold); background: rgba(246, 201, 118, 0.12); border: 1px solid rgba(246, 201, 118, 0.28); padding: 1px 8px; border-radius: 6px; margin-top: 4px; }
+.meta-line { font-size: 11.5px; color: var(--text-muted); margin-top: 3px; }
+
+.account-chips { display: flex; flex-wrap: wrap; gap: 4px; }
+.acc-chip {
+  font-size: 11px; padding: 2px 7px; border-radius: 6px;
+  background: rgba(56, 189, 248, 0.12); border: 1px solid rgba(56, 189, 248, 0.32);
+  color: #bae6fd; cursor: pointer; transition: all 0.18s; max-width: 100%;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.acc-chip:hover { background: rgba(56, 189, 248, 0.3); border-color: #7dd3fc; color: #fff; }
+
+.stats-strip { display: grid; grid-template-columns: repeat(3, 1fr); background: rgba(0, 0, 0, 0.32); border: 1px solid rgba(255, 255, 255, 0.07); border-radius: 10px; padding: 6px 8px; text-align: center; gap: 4px; }
+.stat-cell .s-val { font-size: 12.5px; font-weight: 700; color: var(--accent-gold); }
+.stat-cell .s-lbl { font-size: 10px; color: var(--text-muted); }
+
+.module-info-box { background: rgba(255, 255, 255, 0.04); border-left: 3px solid var(--accent-main); border-radius: 8px; padding: 8px 10px; font-size: 12px; line-height: 1.58; }
+.module-info-box .box-label { font-size: 11px; font-weight: 700; color: var(--accent-main); margin-bottom: 3px; display: flex; justify-content: space-between; }
+.memo-strip { font-size: 11.5px; color: #fde68a; background: rgba(246, 201, 118, 0.1); border: 1px dashed rgba(246, 201, 118, 0.35); border-radius: 7px; padding: 5px 8px; }
+
+.rel-pills { display: flex; flex-wrap: wrap; gap: 5px; }
+.rel-chip { font-size: 11px; padding: 2px 8px; border-radius: 99px; background: rgba(169, 142, 255, 0.15); border: 1px solid rgba(169, 142, 255, 0.32); color: #e2d9ff; cursor: pointer; transition: all 0.2s; user-select: none; }
+.rel-chip.incoming-chip { background: rgba(246, 201, 118, 0.11); border-style: dashed; border-color: rgba(246, 201, 118, 0.38); color: #fde68a; }
+.rel-chip:hover { background: var(--accent-main); border-style: solid; color: #fff; }
+body.mode-eerie .rel-chip { background: rgba(0, 240, 255, 0.12); border-color: rgba(0, 240, 255, 0.35); color: #bdf8ff; }
+.event-link-chip { font-size: 11px; padding: 2px 8px; border-radius: 99px; background: rgba(255, 71, 87, 0.18); border: 1px solid rgba(255, 107, 129, 0.45); color: #ffb8c6; cursor: pointer; user-select: none; }
+.event-link-chip:hover { background: #ff4757; color: #fff; }
+
+.card-footer { margin-top: auto; padding-top: 7px; border-top: 1px solid rgba(255,255,255,0.07); display: flex; align-items: center; justify-content: space-between; font-size: 11px; gap: 4px; }
+.card-drag-handle { color: var(--text-muted); cursor: grab; user-select: none; padding: 2px 4px; }
+.card-drag-handle:active { cursor: grabbing; }
+.card-btn { background: transparent; border: none; color: var(--text-muted); cursor: pointer; padding: 3px 6px; border-radius: 6px; font-size: 11.5px; user-select: none; font-family: inherit; }
+.card-btn:hover { color: #fff; background: rgba(255,255,255,0.1); }
+
+/* Views */
+#tableView, #heightView, #eventsView, #worldView {
+  display: none; background: var(--glass-bg); border: 1px solid var(--glass-border);
+  border-radius: 20px; padding: 20px; backdrop-filter: blur(14px);
+}
+.table-scroll { overflow-x: auto; margin-top: 12px; border-radius: 12px; border: 1px solid var(--glass-border); }
+.data-table { width: 100%; border-collapse: collapse; font-size: 12.5px; min-width: 860px; }
+.data-table th { background: rgba(0,0,0,0.45); color: var(--accent-gold); text-align: left; padding: 10px 12px; font-weight: 600; border-bottom: 1px solid var(--glass-border); white-space: nowrap; }
+.data-table td { padding: 9px 12px; border-bottom: 1px solid rgba(255,255,255,0.06); vertical-align: middle; }
+.data-table tr:hover td { background: rgba(255,255,255,0.04); }
+.tbl-avatar { width: 32px; height: 32px; border-radius: 8px; object-fit: cover; vertical-align: middle; margin-right: 8px; border: 1px solid var(--glass-border); }
+
+/* Star Map with 100+ Search & Subgraph Isolation */
+#starMapView {
+  display: none; position: relative; width: 100%; height: 76vh; min-height: 560px;
+  border-radius: 20px; background: radial-gradient(circle at center, rgba(35, 22, 62, 0.72), rgba(10, 8, 20, 0.94));
+  border: 1px solid var(--glass-border); box-shadow: inset 0 0 60px rgba(0,0,0,0.7), var(--card-glow);
+  overflow: hidden; cursor: grab; touch-action: none;
+}
+#starMapView.panning { cursor: grabbing; }
+body.mode-eerie #starMapView { background: radial-gradient(circle at center, rgba(10, 32, 48, 0.78), rgba(4, 8, 14, 0.95)); }
+.starmap-toolbar { position: absolute; top: 12px; left: 14px; right: 14px; z-index: 50; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; pointer-events: none; }
+.starmap-search-box { pointer-events: auto; position: relative; display: flex; gap: 6px; align-items: center; flex-wrap: wrap; background: rgba(12, 10, 24, 0.84); border: 1px solid var(--glass-border); padding: 6px 10px; border-radius: 11px; backdrop-filter: blur(10px); }
+.star-jump-results {
+  position: absolute; top: calc(100% + 5px); left: 0; width: 280px; max-height: 260px; overflow-y: auto;
+  background: #1a142e; border: 1px solid var(--accent-gold); border-radius: 10px; z-index: 80;
+  box-shadow: 0 14px 36px rgba(0,0,0,0.75); display: none; flex-direction: column; padding: 4px;
+}
+.star-jump-results.open { display: flex; }
+.star-jump-item { padding: 6px 9px; border-radius: 7px; font-size: 12px; cursor: pointer; display: flex; justify-content: space-between; align-items: center; color: var(--text-main); }
+.star-jump-item:hover { background: rgba(255, 107, 139, 0.25); color: #fff; }
+
+.starmap-controls { pointer-events: auto; display: flex; gap: 6px; flex-wrap: wrap; }
+#starViewport { position: absolute; inset: 0; width: 1600px; height: 1000px; transform-origin: 0 0; }
+#relSvgLayer { position: absolute; inset: 0; width: 1600px; height: 1000px; pointer-events: none; z-index: 5; }
+.star-node {
+  position: absolute; z-index: 15; width: 158px; padding: 7px 9px; border-radius: 13px;
+  background: rgba(25, 19, 45, 0.92); border: 1.5px solid var(--glass-border);
+  box-shadow: 0 8px 20px rgba(0,0,0,0.45); cursor: grab; display: flex; align-items: center; gap: 8px;
+  user-select: none; transition: opacity 0.25s, border-color 0.2s, box-shadow 0.2s; touch-action: none;
+}
+body.mode-eerie .star-node { background: rgba(10, 22, 36, 0.94); }
+.star-node:active { cursor: grabbing; z-index: 45; }
+.star-node:hover { border-color: var(--accent-gold); box-shadow: 0 0 20px rgba(246, 201, 118, 0.45); z-index: 35; }
+.star-node.hero-node { width: 176px; border: 2px solid var(--accent-gold); box-shadow: 0 0 22px rgba(255, 107, 139, 0.5); }
+.star-node.focused { border: 2px solid #fff; box-shadow: 0 0 28px var(--accent-gold); z-index: 42; }
+.star-node.dimmed { opacity: 0.16; }
+.star-node.hidden-node { display: none !important; }
+.star-node img { width: 40px; height: 40px; border-radius: 10px; object-fit: cover; border: 1px solid var(--accent-gold); flex-shrink: 0; pointer-events: none; }
+.star-node .sn-info { overflow: hidden; }
+.star-node .sn-name { font-size: 12.5px; font-weight: 700; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.star-node .sn-sub { font-size: 10px; color: var(--accent-gold); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* Height Stage */
+.height-header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+.height-stage-wrap { position: relative; margin-top: 14px; border: 1px solid var(--glass-border); border-radius: 16px; background: linear-gradient(180deg, rgba(0,0,0,0.45) 0%, rgba(255,107,139,0.08) 100%); overflow-x: auto; padding: 24px 24px 16px; }
+.height-stage { position: relative; height: 430px; min-width: 520px; display: flex; align-items: flex-end; justify-content: center; gap: 26px; padding-bottom: 54px; }
+.height-grid-line { position: absolute; left: 0; right: 0; border-bottom: 1px dashed rgba(255,255,255,0.18); font-size: 11px; color: rgba(255,255,255,0.55); padding-left: 8px; pointer-events: none; }
+.height-baseline { position: absolute; left: 0; right: 0; bottom: 54px; border-bottom: 2px solid var(--accent-gold); opacity: 0.5; pointer-events: none; }
+.h-figure { position: relative; z-index: 5; display: flex; flex-direction: column; align-items: center; }
+.h-pillar { width: 64px; border-radius: 32px 32px 6px 6px; background: linear-gradient(180deg, var(--accent-main), rgba(169,142,255,0.32)); border: 1.5px solid var(--accent-gold); box-shadow: 0 0 16px rgba(255,107,139,0.28); display: flex; flex-direction: column; align-items: center; padding-top: 6px; transition: height 0.35s ease; position: relative; cursor: pointer; }
+.h-pillar.heel-active { background: linear-gradient(180deg, #ff2a55, #f6c976); box-shadow: 0 0 24px rgba(246, 201, 118, 0.55); }
+.h-top-tag { position: absolute; top: -22px; font-size: 11px; font-weight: 700; color: #fff; background: rgba(0,0,0,0.65); padding: 1px 6px; border-radius: 6px; white-space: nowrap; }
+.h-pillar img { width: 50px; height: 50px; border-radius: 50%; object-fit: cover; border: 2px solid #fff; }
+.h-meta-footer { position: absolute; top: 100%; left: 50%; transform: translateX(-50%); width: 96px; padding-top: 6px; text-align: center; }
+.h-label { font-size: 12px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.h-sub { font-size: 10.5px; color: var(--accent-gold); }
+
+/* Events & Worldview */
+.event-card { background: rgba(0,0,0,0.38); border: 1px solid var(--glass-border); border-left: 4px solid var(--accent-gold); border-radius: 13px; padding: 15px; margin-bottom: 12px; line-height: 1.68; font-size: 13px; transition: box-shadow 0.3s, border-color 0.3s; }
+.event-card.ev-highlight { border-color: var(--accent-main); box-shadow: 0 0 26px rgba(255, 107, 139, 0.45); }
+.ev-char-link { display: inline-block; padding: 0 6px; margin: 0 2px; border-radius: 6px; background: rgba(246, 201, 118, 0.16); border: 1px solid rgba(246, 201, 118, 0.4); color: var(--accent-gold); font-weight: 600; cursor: pointer; font-size: 12px; line-height: 1.4; }
+.ev-char-link:hover { background: var(--accent-gold); color: #161026; }
+
+.world-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 14px; margin-top: 12px; }
+.world-card { background: rgba(0,0,0,0.34); border: 1px solid var(--glass-border); border-radius: 14px; padding: 14px; font-size: 12.5px; line-height: 1.65; display: flex; flex-direction: column; justify-content: space-between; gap: 8px; }
+.world-card h4 { color: var(--accent-gold); font-size: 14px; }
+.timeline-list { margin-top: 14px; border-left: 2px solid var(--accent-main); padding-left: 18px; display: flex; flex-direction: column; gap: 12px; }
+.timeline-item { position: relative; background: rgba(0,0,0,0.32); border: 1px solid var(--glass-border); border-radius: 12px; padding: 12px 14px; font-size: 12.5px; }
+.timeline-item::before { content: ""; position: absolute; left: -25px; top: 16px; width: 12px; height: 12px; border-radius: 50%; background: var(--accent-gold); border: 2px solid var(--bg-primary); }
+
+/* Heroine Floating Card */
+#heroineFloatCard {
+  position: fixed; right: 20px; bottom: 20px; width: 236px; z-index: 90;
+  border-radius: 18px; background: linear-gradient(160deg, rgba(45, 14, 28, 0.94), rgba(18, 13, 34, 0.97));
+  border: 2px solid #f6c976; box-shadow: 0 14px 40px rgba(0,0,0,0.72), 0 0 28px rgba(255, 75, 114, 0.45);
+  backdrop-filter: blur(16px); overflow: hidden; touch-action: none;
+}
+#heroineFloatCard.hf-hidden { display: none !important; }
+.hf-header { padding: 8px 11px; background: linear-gradient(90deg, rgba(230, 57, 86, 0.45), rgba(246, 201, 118, 0.25)); display: flex; align-items: center; justify-content: space-between; font-size: 12px; font-weight: 700; color: #fff; border-bottom: 1px solid rgba(246, 201, 118, 0.35); cursor: grab; user-select: none; }
+.hf-photo-box { position: relative; width: 100%; height: 270px; overflow: hidden; background: radial-gradient(circle at 50% 30%, #4a152b, #120d1e); }
+.hf-photo-box img { width: 100%; height: 100%; object-fit: cover; object-position: center top; transition: transform 0.4s ease; }
+#heroineFloatCard:hover .hf-photo-box img { transform: scale(1.04); }
+.hf-drop-overlay { position: absolute; inset: 0; background: linear-gradient(0deg, rgba(15,10,25,0.95) 0%, rgba(15,10,25,0.16) 45%, transparent 100%); display: flex; flex-direction: column; justify-content: flex-end; padding: 11px; }
+.hf-upload-btn { margin-top: 6px; background: rgba(246, 201, 118, 0.22); border: 1px dashed #f6c976; color: #fff; padding: 5px 8px; border-radius: 8px; font-size: 11px; text-align: center; cursor: pointer; display: block; }
+.hf-upload-btn:hover { background: #f6c976; color: #1a0f2e; font-weight: 700; }
+
+/* Modals, 100+ Quick Finder & Visual Relation Builder */
+.modal-overlay { position: fixed; inset: 0; background: rgba(5, 5, 12, 0.82); backdrop-filter: blur(10px); z-index: 200; display: none; align-items: center; justify-content: center; padding: 16px; }
+.modal-overlay.open { display: flex; }
+.modal-box { background: linear-gradient(160deg, #1d1632, #120e21); border: 1.5px solid var(--accent-gold); border-radius: 18px; width: 100%; max-width: 780px; max-height: 90vh; overflow-y: auto; padding: 20px; box-shadow: 0 24px 64px rgba(0,0,0,0.85); color: var(--text-main); }
+body.mode-eerie .modal-box { background: linear-gradient(160deg, #0d1b2a, #071019); }
+.modal-box.wide-modal { max-width: 960px; }
+.modal-box.small-modal { max-width: 460px; }
+.form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 11px; margin-top: 12px; }
+.form-full { grid-column: 1 / -1; }
+.form-group label { display: block; font-size: 12px; color: var(--accent-gold); margin-bottom: 4px; font-weight: 600; }
+.form-group input, .form-group select, .form-group textarea { width: 100%; background: rgba(0,0,0,0.45); border: 1px solid var(--glass-border); color: #fff; padding: 8px 10px; border-radius: 8px; font-size: 12.5px; outline: none; font-family: inherit; }
+.form-group input:focus, .form-group select:focus, .form-group textarea:focus { border-color: var(--accent-gold); }
+.form-group textarea { resize: vertical; min-height: 58px; line-height: 1.55; }
+.dossier-dual { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 12px; }
+.dossier-panel { background: rgba(255,255,255,0.04); border: 1px solid var(--glass-border); border-radius: 12px; padding: 12px; font-size: 12.5px; line-height: 1.65; }
+
+/* 100+ Character Quick Finder Split Layout */
+.finder-layout { display: grid; grid-template-columns: 300px 1fr; gap: 14px; margin-top: 12px; height: 64vh; min-height: 420px; }
+.finder-sidebar { display: flex; flex-direction: column; gap: 8px; border-right: 1px solid var(--glass-border); padding-right: 12px; overflow: hidden; }
+.finder-list { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 4px; padding-right: 4px; }
+.finder-group-hdr { font-size: 11px; font-weight: 700; color: var(--accent-gold); padding: 6px 6px 2px; opacity: 0.9; display: flex; justify-content: space-between; cursor: pointer; user-select: none; }
+.finder-item { display: flex; align-items: center; gap: 8px; padding: 6px 8px; border-radius: 9px; cursor: pointer; font-size: 12.5px; border: 1px solid transparent; transition: all 0.15s; }
+.finder-item:hover { background: rgba(255,255,255,0.07); }
+.finder-item.active { background: rgba(255, 107, 139, 0.22); border-color: var(--accent-main); }
+body.mode-eerie .finder-item.active { background: rgba(0, 240, 255, 0.18); }
+.finder-item img { width: 30px; height: 30px; border-radius: 7px; object-fit: cover; flex-shrink: 0; }
+.finder-detail { overflow-y: auto; padding-right: 4px; }
+
+/* Visual Relation Builder */
+.rel-builder-box { background: rgba(255,255,255,0.03); border: 1px dashed var(--glass-border); border-radius: 10px; padding: 9px; margin-top: 5px; }
+.rel-builder-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.rel-tag-edit { display: inline-flex; align-items: center; gap: 4px; font-size: 11.5px; padding: 3px 8px; border-radius: 99px; background: rgba(169,142,255,0.2); border: 1px solid rgba(169,142,255,0.4); color: #fff; }
+.rel-tag-edit button { background: none; border: none; color: #ff9aa8; cursor: pointer; font-size: 12px; padding: 0 2px; }
+
+#toastContainer { position: fixed; top: 74px; right: 20px; z-index: 300; display: flex; flex-direction: column; gap: 8px; pointer-events: none; }
+.toast-msg { background: rgba(20, 16, 36, 0.95); border: 1px solid var(--accent-gold); color: #fff; padding: 10px 15px; border-radius: 11px; font-size: 12.5px; box-shadow: 0 10px 28px rgba(0,0,0,0.55); max-width: 360px; animation: toastIn 0.25s ease; }
+.toast-msg.toast-warn { border-color: #ff4757; background: rgba(48, 12, 22, 0.96); }
+@keyframes toastIn { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: translateY(0); } }
+
+@media (max-width: 760px) {
+  .form-grid, .dossier-dual, .finder-layout { grid-template-columns: 1fr; height: auto; }
+  .finder-sidebar { border-right: none; border-bottom: 1px solid var(--glass-border); padding-right: 0; padding-bottom: 10px; max-height: 220px; }
+  .brand-text h1 { font-size: 14.5px; }
+  #heroineFloatCard { right: 12px; bottom: 12px; width: 210px; }
+  .hf-photo-box { height: 230px; }
+}
+</style>
+</head>
+<body>
+
+<div class="aurora-orb orb-1"></div>
+<div class="aurora-orb orb-2"></div>
+<div class="aurora-orb orb-3"></div>
+<canvas id="particleCanvas"></canvas>
+<div id="toastContainer"></div>
+
+<header class="top-header">
+  <div class="brand-title">
+    <div class="bus-sign-icon">🚏</div>
+    <div class="brand-text">
+      <h1>《三十岁这年，成都出现了不存在的站牌》</h1>
+      <p>2026年3月 · 四川成都 ｜ 八分现实烟火 × 两分都市褶皱规则</p>
+    </div>
+  </div>
+
+  <div class="module-switcher">
+    <button class="mod-btn active-urban" id="btnModUrban" onclick="switchModule('urban')">🏙️ 都市名利场</button>
+    <button class="mod-btn" id="btnModEerie" onclick="switchModule('eerie')">🚏 不存在的站牌</button>
+  </div>
+
+  <div class="header-actions">
+    <button class="btn-glass finder-action" onclick="openQuickFinder()" title="百人级角色与双向关系网雷达 (Ctrl+K)">🧭 角色关系速查</button>
+    <button class="btn-glass primary-action" onclick="openEditModal()">➕ 新增角色</button>
+    <button class="btn-glass" id="btnEyeCare" onclick="toggleEyeCare()">🌙 护眼模式</button>
+    <button class="btn-glass" onclick="toggleHeroineCard()">👑 琳园长立绘</button>
+    <div class="dropdown-wrap">
+      <button class="btn-glass" id="btnBackupMenu" onclick="toggleBackupMenu(event)">💾 保存与导出 ▾</button>
+      <div class="dropdown-menu" id="backupDropdown">
+        <button class="dropdown-item" onclick="downloadUpdatedHTML()">📦 打包下载独立 HTML</button>
+        <button class="dropdown-item" onclick="exportJSON()">📄 导出 JSON 设定备份</button>
+        <button class="dropdown-item" onclick="triggerImportJSON()">📂 导入 JSON 备份</button>
+        <button class="dropdown-item" onclick="copyMarkdownTable()">📋 复制完整速览表 (MD)</button>
+        <div class="dropdown-divider"></div>
+        <button class="dropdown-item" style="color:#ff7b8e;" onclick="askResetDefault()">🔄 恢复初始设定</button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<div class="sub-toolbar">
+  <div class="view-tabs">
+    <button class="btn-glass active-view" id="tabGrid" onclick="switchView('grid')">🃏 流光卡片</button>
+    <button class="btn-glass" id="tabTable" onclick="switchView('table')">📋 速览表格</button>
+    <button class="btn-glass" id="tabStar" onclick="switchView('star')">🌌 关系星图</button>
+    <button class="btn-glass" id="tabHeight" onclick="switchView('height')">📏 身高差尺</button>
+    <button class="btn-glass" id="tabEvents" onclick="switchView('events')">📼 灵异事件</button>
+    <button class="btn-glass" id="tabWorld" onclick="switchView('world')">🌍 世界观/时间线</button>
+  </div>
+  <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+    <div class="search-wrap">
+      <input type="text" id="searchInput" class="input-glass" placeholder="🔍 搜本名/艺名(小河豚/玖黎)/微信号 (按 / 速搜)" oninput="onSearchChange()">
+      <button class="search-clear-btn" id="searchClearBtn" onclick="clearSearch()" title="清空搜索 (Esc)">✕</button>
+    </div>
+    <select id="sortSelect" class="input-glass" onchange="renderCurrentListViews()">
+      <option value="default">✨ 默认设定顺序</option>
+      <option value="height-desc">📏 身高：从高到低</option>
+      <option value="height-asc">📏 身高：从低到高</option>
+      <option value="age-desc">🎂 年龄：从大到小</option>
+      <option value="weight-desc">⚖️ 体重：从重到轻</option>
+    </select>
+  </div>
+</div>
+
+<div class="sub-toolbar" style="margin-top: 2px;" id="filterBar">
+  <div class="faction-pills" id="factionPills"></div>
+  <div class="faction-pills" id="statusPills">
+    <span class="pill active" data-status="ALL" onclick="filterStatus('ALL')">全部状态</span>
+    <span class="pill" data-status="预警" onclick="filterStatus('预警')">🔴 预警</span>
+    <span class="pill" data-status="隐患" onclick="filterStatus('隐患')">🟡 隐患</span>
+    <span class="pill" data-status="活跃" onclick="filterStatus('活跃')">🟢 活跃</span>
+    <span class="pill" data-status="已卷入" onclick="filterStatus('已卷入')">🟣 已卷入</span>
+    <span class="pill" data-status="未出场" onclick="filterStatus('未出场')">⚪ 未出场</span>
+    <span class="pill" data-status="已下线" onclick="filterStatus('已下线')">⚫ 已下线</span>
+  </div>
+</div>
+
+<div class="module-banner">
+  <div>
+    <strong id="bannerTitle">🏙️ 当前处于【都市名利场 · 八分现实模块】</strong>：
+    <span id="bannerDesc">已同步最新情节修订与全员艺名/微信号（点击蓝色账号胶囊可一键复制网名）；角色破百时点顶部「🧭 角色关系速查 (Ctrl+K)」秒找人物与双向关系网！</span>
+  </div>
+  <div style="font-size:11.5px; color:var(--accent-gold);">💡 快捷键：<code>Ctrl+K</code> 百人关系雷达 · <code>/</code> 速搜 · <code>Esc</code> 关闭</div>
+</div>
+
+<main class="main-container">
+  <div class="cards-grid" id="cardsGrid"></div>
+
+  <div id="tableView">
+    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+      <h3 style="color:var(--accent-gold); font-size:16px;">📋 全员身高体重、对外艺名与伏笔速览表</h3>
+      <button class="btn-glass" onclick="copyMarkdownTable()">📋 一键复制完整 Markdown 表格</button>
+    </div>
+    <div class="table-scroll">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>姓名 (艺名/昵称)</th><th>所属阵营</th><th>年龄/籍贯</th><th>身高</th><th>体重</th>
+            <th id="thModeRole">身份与现状</th><th id="thModeClue">现实设定摘要</th><th>状态</th><th>操作</th>
+          </tr>
+        </thead>
+        <tbody id="tableBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div id="starMapView">
+    <div class="starmap-toolbar">
+      <div class="starmap-search-box">
+        <span style="font-size:12px; font-weight:700; color:var(--accent-gold);">🌌 星图雷达：</span>
+        <div style="position:relative;">
+          <input type="text" id="starJumpInput" class="input-glass" style="width:195px; padding:5px 9px; font-size:12px;" placeholder="🔍 输入姓名/艺名定位居中..." oninput="onStarJumpInput()" onfocus="onStarJumpInput()">
+          <div class="star-jump-results" id="starJumpResults"></div>
+        </div>
+        <select id="starFactionFilter" class="input-glass" style="padding:5px 8px; font-size:12px;" onchange="onStarFactionFilterChange()"></select>
+      </div>
+      <div class="starmap-controls">
+        <button class="btn-glass" id="btnIsolateStar" style="display:none;" onclick="toggleStarIsolateMode()">🎯 独立关系圈：关</button>
+        <button class="btn-glass" id="btnClearFocus" style="display:none;" onclick="clearStarFocus()">👁️ 显示全员</button>
+        <button class="btn-glass" onclick="zoomStarMap(0.15)">➕</button>
+        <button class="btn-glass" onclick="zoomStarMap(-0.15)">➖</button>
+        <button class="btn-glass" onclick="fitStarMap()">🎯 居中</button>
+        <button class="btn-glass" onclick="resetStarPositions()">🔄 重置排版</button>
+      </div>
+    </div>
+    <div id="starViewport">
+      <svg id="relSvgLayer" viewBox="0 0 1600 1000"></svg>
+      <div id="starNodesContainer"></div>
+    </div>
+  </div>
+
+  <div id="heightView">
+    <div class="height-header">
+      <h3 style="color:var(--accent-gold); font-size:16.5px;">📏 角色同框身高差直观对比尺（支持百人快速检索上台）</h3>
+      <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+        <input type="text" id="heightFilterInput" class="input-glass" style="width:185px; padding:5px 10px;" placeholder="🔍 搜角色名筛选胶囊..." oninput="renderHeightStage()">
+        <button class="btn-glass" id="btnHeelToggle" onclick="toggleHeroineHeels()">👠 王静瑶高跟鞋：关 (178cm裸高)</button>
+        <button class="btn-glass" onclick="clearHeightStage()">🧹 清空舞台</button>
+        <button class="btn-glass" onclick="resetHeightStage()">🔄 默认同框</button>
+      </div>
+    </div>
+    <div class="faction-pills" id="heightSelectorPills" style="margin-top:12px; max-height:115px; overflow-y:auto; padding:4px 2px;"></div>
+    <div class="height-stage-wrap">
+      <div class="height-stage" id="heightStage"></div>
+    </div>
+  </div>
+
+  <div id="eventsView">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; flex-wrap:wrap; gap:8px;">
+      <h3 style="color:var(--accent-main); font-size:16.5px;">📼 《不存在的站牌》灵异事件与死律索引表（点击人名可联动跳转档案）</h3>
+      <button class="btn-glass primary-action" onclick="openEventModal()">➕ 登记新灵异副本</button>
+    </div>
+    <div id="eventsListContainer"></div>
+  </div>
+
+  <div id="worldView">
+    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+      <h3 style="color:var(--accent-gold); font-size:16.5px;">🌍 世界观核心架构与连载时间线</h3>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <button class="btn-glass" onclick="openWorldModal()">➕ 新增世界观卡片</button>
+        <button class="btn-glass primary-action" onclick="openTimelineModal()">➕ 添加时间线节点</button>
+      </div>
+    </div>
+    <div class="world-grid" id="worldCardsGrid"></div>
+    <h4 style="color:var(--accent-main); font-size:15px; margin-top:22px;">🗓️ 剧情时间线（支持编辑、上下调序、防时间吃书）</h4>
+    <div class="timeline-list" id="timelineList"></div>
+  </div>
+</main>
+
+<!-- 王静瑶可自由拖拽立绘悬浮窗 -->
+<div id="heroineFloatCard">
+  <div class="hf-header" id="hfDragHandle">
+    <span>👑 王静瑶 (琳园长 · 178cm)</span>
+    <span style="display:flex; gap:6px; align-items:center;">
+      <span id="hfResetArtBtn" title="恢复默认绘制立绘" style="cursor:pointer; font-size:11px; opacity:0.85; display:none;" onclick="resetHeroineArt(event)">🎨</span>
+      <span style="cursor:pointer; padding:0 4px;" onclick="toggleHeroineCard()">✕</span>
+    </span>
+  </div>
+  <div class="hf-photo-box" id="heroineDropZone">
+    <img id="heroineFloatImg" src="" alt="王静瑶立绘">
+    <div class="hf-drop-overlay">
+      <div style="font-size:13px; font-weight:700; color:#fff;">王静瑶 · 全网270万粉</div>
+      <div style="font-size:10.5px; color:#f6c976;">企微:柠檬团子 ｜ 小号:偷一片月光 🌙 ✦</div>
+      <label class="hf-upload-btn">
+        📸 点击或拖入王静瑶照片替换
+        <input type="file" accept="image/*" style="display:none;" onchange="handleHeroinePhotoUpload(event)">
+      </label>
+    </div>
+  </div>
+</div>
+
+<input type="file" id="avatarFileInput" accept="image/*" style="display:none;">
+<input type="file" id="jsonImportInput" accept=".json,application/json" style="display:none;" onchange="handleImportJSON(event)">
+<datalist id="allCharNamesDatalist"></datalist>
+
+<!-- 🧭 百人级角色与双向关系速查雷达 (Ctrl+K) -->
+<div class="modal-overlay" id="quickFinderModal">
+  <div class="modal-box wide-modal">
+    <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid var(--glass-border); padding-bottom:10px; gap:8px; flex-wrap:wrap;">
+      <div>
+        <h3 style="color:var(--accent-gold); font-size:16.5px;">🧭 百人角色目录 & 双向关系网速查雷达</h3>
+        <p style="font-size:11.5px; color:var(--text-muted);">即使写到 100+ 角色，左侧按阵营折叠/秒搜姓名与艺名，右侧自动汇总「TA关联的人 + 反向关联TA的人」，点击人名连续穿透查询</p>
+      </div>
+      <button class="btn-glass" onclick="closeQuickFinder()">✕ 关闭 (Esc)</button>
+    </div>
+    <div class="finder-layout">
+      <div class="finder-sidebar">
+        <input type="text" id="finderSearchInput" class="input-glass" placeholder="🔍 搜姓名/艺名/职业/阵营..." oninput="renderFinderList()">
+        <div class="finder-list" id="finderListContainer"></div>
+      </div>
+      <div class="finder-detail" id="finderDetailContainer"></div>
+    </div>
+  </div>
+</div>
+
+<!-- 角色详情抽屉/双线对照与随手备忘弹窗 -->
+<div class="modal-overlay" id="detailModal">
+  <div class="modal-box">
+    <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid var(--glass-border); padding-bottom:10px; gap:8px; flex-wrap:wrap;">
+      <div id="detailHeaderInfo" style="display:flex; align-items:center; gap:12px; min-width:0;"></div>
+      <div style="display:flex; gap:6px; flex-shrink:0;">
+        <button class="btn-glass" id="detailFinderBtn">🧭 关系穿透</button>
+        <button class="btn-glass" id="detailStarBtn">🌌 星图定位</button>
+        <button class="btn-glass" id="detailEditBtn" style="color:var(--accent-gold);">✏️ 完整编辑</button>
+        <button class="btn-glass" onclick="closeDetailModal()">✕</button>
+      </div>
+    </div>
+    <div id="detailBodyContent"></div>
+  </div>
+</div>
+
+<!-- 新增/编辑角色弹窗（升级可视化选人加关系 + 双向同步） -->
+<div class="modal-overlay" id="editModal">
+  <div class="modal-box">
+    <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid var(--glass-border); padding-bottom:10px; flex-wrap:wrap; gap:8px;">
+      <h3 id="modalTitle" style="color:var(--accent-gold); font-size:16.5px;">✨ 编辑 / 新增人物档案</h3>
+      <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
+        <button type="button" class="btn-glass" id="btnFillBlankTpl" onclick="applyBlankCharTemplate()">🧩 套用留白占坑模板</button>
+        <button type="button" class="btn-glass" id="btnResetCharAvatar" style="display:none;" onclick="resetCurrentCharAvatar()">🎨 恢复默认卡通头像</button>
+        <button type="button" class="btn-glass" onclick="closeEditModal()">✕ 关闭</button>
+      </div>
+    </div>
+    <form id="charForm" onsubmit="saveCharacterForm(event)">
+      <input type="hidden" id="f_id">
+      <div class="form-grid">
+        <div class="form-group"><label>姓名 / 对外艺名 *</label><input type="text" id="f_name" required placeholder="如：陆曼妮（小河豚）"></div>
+        <div class="form-group"><label>所属阵营 *</label><input type="text" id="f_faction" required list="factionDatalist" placeholder="如：核心双主角 / 待登场/留白人物池"><datalist id="factionDatalist"></datalist></div>
+        <div class="form-group"><label>年龄与籍贯</label><input type="text" id="f_ageHome" placeholder="如：26岁(2000年生) · 四川成都"></div>
+        <div class="form-group"><label>当前状态</label>
+          <select id="f_status">
+            <option value="活跃">🟢 活跃</option>
+            <option value="隐患">🟡 隐患</option>
+            <option value="预警">🔴 预警</option>
+            <option value="已卷入">🟣 已卷入</option>
+            <option value="未出场">⚪ 未出场（留白占坑）</option>
+            <option value="已下线">⚫ 已下线</option>
+          </select>
+        </div>
+        <div class="form-group"><label>身高 (cm)</label><input type="number" step="0.5" id="f_height"></div>
+        <div class="form-group"><label>体重 (kg)</label><input type="number" step="0.5" id="f_weight"></div>
+        <div class="form-group form-full"><label>📱 社交账号 / 微信号 / 抖音昵称（竖线 | 分隔，卡片点击可一键复制）</label><input type="text" id="f_accounts" placeholder="如：抖音: 琳园长 | 企微: 柠檬团子（琳园长） | 微信小号: 偷一片月光 🌙 ✦"></div>
+        <div class="form-group form-full"><label>🏙️ 【都市模块】职业身份与年薪现状</label><input type="text" id="f_urbanRole"></div>
+        <div class="form-group form-full"><label>🏙️ 【都市模块】现实设定与隐秘暗伤</label><textarea id="f_urbanDetail"></textarea></div>
+
+        <!-- 都市关系可视化选人器 -->
+        <div class="form-group form-full">
+          <label>🏙️ 【都市模块】人物关系（支持搜人点选添加，百人不怕记错名）</label>
+          <input type="text" id="f_urbanRels" oninput="renderRelBuilderTags('urban')" placeholder="格式：关系称谓:角色名，多个用逗号分隔">
+          <div class="rel-builder-box">
+            <div class="rel-builder-row">
+              <input type="text" id="rb_urban_label" style="width:125px; padding:5px 8px;" placeholder="称谓(如:上司/室友)">
+              <input type="text" id="rb_urban_target" list="allCharNamesDatalist" style="flex:1; min-width:150px; padding:5px 8px;" placeholder="🔍 搜目标角色姓名/艺名...">
+              <input type="text" id="rb_urban_rev" style="width:155px; padding:5px 8px;" placeholder="对方反向称谓(选填同步)">
+              <button type="button" class="btn-glass primary-action" onclick="addRelViaBuilder('urban')">➕ 添加连线</button>
+            </div>
+            <div id="rb_urban_tags" style="display:flex; flex-wrap:wrap; gap:5px; margin-top:7px;"></div>
+          </div>
+        </div>
+
+        <div class="form-group form-full"><label>🚏 【诡异模块】都市褶皱伏笔与规则定位</label><textarea id="f_eerieDetail"></textarea></div>
+
+        <!-- 诡异关系可视化选人器 -->
+        <div class="form-group form-full">
+          <label>🚏 【诡异模块】线索与捞人连线（支持搜人点选添加）</label>
+          <input type="text" id="f_eerieRels" oninput="renderRelBuilderTags('eerie')" placeholder="格式：线索关系:角色名，多个用逗号分隔">
+          <div class="rel-builder-box">
+            <div class="rel-builder-row">
+              <input type="text" id="rb_eerie_label" style="width:125px; padding:5px 8px;" placeholder="线索(如:玉佩庇护)">
+              <input type="text" id="rb_eerie_target" list="allCharNamesDatalist" style="flex:1; min-width:150px; padding:5px 8px;" placeholder="🔍 搜目标角色姓名/艺名...">
+              <input type="text" id="rb_eerie_rev" style="width:155px; padding:5px 8px;" placeholder="对方反向连线(选填同步)">
+              <button type="button" class="btn-glass primary-action" onclick="addRelViaBuilder('eerie')">➕ 添加连线</button>
+            </div>
+            <div id="rb_eerie_tags" style="display:flex; flex-wrap:wrap; gap:5px; margin-top:7px;"></div>
+          </div>
+        </div>
+
+        <div class="form-group form-full"><label>📖 连载随手备忘（出场章节 / 住址车牌 / 道具伤势记录，防吃书）</label><textarea id="f_notes" placeholder="如：第3章初登场；开黑色商务车川A·XXXX..."></textarea></div>
+      </div>
+      <div style="margin-top:16px; display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px;">
+        <button type="button" class="btn-glass danger-btn" id="btnDeleteChar" onclick="askDeleteCharacter()">🗑️ 删除角色</button>
+        <div style="display:flex; gap:8px;">
+          <button type="button" class="btn-glass" onclick="closeEditModal()">取消</button>
+          <button type="submit" class="btn-glass primary-action">💾 保存人物</button>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- 新增/编辑灵异事件弹窗 -->
+<div class="modal-overlay" id="eventModal">
+  <div class="modal-box">
+    <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid var(--glass-border); padding-bottom:10px;">
+      <h3 id="eventModalTitle" style="color:var(--accent-main); font-size:16.5px;">📼 编辑 / 登记灵异事件</h3>
+      <button class="btn-glass" onclick="closeEventModal()">✕ 关闭</button>
+    </div>
+    <form id="eventForm" onsubmit="saveEventForm(event)">
+      <input type="hidden" id="ev_idx">
+      <div class="form-grid">
+        <div class="form-group"><label>事件编号 *</label><input type="text" id="ev_code" required placeholder="如：事件-02"></div>
+        <div class="form-group"><label>发生时间</label><input type="text" id="ev_time" placeholder="如：2026年7月 / 【待定】"></div>
+        <div class="form-group"><label>事件名称 *</label><input type="text" id="ev_name" required placeholder="如：《诡异外卖》"></div>
+        <div class="form-group"><label>当前状态</label>
+          <input type="text" id="ev_status" list="evStatusList" placeholder="情节待定 / 筹备/待触发 / 进行中 / 已破解">
+          <datalist id="evStatusList"><option value="情节待定"><option value="筹备/待触发"><option value="进行中"><option value="已破解"><option value="未开启"></datalist>
+        </div>
+        <div class="form-group"><label>触发场所（地图盲区）</label><input type="text" id="ev_location"></div>
+        <div class="form-group"><label>核心触发人（支持搜人联想）</label><input type="text" id="ev_trigger" list="allCharNamesDatalist"></div>
+        <div class="form-group form-full"><label>💀 关键规则 / 死律</label><textarea id="ev_rules"></textarea></div>
+        <div class="form-group form-full"><label>🕯️ 破解与捞人线索</label><textarea id="ev_solution"></textarea></div>
+      </div>
+      <div style="margin-top:16px; display:flex; justify-content:space-between;">
+        <button type="button" class="btn-glass danger-btn" id="btnDeleteEvent" onclick="askDeleteEvent()">🗑️ 删除事件</button>
+        <div style="display:flex; gap:8px;">
+          <button type="button" class="btn-glass" onclick="closeEventModal()">取消</button>
+          <button type="submit" class="btn-glass primary-action">💾 保存事件</button>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- 新增/编辑世界观卡片弹窗 -->
+<div class="modal-overlay" id="worldModal">
+  <div class="modal-box small-modal">
+    <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid var(--glass-border); padding-bottom:10px;">
+      <h3 id="worldModalTitle" style="color:var(--accent-gold); font-size:15.5px;">🌍 编辑世界观核心设定</h3>
+      <button class="btn-glass" onclick="closeWorldModal()">✕</button>
+    </div>
+    <form id="worldForm" onsubmit="saveWorldForm(event)">
+      <input type="hidden" id="wc_idx">
+      <div class="form-grid" style="grid-template-columns:1fr;">
+        <div class="form-group"><label>设定模块标题 *</label><input type="text" id="wc_title" required placeholder="如：🕯️ 玉佩与鬼域边界铁律"></div>
+        <div class="form-group"><label>详细规则与背景描述 *</label><textarea id="wc_text" required style="min-height:95px;"></textarea></div>
+      </div>
+      <div style="margin-top:14px; display:flex; justify-content:space-between; gap:8px;">
+        <button type="button" class="btn-glass danger-btn" id="btnDeleteWorld" onclick="askDeleteWorldCard()">🗑️ 删除</button>
+        <div style="display:flex; gap:8px; margin-left:auto;">
+          <button type="button" class="btn-glass" onclick="closeWorldModal()">取消</button>
+          <button type="submit" class="btn-glass primary-action">💾 保存</button>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- 新增/编辑时间线节点弹窗 -->
+<div class="modal-overlay" id="timelineModal">
+  <div class="modal-box small-modal">
+    <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid var(--glass-border); padding-bottom:10px;">
+      <h3 id="timelineModalTitle" style="color:var(--accent-gold); font-size:15.5px;">🗓️ 编辑 / 添加时间线节点</h3>
+      <button class="btn-glass" onclick="closeTimelineModal()">✕</button>
+    </div>
+    <form id="timelineForm" onsubmit="saveTimelineForm(event)">
+      <input type="hidden" id="tl_idx">
+      <div class="form-grid" style="grid-template-columns:1fr;">
+        <div class="form-group"><label>时间点 / 章节坐标 *</label><input type="text" id="tl_date" required placeholder="如：2026年8月 / 第15章"></div>
+        <div class="form-group"><label>事件标题 *</label><input type="text" id="tl_title" required placeholder="如：苏晚晴私赴富商晚宴"></div>
+        <div class="form-group"><label>关键内容与伏笔备注</label><textarea id="tl_desc" style="min-height:85px;"></textarea></div>
+      </div>
+      <div style="margin-top:14px; display:flex; justify-content:flex-end; gap:8px;">
+        <button type="button" class="btn-glass" onclick="closeTimelineModal()">取消</button>
+        <button type="submit" class="btn-glass primary-action">💾 保存节点</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- 通用确认弹窗 -->
+<div class="modal-overlay" id="confirmModal">
+  <div class="modal-box small-modal">
+    <h3 id="confirmTitle" style="color:var(--accent-gold); font-size:16px; margin-bottom:10px;">⚠️ 请确认</h3>
+    <p id="confirmDesc" style="font-size:13px; color:var(--text-muted); line-height:1.6;"></p>
+    <div style="margin-top:18px; display:flex; justify-content:flex-end; gap:8px;">
+      <button class="btn-glass" onclick="closeConfirmModal()">取消</button>
+      <button class="btn-glass danger-btn" id="confirmOkBtn" onclick="executeConfirmCallback()">确认执行</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ==================== 0. 安全转义、多艺名智能匹配与双向关系引擎 ====================
+function escHtml(s) {
+  return String(s == null ? "" : s)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
+function escJsStr(s) {
+  return String(s == null ? "" : s).replace(/\\/g, "\\\\").replace(/'/g, "\\'").replace(/\r?\n/g, " ");
+}
+
+function getEventStatusClass(st) {
+  const s = String(st || "");
+  if (/进行|高危|爆发|预警/.test(s)) return "st-预警";
+  if (/筹备|待触发|隐患/.test(s)) return "st-隐患";
+  if (/已破解|完结|解决|归档/.test(s)) return "st-活跃";
+  if (/卷入/.test(s)) return "st-已卷入";
+  return "st-未出场";
+}
+
+// 提取角色的所有可匹配名称词条（全名、去括号本名、括号内艺名/小名）
+function getCharAliases(ch) {
+  const raw = String(ch.name || "").trim();
+  if (!raw) return [];
+  const set = new Set([raw]);
+  const base = raw.replace(/[（(].*?[）)]/g, "").trim();
+  if (base) set.add(base);
+  const inside = raw.match(/[（(](.*?)[）)]/g);
+  if (inside) {
+    inside.forEach(seg => {
+      seg.replace(/[（()）]/g, "").split(/[\/、｜|]/).map(x => x.trim()).filter(Boolean).forEach(alias => {
+        const clean = alias.replace(/^(对外昵称|对外|昵称|小名|抖音昵称|抖音ID)[:：]/, "").trim();
+        if (clean) set.add(clean);
+      });
+    });
+  }
+  return Array.from(set);
+}
+
+// 根据文本引用（无论是本名“陆曼妮”还是艺名“小河豚”或全称）精准匹配角色对象
+function findCharByRef(refName) {
+  const q = String(refName || "").trim();
+  if (!q) return null;
+  const qBase = q.replace(/[（(].*?[）)]/g, "").trim();
+  let exact = characters.find(c => {
+    const aliases = getCharAliases(c);
+    return aliases.includes(q) || (qBase && aliases.includes(qBase));
+  });
+  if (exact) return exact;
+  return characters.find(c => c.name.includes(q) || (qBase.length >= 2 && c.name.includes(qBase))) || null;
+}
+
+// 解析单条关系字符串 -> [{ label, targetRaw, targetChar }]
+function parseRelString(relStr) {
+  return String(relStr || "").split(/[,，]/).map(s => s.trim()).filter(Boolean).map(pair => {
+    const idx = pair.search(/[:：]/);
+    const label = idx > -1 ? pair.slice(0, idx).trim() : "关联";
+    const targetRaw = idx > -1 ? pair.slice(idx + 1).trim() : pair.trim();
+    return { pair, label, targetRaw, targetChar: findCharByRef(targetRaw) };
+  });
+}
+
+// 自动汇总任意角色的【主动关系 Outgoing】与【反向挂靠关系 Incoming】（破百人防漏网核心）
+function getBidirectionalRels(ch, mod) {
+  const isU = mod === "urban";
+  const outgoing = parseRelString(isU ? ch.urbanRels : ch.eerieRels);
+  const outTargetIds = new Set(outgoing.map(o => o.targetChar && o.targetChar.id).filter(Boolean));
+  const incoming = [];
+  characters.forEach(other => {
+    if (other.id === ch.id) return;
+    const list = parseRelString(isU ? other.urbanRels : other.eerieRels);
+    list.forEach(item => {
+      if (item.targetChar && item.targetChar.id === ch.id && !outTargetIds.has(other.id)) {
+        incoming.push({ fromChar: other, label: item.label });
+      }
+    });
+  });
+  return { outgoing, incoming };
+}
+
+function copyTextSnippet(txt, tipLabel, e) {
+  if (e) e.stopPropagation();
+  const done = () => showToast(`📋 已复制${tipLabel || ''}：${txt}`);
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(txt).then(done).catch(() => fallbackCopyRaw(txt, done));
+  } else fallbackCopyRaw(txt, done);
+}
+
+function fallbackCopyRaw(text, onOk) {
+  const ta = document.createElement("textarea");
+  ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
+  document.body.appendChild(ta); ta.select();
+  try { document.execCommand("copy"); if (onOk) onOk(); } catch (e) { showToast("⚠️ 复制失败，请手动选中复制", true); }
+  ta.remove();
+}
+
+// ==================== 1. 专属 Q 版卡通头像绘制引擎 ====================
+function createHeroineDefaultArt() {
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 500">
+    <defs>
+      <radialGradient id="bg" cx="50%" cy="35%" r="70%"><stop offset="0%" stop-color="#4e1328"/><stop offset="60%" stop-color="#1c0d26"/><stop offset="100%" stop-color="#0b0714"/></radialGradient>
+      <linearGradient id="gold" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#fff2cc"/><stop offset="50%" stop-color="#f6c976"/><stop offset="100%" stop-color="#b8862d"/></linearGradient>
+      <linearGradient id="crimson" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#ff2a55"/><stop offset="50%" stop-color="#9e0b28"/><stop offset="100%" stop-color="#2b030c"/></linearGradient>
+      <linearGradient id="silver" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#ffffff"/><stop offset="70%" stop-color="#dce2f0"/><stop offset="100%" stop-color="#8c96ab"/></linearGradient>
+    </defs>
+    <rect width="400" height="500" fill="url(#bg)"/>
+    <path d="M165,115 C140,45 175,18 205,12 C195,48 195,80 185,110 Z" fill="url(#crimson)"/>
+    <path d="M210,110 C225,35 265,25 280,20 C255,58 240,85 225,115 Z" fill="#1a0810" stroke="#ff2a55"/>
+    <path d="M225,115 C255,50 290,45 305,48 C275,78 255,100 235,125 Z" fill="url(#crimson)"/>
+    <ellipse cx="205" cy="108" rx="48" ry="38" fill="url(#silver)"/>
+    <ellipse cx="200" cy="175" rx="76" ry="70" fill="url(#silver)"/>
+    <path d="M75,500 C85,375 130,340 200,340 C270,340 315,375 325,500 Z" fill="#120812" stroke="url(#gold)" stroke-width="2"/>
+    <path d="M115,500 C130,385 160,355 200,355 C240,355 270,385 285,500 Z" fill="url(#crimson)"/>
+    <path d="M155,342 L200,445 L245,342" fill="none" stroke="url(#gold)" stroke-width="4"/>
+    <rect x="182" y="275" width="36" height="75" rx="15" fill="#fdf5f8"/>
+    <path d="M148,195 C148,255 175,295 200,298 C225,295 252,255 252,195 C252,155 230,138 200,138 C170,138 148,155 148,195 Z" fill="#fef8fa"/>
+    <ellipse cx="177" cy="204" rx="10" ry="6.5" fill="#fff"/><circle cx="177" cy="204" r="5" fill="#4a2530"/>
+    <ellipse cx="223" cy="204" rx="10" ry="6.5" fill="#fff"/><circle cx="223" cy="204" r="5" fill="#4a2530"/>
+    <path d="M188,263 Q200,257 212,263 Q200,275 188,263 Z" fill="#d9384a"/>
+    <path d="M158,155 Q180,175 200,168 Q220,175 242,155" fill="none" stroke="url(#gold)" stroke-width="3"/>
+    <path d="M200,168 L204,183 L200,191 L196,183 Z" fill="#ff1e42" stroke="url(#gold)"/>
+    <path d="M150,175 C135,245 135,340 145,430" fill="none" stroke="url(#silver)" stroke-width="10" stroke-linecap="round"/>
+    <path d="M250,175 C265,245 265,340 255,430" fill="none" stroke="url(#silver)" stroke-width="10" stroke-linecap="round"/>
+  </svg>`;
+  return "data:image/svg+xml;utf8," + encodeURIComponent(svg);
+}
+
+const CARTOON_PROFILES = {
+  c01: { bg:["#1b2a4a","#3a6073"], skin:"#fde7d6", hair:"#1e222d", hairStyle:"neatBoy", outfit:"#f4f6fa", outfitStyle:"teeStrap", acc:"jade", expr:"calm" },
+  c03: { bg:["#1e293b","#475569"], skin:"#f9dec9", hair:"#1b1e28", hairStyle:"partBoy", outfit:"#334155", outfitStyle:"hoodie", acc:"glasses", expr:"serious" },
+  c04: { bg:["#4a1d4a","#9b4dca"], skin:"#ffe6d8", hair:"#2c1e28", hairStyle:"bobClip", outfit:"#f48fb1", outfitStyle:"knit", acc:"badge", expr:"bright" },
+  c05: { bg:["#1c1f2e","#3e496b"], skin:"#f3d4bc", hair:"#1f2128", hairStyle:"slickBack", outfit:"#1e293b", outfitStyle:"suitTie", acc:"bags", expr:"tired" },
+  c06: { bg:["#283048","#606c88"], skin:"#f6d8c0", hair:"#23252f", hairStyle:"partBoy", outfit:"#273449", outfitStyle:"suitTie", acc:"pin", expr:"smile" },
+  c07: { bg:["#1d3557","#457b9d"], skin:"#f7d7be", hair:"#24242b", hairStyle:"balding", outfit:"#3b82f6", outfitStyle:"plaid", acc:"none", expr:"happy" },
+  c08: { bg:["#1a1a2e","#4a1c2e"], skin:"#efd2bc", hair:"#1a1b22", hairStyle:"messyBoy", outfit:"#2d3748", outfitStyle:"jacket", acc:"heavyBags", expr:"worried" },
+  c09: { bg:["#134e5e","#3b8d99"], skin:"#f8dcc6", hair:"#1d242b", hairStyle:"shortBuzz", outfit:"#1d4ed8", outfitStyle:"collar", acc:"bolt", expr:"smile" },
+  c10: { bg:["#3a254d","#8b5f8d"], skin:"#ffece2", hair:"#1f1b24", hairStyle:"longStraight", outfit:"#f5efe6", outfitStyle:"cardigan", acc:"pearl", expr:"gentle" },
+  c11: { bg:["#5c2a42","#d47a84"], skin:"#ffe7d9", hair:"#352220", hairStyle:"lowPony", outfit:"#fcd5ce", outfitStyle:"knit", acc:"none", expr:"happy" },
+  c12: { bg:["#263849","#52796f"], skin:"#fbe3d4", hair:"#262028", hairStyle:"bun", outfit:"#94a3b8", outfitStyle:"hoodie", acc:"roundGlasses", expr:"calm" },
+  c13: { bg:["#6b2737","#e07a5f"], skin:"#fce1d0", hair:"#221b1e", hairStyle:"highPony", outfit:"#f97316", outfitStyle:"hoodie", acc:"none", expr:"bright" },
+  c14: { bg:["#590d22","#a4133c"], skin:"#ffece5", hair:"#2a161d", hairStyle:"wavyLong", outfit:"#9b111e", outfitStyle:"glam", acc:"earring", expr:"smirk" },
+  c15: { bg:["#16423c","#4e9f8e"], skin:"#fff0ea", hair:"#191b22", hairStyle:"hanfuHair", outfit:"#52b788", outfitStyle:"cheongsam", acc:"hairpin", expr:"cool" },
+  c16: { bg:["#7b2cbf","#f72585"], skin:"#ffe7da", hair:"#3a231c", hairStyle:"twinBun", outfit:"#ff6b9d", outfitStyle:"hoodie", acc:"star", expr:"wink" },
+  c17: { bg:["#1e1e24","#4a4e69"], skin:"#ffece3", hair:"#15151a", hairStyle:"sleekLong", outfit:"#18181b", outfitStyle:"suitLady", acc:"earring", expr:"cool" },
+  c18: { bg:["#8338ec","#ff8fab"], skin:"#ffece4", hair:"#5c3a2e", hairStyle:"sweetCurl", outfit:"#ffb3c6", outfitStyle:"knit", acc:"sparkle", expr:"happy" },
+  c19: { bg:["#1f1d36","#52489c"], skin:"#fff0eb", hair:"#1a1926", hairStyle:"himeCut", outfit:"#27272a", outfitStyle:"hoodie", acc:"neckPhones", expr:"cool" },
+  c20: { bg:["#2c2c3e","#6c5b7b"], skin:"#fce3d5", hair:"#241d26", hairStyle:"shortBob", outfit:"#475569", outfitStyle:"suitLady", acc:"goldEarring", expr:"smirk" },
+  c21: { bg:["#2b2d42","#8d99ae"], skin:"#f7dac4", hair:"#2b2420", hairStyle:"fluffyBoy", outfit:"#4b5563", outfitStyle:"vest", acc:"headShades", expr:"bright" },
+  c22: { bg:["#0f172a","#1d4ed8"], skin:"#f6decb", hair:"#1c202c", hairStyle:"bangsBoy", outfit:"#1e3a8a", outfitStyle:"hoodie", acc:"headphones", expr:"calm" },
+  c23: { bg:["#1d3557","#2a9d8f"], skin:"#f9dfc8", hair:"#252020", hairStyle:"capBoy", outfit:"#e2e8f0", outfitStyle:"teeStrap", acc:"none", expr:"happy" },
+  c24: { bg:["#5a189a","#c77dff"], skin:"#ffebe2", hair:"#3b1f3b", hairStyle:"beret", outfit:"#ec4899", outfitStyle:"knit", acc:"sparkle", expr:"bright" },
+  c25: { bg:["#7c4d2b","#f4a261"], skin:"#ffece0", hair:"#3d281f", hairStyle:"twinBraids", outfit:"#fde047", outfitStyle:"overall", acc:"catPin", expr:"happy" },
+  c26: { bg:["#1b4332","#52b788"], skin:"#ffe7d6", hair:"#2b211e", hairStyle:"shortPony", outfit:"#6ee7b7", outfitStyle:"collar", acc:"none", expr:"bright" },
+  c27: { bg:["#312e4a","#6d597a"], skin:"#f5d8c4", hair:"#252028", hairStyle:"neatBun", outfit:"#4c1d95", outfitStyle:"suitLady", acc:"halfGlasses", expr:"gentle" },
+  c28: { bg:["#222831","#4f5d75"], skin:"#e8c3a5", hair:"#373a40", hairStyle:"uncle", outfit:"#334155", outfitStyle:"jacket", acc:"stubble", expr:"calm" }
+};
+
+function generateFallbackProfile(name) {
+  let hash = 0;
+  for (let i = 0; i < (name || "新角色").length; i++) hash = ((hash << 5) - hash) + name.charCodeAt(i);
+  hash = Math.abs(hash);
+  const bgs = [["#2b1055","#7597de"],["#134e5e","#71b280"],["#5a189a","#ff6b8b"],["#1e293b","#64748b"],["#6b2737","#f4a261"]];
+  const styles = ["neatBoy","bobClip","longStraight","highPony","fluffyBoy","bun"];
+  const outfits = ["#4f46e5","#ec4899","#0ea5e9","#10b981","#f59e0b"];
+  return {
+    bg: bgs[hash % bgs.length], skin: "#fce3d5", hair: "#22202b",
+    hairStyle: styles[hash % styles.length], outfit: outfits[hash % outfits.length],
+    outfitStyle: "knit", acc: "none", expr: "smile"
+  };
+}
+
+function createCartoonAvatar(ch) {
+  const p = CARTOON_PROFILES[ch.id] || generateFallbackProfile(ch.name);
+  const bgId = "bg_" + (ch.id || "x").replace(/[^a-zA-Z0-9]/g, "");
+  let backHair = "";
+  if (p.hairStyle === "longStraight" || p.hairStyle === "sleekLong") backHair = `<path d="M26,48 C22,78 24,108 28,118 L92,118 C96,108 98,78 94,48 Z" fill="${p.hair}"/>`;
+  else if (p.hairStyle === "wavyLong" || p.hairStyle === "sweetCurl") backHair = `<path d="M24,48 C16,74 22,96 20,118 L100,118 C98,96 104,74 96,48 Z" fill="${p.hair}"/>`;
+  else if (p.hairStyle === "himeCut") backHair = `<path d="M25,46 L23,118 L97,118 L95,46 Z" fill="${p.hair}"/>`;
+  else if (p.hairStyle === "hanfuHair") backHair = `<circle cx="60" cy="22" r="14" fill="${p.hair}"/><path d="M28,50 C24,80 26,108 30,118 L90,118 C94,108 96,80 92,50 Z" fill="${p.hair}"/>`;
+  else if (p.hairStyle === "bobClip" || p.hairStyle === "shortBob") backHair = `<path d="M26,48 C23,72 27,86 35,88 L85,88 C93,86 97,72 94,48 Z" fill="${p.hair}"/>`;
+  else if (p.hairStyle === "twinBun") backHair = `<circle cx="28" cy="30" r="13" fill="${p.hair}"/><circle cx="92" cy="30" r="13" fill="${p.hair}"/>`;
+  else if (p.hairStyle === "bun" || p.hairStyle === "neatBun") backHair = `<circle cx="60" cy="20" r="13" fill="${p.hair}"/>`;
+  else if (p.hairStyle === "highPony") backHair = `<path d="M72,22 C96,18 106,44 96,74 C88,62 84,44 74,36 Z" fill="${p.hair}"/>`;
+  else if (p.hairStyle === "lowPony" || p.hairStyle === "shortPony") backHair = `<path d="M84,60 C98,66 100,90 90,104 C84,92 84,78 80,72 Z" fill="${p.hair}"/>`;
+  else if (p.hairStyle === "twinBraids") backHair = `<ellipse cx="30" cy="86" rx="7" ry="18" fill="${p.hair}"/><ellipse cx="90" cy="86" rx="7" ry="18" fill="${p.hair}"/><circle cx="30" cy="100" r="3" fill="#ff6b8b"/><circle cx="90" cy="100" r="3" fill="#ff6b8b"/>`;
+
+  let outfitSvg = `<path d="M22,120 C24,95 40,88 60,88 C80,88 96,95 98,120 Z" fill="${p.outfit}"/>`;
+  if (p.outfitStyle === "suitTie") outfitSvg += `<path d="M48,88 L60,114 L72,88 Z" fill="#ffffff"/><path d="M57,92 L63,92 L64,114 L60,118 L56,114 Z" fill="#dc2626"/>`;
+  else if (p.outfitStyle === "suitLady") outfitSvg += `<path d="M47,89 L60,112 L73,89 Z" fill="#f8fafc"/>`;
+  else if (p.outfitStyle === "teeStrap") outfitSvg += `<path d="M48,89 Q60,99 72,89" fill="none" stroke="#cbd5e1" stroke-width="2"/><path d="M35,91 L46,120" stroke="#3b4252" stroke-width="6"/>`;
+  else if (p.outfitStyle === "cheongsam") outfitSvg += `<path d="M50,88 L70,88 L70,96 Q60,99 50,96 Z" fill="#2d6a4f"/><path d="M60,96 Q74,102 78,120" fill="none" stroke="#f6c976" stroke-width="2"/>`;
+  else if (p.outfitStyle === "glam") outfitSvg = `<path d="M24,120 C28,100 42,96 60,98 C78,96 92,100 96,120 Z" fill="${p.outfit}"/><path d="M46,97 Q60,108 74,97" fill="none" stroke="#f6c976" stroke-width="2"/>`;
+  else if (p.outfitStyle === "overall") outfitSvg += `<rect x="42" y="92" width="6" height="28" fill="#3b82f6"/><rect x="72" y="92" width="6" height="28" fill="#3b82f6"/><rect x="42" y="106" width="36" height="14" fill="#3b82f6"/>`;
+  else if (p.outfitStyle === "plaid") outfitSvg += `<path d="M45,90 L45,120 M75,90 L75,120 M28,104 L92,104" stroke="rgba(255,255,255,0.28)" stroke-width="2"/>`;
+  else if (p.outfitStyle === "collar") outfitSvg += `<path d="M48,89 L56,99 L60,92 L64,99 L72,89" fill="#fff"/>`;
+
+  let frontHair = "";
+  if (p.hairStyle === "balding") frontHair = `<path d="M30,52 C30,36 38,34 42,40 C48,30 72,30 78,40 C82,34 90,36 90,52 C88,36 78,24 60,24 C42,24 32,36 30,52 Z" fill="${p.hair}"/><path d="M56,24 Q60,15 65,24" fill="none" stroke="${p.hair}" stroke-width="2.5" stroke-linecap="round"/>`;
+  else if (p.hairStyle === "slickBack") frontHair = `<path d="M29,56 C27,32 42,20 60,20 C78,20 93,32 91,56 C89,40 78,32 60,34 C42,32 31,40 29,56 Z" fill="${p.hair}"/>`;
+  else if (p.hairStyle === "capBoy") frontHair = `<path d="M30,50 C32,32 45,24 60,24 C75,24 88,32 90,50 C82,40 70,38 60,42 C50,38 38,40 30,50 Z" fill="${p.hair}"/><path d="M29,42 C32,20 88,20 91,42 Z" fill="#f59e0b"/><rect x="82" y="36" width="18" height="6" rx="3" fill="#d97706"/>`;
+  else if (p.hairStyle === "beret") frontHair = `<path d="M28,54 C30,30 45,24 60,24 C75,24 90,30 92,54 C80,40 40,40 28,54 Z" fill="${p.hair}"/><ellipse cx="56" cy="24" rx="28" ry="11" transform="rotate(-10 56 24)" fill="#ec4899"/><path d="M54,13 L56,9" stroke="#ec4899" stroke-width="3" stroke-linecap="round"/>`;
+  else if (p.hairStyle === "himeCut") frontHair = `<path d="M28,52 C28,26 42,20 60,20 C78,20 92,26 92,52 L88,52 L88,44 L32,44 L32,52 Z" fill="${p.hair}"/><rect x="27" y="46" width="8" height="32" rx="3" fill="${p.hair}"/><rect x="85" y="46" width="8" height="32" rx="3" fill="${p.hair}"/>`;
+  else if (p.hairStyle === "uncle") frontHair = `<path d="M29,55 C28,32 42,22 60,22 C78,22 92,32 91,55 C86,40 76,34 60,35 C44,34 34,40 29,55 Z" fill="${p.hair}"/><path d="M29,48 L33,58 M91,48 L87,58" stroke="#cbd5e1" stroke-width="3" stroke-linecap="round"/>`;
+  else if (p.hairStyle === "messyBoy" || p.hairStyle === "fluffyBoy") frontHair = `<path d="M28,54 C26,30 42,19 60,20 C78,19 94,30 92,54 L85,43 L76,49 L66,40 L54,48 L44,41 L35,48 Z" fill="${p.hair}"/>`;
+  else frontHair = `<path d="M28,54 C28,28 42,20 60,20 C78,20 92,28 92,54 C84,42 74,38 60,41 C46,38 36,42 28,54 Z" fill="${p.hair}"/>`;
+  if (p.hairStyle === "bobClip") frontHair += `<rect x="74" y="38" width="9" height="3.2" rx="1.5" transform="rotate(-18 74 38)" fill="#f472b6"/>`;
+
+  let eyes = `<circle cx="47" cy="59" r="3.4" fill="#1e1b2e"/><circle cx="73" cy="59" r="3.4" fill="#1e1b2e"/><circle cx="48.2" cy="57.8" r="1.1" fill="#fff"/><circle cx="74.2" cy="57.8" r="1.1" fill="#fff"/>`;
+  let mouth = `<path d="M54,73 Q60,77 66,73" fill="none" stroke="#9d4edd" stroke-width="2" stroke-linecap="round"/>`;
+  if (p.expr === "happy" || p.expr === "bright") mouth = `<path d="M52,72 Q60,80 68,72" fill="none" stroke="#c95b6e" stroke-width="2.2" stroke-linecap="round"/>`;
+  else if (p.expr === "wink") {
+    eyes = `<circle cx="47" cy="59" r="3.5" fill="#1e1b2e"/><circle cx="48.2" cy="57.8" r="1.2" fill="#fff"/><path d="M68,59 Q73,55 78,59" fill="none" stroke="#1e1b2e" stroke-width="2.4" stroke-linecap="round"/>`;
+    mouth = `<path d="M52,72 Q60,81 68,72 Z" fill="#f472b6"/>`;
+  } else if (p.expr === "cool" || p.expr === "serious") mouth = `<path d="M55,74 L65,74" fill="none" stroke="#8a5a68" stroke-width="2" stroke-linecap="round"/>`;
+  else if (p.expr === "worried" || p.expr === "tired") mouth = `<path d="M54,76 Q60,72 66,76" fill="none" stroke="#8a5a68" stroke-width="2" stroke-linecap="round"/>`;
+  else if (p.expr === "smirk") mouth = `<path d="M54,74 Q62,77 68,71" fill="none" stroke="#c95b6e" stroke-width="2.2" stroke-linecap="round"/>`;
+  else if (p.expr === "calm" || p.expr === "smile" || p.expr === "gentle") mouth = `<path d="M54,73 Q60,78 66,73" fill="none" stroke="#b56576" stroke-width="2" stroke-linecap="round"/>`;
+
+  let accSvg = "";
+  if (p.acc === "jade") accSvg += `<line x1="60" y1="84" x2="60" y2="98" stroke="#c94b4b" stroke-width="1.5"/><ellipse cx="60" cy="102" rx="5.5" ry="7" fill="#6ee7b7" stroke="#fef3c7" stroke-width="1.4"/>`;
+  else if (p.acc === "glasses") accSvg += `<rect x="38" y="53" width="18" height="12" rx="3" fill="none" stroke="#1e293b" stroke-width="2"/><rect x="64" y="53" width="18" height="12" rx="3" fill="none" stroke="#1e293b" stroke-width="2"/><line x1="56" y1="58" x2="64" y2="58" stroke="#1e293b" stroke-width="2"/>`;
+  else if (p.acc === "roundGlasses" || p.acc === "halfGlasses") {
+    const sc = p.acc === "halfGlasses" ? "#f6c976" : "#475569";
+    accSvg += `<circle cx="47" cy="59" r="8.5" fill="none" stroke="${sc}" stroke-width="1.8"/><circle cx="73" cy="59" r="8.5" fill="none" stroke="${sc}" stroke-width="1.8"/><line x1="55.5" y1="59" x2="64.5" y2="59" stroke="${sc}" stroke-width="1.8"/>`;
+  } else if (p.acc === "headphones") {
+    accSvg += `<path d="M27,58 C27,20 93,20 93,58" fill="none" stroke="#38bdf8" stroke-width="4"/><rect x="22" y="50" width="8" height="18" rx="4" fill="#0284c7"/><rect x="90" y="50" width="8" height="18" rx="4" fill="#0284c7"/><rect x="39" y="53" width="16" height="11" rx="3" fill="none" stroke="#cbd5e1" stroke-width="1.6"/><rect x="65" y="53" width="16" height="11" rx="3" fill="none" stroke="#cbd5e1" stroke-width="1.6"/>`;
+  } else if (p.acc === "neckPhones") accSvg += `<rect x="38" y="88" width="9" height="14" rx="4" fill="#a855f7"/><rect x="73" y="88" width="9" height="14" rx="4" fill="#a855f7"/>`;
+  else if (p.acc === "bags" || p.acc === "heavyBags") {
+    const op = p.acc === "heavyBags" ? "0.45" : "0.26";
+    accSvg += `<path d="M41,65 Q47,68 53,65" fill="none" stroke="rgba(60,40,80,${op})" stroke-width="2.2"/><path d="M67,65 Q73,68 79,65" fill="none" stroke="rgba(60,40,80,${op})" stroke-width="2.2"/>`;
+  } else if (p.acc === "hairpin") accSvg += `<line x1="42" y1="16" x2="82" y2="24" stroke="#6ee7b7" stroke-width="2.8" stroke-linecap="round"/><circle cx="82" cy="24" r="3.5" fill="#f6c976"/>`;
+  else if (p.acc === "earring" || p.acc === "goldEarring" || p.acc === "pearl") {
+    const ec = p.acc === "pearl" ? "#fff" : "#f6c976";
+    accSvg += `<circle cx="31" cy="69" r="2.6" fill="${ec}"/><circle cx="89" cy="69" r="2.6" fill="${ec}"/>`;
+  } else if (p.acc === "pin") accSvg += `<circle cx="44" cy="100" r="2.5" fill="#f6c976"/>`;
+  else if (p.acc === "badge") accSvg += `<rect x="66" y="98" width="14" height="10" rx="2" fill="#fff"/><rect x="68" y="100" width="10" height="3" fill="#ec4899"/>`;
+  else if (p.acc === "bolt") accSvg += `<path d="M72,96 L67,104 L71,104 L68,112 L76,102 L72,102 Z" fill="#facc15"/>`;
+  else if (p.acc === "headShades") accSvg += `<rect x="38" y="25" width="18" height="10" rx="4" fill="#0f172a" stroke="#f6c976" stroke-width="1.2"/><rect x="64" y="25" width="18" height="10" rx="4" fill="#0f172a" stroke="#f6c976" stroke-width="1.2"/>`;
+  else if (p.acc === "catPin") accSvg += `<circle cx="72" cy="102" r="5" fill="#fff"/><polygon points="68,99 69,94 72,98" fill="#fff"/><polygon points="76,99 75,94 72,98" fill="#fff"/>`;
+  else if (p.acc === "stubble") accSvg += `<path d="M46,79 Q60,86 74,79" fill="none" stroke="rgba(60,65,75,0.45)" stroke-width="2.5" stroke-dasharray="2,2"/>`;
+  else if (p.acc === "sparkle" || p.acc === "star") accSvg += `<text x="88" y="34" font-size="14" fill="#fde047">✦</text>`;
+
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
+    <defs><linearGradient id="${bgId}" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="${p.bg[0]}"/><stop offset="100%" stop-color="${p.bg[1]}"/></linearGradient></defs>
+    <rect width="120" height="120" rx="22" fill="url(#${bgId})"/><circle cx="96" cy="24" r="24" fill="rgba(255,255,255,0.06)"/>
+    ${backHair}${outfitSvg}
+    <rect x="52" y="76" width="16" height="16" rx="6" fill="${p.skin}"/>
+    <circle cx="32" cy="60" r="6" fill="${p.skin}"/><circle cx="88" cy="60" r="6" fill="${p.skin}"/>
+    <ellipse cx="60" cy="58" rx="29" ry="29" fill="${p.skin}"/>
+    <ellipse cx="41" cy="66" rx="4.5" ry="2.4" fill="rgba(255,120,145,0.28)"/><ellipse cx="79" cy="66" rx="4.5" ry="2.4" fill="rgba(255,120,145,0.28)"/>
+    ${frontHair}${eyes}${mouth}${accSvg}
+  </svg>`;
+  return "data:image/svg+xml;utf8," + encodeURIComponent(svg);
+}
+
+// ==================== 2. 最新完整数据（同步新版 Word 文档全部修订与网名/艺名） ====================
+const INITIAL_CHARACTERS = [
+  { id:"c01", name:"陈序", faction:"核心双主角", ageHome:"30岁(1996年生) · 湖南衡阳", height:172, weight:60, status:"活跃", isHero:true, accounts:"抖音: +.✧lo-乖☆富婆养我 `°（小富婆） | 微信: 单身¹⁰⁰年", urbanRole:"艺琳园创全职摄影师（隐形身家约2亿人民币）", urbanDetail:"清瘦挺拔、肩线干净，看着像刚毕业的大学生；日常穿基础款白T与水洗牛仔裤，背旧帆布摄影包，脖颈贴身戴温润古玉佩。2014年高中数竞省队王牌，因赛前腹泻考出CMO第61名（以一名之差无缘国家集训队），凭自招入川大数学系。2018–2026年拒清华姚班赴MIT读数学博士，留美创立AI公司被大厂高价收购（至今享有年度分成），后转战顶级量化基金攒下约2亿身家。2026年3月隐瞒全部履历回成都半退休，凭硬核摄影作品集应聘进艺琳园创当全职摄影师，准点打卡摸鱼，不争不抢，出片率极高。大学曾暗恋英语系女神赵婧雯（友达以上、恋人未满）。", urbanRels:"美女老板:王静瑶（琳琳）, 大学白月光:赵婧雯, 摄影部老骨干:梁子轩（小轩）, 川大室友:万家明", eerieDetail:"【人间锚点 / 逻辑破局中枢】外公是龙虎山天师府长老，幼时耳濡目染记下民俗禁忌。不会画符斗法、无实战能力，真撞见鬼照样撒腿逃命，全靠外公叮嘱绝不能摘下的随身古玉佩护体不误入鬼域，负责在阳光下靠逻辑推演与社会资源捞人。", eerieRels:"玉佩庇护:王静瑶（琳琳）, 电网图纸支援:廖思源, 屏蔽投稿情报:唐雨桐, 地产黑历史:孟津", notes:"贴身古玉佩（外公叮嘱绝不能摘）；抖音名：+.✧lo-乖☆富婆养我 `°（小富婆）；微信名：单身¹⁰⁰年。", starX:720, starY:350 },
+  { id:"c02", name:"王静瑶（琳琳）", faction:"核心双主角", ageHome:"26岁(2000年生) · 四川成都", height:178, weight:54, status:"活跃", isHeroine:true, accounts:"抖音昵称: 琳园长 | 企业微信: 柠檬团子（琳园长） | 微信小号: 偷一片月光 🌙 ✦", urbanRole:"艺琳园创创始人（抖音昵称:琳园长 · 全网270万粉）", urbanDetail:"裸身高178cm（踩高跟鞋气场破183cm），2018级四川外国语大学英语翻译本科，养有一只猫。骨相极佳、冷白皮高挑美人；静态清冷疏离，动态直播声线软甜，逻辑清晰、行动力极强；私下慢热重隐私，受委屈时只能抱着猫独自落泪。大二拿下T台亚洲冠军签约蓉光传媒，五年攒下300多万。2024年11月合约到期体面解约，带骨干创立成都艺琳园创文化传媒有限公司。深耕国风非遗与时尚穿搭，孵化“琳园go”女团。公司年营收300多万，但养15人团队及线下垫资开销巨大，账面常年紧绷。【隐秘暗伤】：2019–2024年在蓉光传媒期间，受制于直播行业“上票”潜规则，曾有过几段被“榜一大哥”睡过的经历，死死埋在心底，父母、闺蜜与男友均毫不知情。", urbanRels:"摸鱼摄影师:陈序, 高中相恋8年男友:何俊杰, 发小闺蜜:唐雨桐, 金牌经纪人:郑思琪（意义姐）", eerieDetail:"【人间锚点 / MCN核心】团队常赴古镇老街踩点擦边都市褶皱，与陈序共事受其古玉佩气场庇护；同时资金压力与旗下艺人野心易引来欲望型鬼域。", eerieRels:"玉佩庇护:陈序, 诡异抽帧上报:彭宇（小艺）, 夜路禁忌:吴德明（老吴/小牛）, 晚宴隐患:苏晚晴（玖黎）", notes:"小名琳琳；2018级川外英语翻译本科；养猫；企微：柠檬团子（琳园长）；微信小号：偷一片月光 🌙 ✦。", starX:450, starY:350 },
+  { id:"c03", name:"何俊杰", faction:"感情线与桥梁", ageHome:"26岁 · 四川成都", height:181, weight:74, status:"活跃", accounts:"", urbanRole:"大厂研发工程师（电子科大计算机硕士 · 年薪40万+）", urbanDetail:"王静瑶高中相恋8年的男友，性格传统体面，不知王静瑶过往暗伤，极度排斥她的网红职业边界，连男摄影师扶一下肩膀都会醋意大发。", urbanRels:"高中相恋8年女友:王静瑶（琳琳）, 假想情敌:陈序", eerieDetail:"【现实压力源】对王静瑶职业边界的排斥与争执，常成为推动剧情转折的导火索。", eerieRels:"情感施压:王静瑶（琳琳）", notes:"", starX:220, starY:210 },
+  { id:"c04", name:"唐雨桐", faction:"感情线与桥梁", ageHome:"26岁 · 四川成都", height:163, weight:48, status:"活跃", accounts:"", urbanRole:"互联网新闻编辑（川大新闻传播毕业 · 年薪16万）", urbanDetail:"王静瑶发小闺蜜，2025年嫁给廖思源，是连接“川大八人群”与“艺琳园创”及灵异投稿的核心桥梁。", urbanRels:"发小闺蜜:王静瑶（琳琳）, 新婚丈夫:廖思源", eerieDetail:"【被屏蔽灵异投稿中转站】在新闻后台能看到大量被自动屏蔽的市民灵异求助投稿，为陈序提供关键盲区情报。", eerieRels:"后台投稿汇总:陈序, 电网联动:廖思源, 预警闺蜜:王静瑶（琳琳）", notes:"2025年嫁给廖思源。", starX:560, starY:510 },
+  { id:"c05", name:"周明凯", faction:"感情线与桥梁", ageHome:"32岁 · 成都高管", height:176, weight:78, status:"隐患", accounts:"", urbanRole:"创业公司高管（表面年薪70万+大量原始股权）", urbanDetail:"赵婧雯丈夫（2024年结婚）。老板画饼上市套现两千多万，常年喝酒应酬透支身体；实则处于“卸磨杀驴”边缘，即将被强行清退股权。", urbanRels:"妻子:赵婧雯, 情敌旧影:陈序", eerieDetail:"【高危绝境候选人】即将面临股权清退与财务崩盘，极易在深夜醉酒绝望时踏入不存在的站牌。", eerieRels:"财务异常被察觉:赵婧雯", notes:"2024年与赵婧雯结婚。", starX:1060, starY:160 },
+  { id:"c06", name:"孟津", faction:"感情线与桥梁", ageHome:"30岁 · 土木/地产", height:178, weight:74, status:"活跃", accounts:"", urbanRole:"房产销售经理（头部房企曾40万/年，现20多万/年）", urbanDetail:"宋佳妮丈夫（感情线与家属）。土木工程出身，穿定制西装、公文包常备胃药与润喉糖。2023年左右与宋佳妮结婚买房；后转岗地产营销24小时盯案场，聚会八面玲珑会暖场。", urbanRels:"译员妻子:宋佳妮, 聚会牌友:万家明", eerieDetail:"【滞销盘黑历史情报源】熟知成都滞销盘、烂尾盘与早年拿地事故黑历史，常把案场早年外资开发商历史遗留工程档案拿回家让宋佳妮翻译，串联起暗线闭环。", eerieRels:"外资档案交由翻译:宋佳妮, 地产黑历史:陈序", notes:"公文包常备胃药与润喉糖；2023年左右与宋佳妮结婚买房。", starX:1120, starY:560 },
+  { id:"c07", name:"万家明", faction:"川大男生宿舍", ageHome:"30岁 · 江西南昌", height:177, weight:80, status:"活跃", accounts:"", urbanRole:"成都大厂研发（成电计算机硕士 · 50万→40万→35万）", urbanDetail:"常年加班致啤酒肚微秃，川大2014级八人群“局王”，2024年娶林舒婷。", urbanRels:"妻子:林舒婷, 室友:陈序, 室友:杨硕, 室友:廖思源", eerieDetail:"【大厂降薪情报员】熟悉成都各大厂裁员动态与夜班路线，群内核心情报串联人。", eerieRels:"同厂职场动态:杨硕, 聚会串联:陈序", notes:"", starX:880, starY:480 },
+  { id:"c08", name:"杨硕", faction:"川大男生宿舍", ageHome:"30岁 · 陕西西安", height:174, weight:68, status:"预警", accounts:"", urbanRole:"大厂研发（成电电子信息硕士 · 40万跌至30万，裁员边缘）", urbanDetail:"父母工薪族，极度刻苦要强，2024年娶袁晓婷，夫妻背负房贷，处于30岁裁员优化边缘。", urbanRels:"妻子:袁晓婷, 室友:陈序, 室友:万家明, 室友:廖思源", eerieDetail:"【职场绝境高危预警】处于30岁裁员优化边缘且背负房贷压力，极易在焦虑中擦边都市褶皱规则（具体触发情节待定）。", eerieRels:"家庭危机共担:袁晓婷, 室友互助:陈序", notes:"", starX:760, starY:680 },
+  { id:"c09", name:"廖思源", faction:"川大男生宿舍", ageHome:"30岁 · 四川成都土著", height:180, weight:73, status:"活跃", accounts:"", urbanRole:"成都市电网工程师（成电电气硕士 · 稳定30万/年）", urbanDetail:"成都土著，无房贷压力作息规律，2025年娶唐雨桐，兼具本地人脉与电网技术优势。", urbanRels:"新婚妻子:唐雨桐, 室友:陈序, 室友:杨硕", eerieDetail:"【电网历史图纸/停运站台线索】能调阅成都电网历史图纸与停运公交站台供电盲区坐标，是陈序捞人的核心技术外援。", eerieRels:"电网图纸支援:陈序, 后台线索互补:唐雨桐", notes:"", starX:580, starY:670 },
+  { id:"c10", name:"赵婧雯", faction:"英语系四金花", ageHome:"30岁 · 四川成都", height:172, weight:49, status:"隐患", accounts:"", urbanRole:"成都中学英语老师（约18万/年）", urbanDetail:"陈序大学白月光，父母后期重心偏向弟弟，2024年嫁给周明凯，表面风光实则暗藏婚姻财务隐患。", urbanRels:"丈夫:周明凯, 大学暗恋者:陈序, 闺蜜:林舒婷", eerieDetail:"【婚姻财务暗雷】察觉丈夫周明凯财务异常，随着股权清退危机逼近，面临家庭与现实巨变。", eerieRels:"察觉丈夫异常:周明凯, 危机求助:陈序", notes:"", starX:870, starY:190 },
+  { id:"c11", name:"林舒婷", faction:"英语系四金花", ageHome:"30岁 · 广东广州", height:168, weight:50, status:"活跃", accounts:"", urbanRole:"成都中学英语老师（约18万/年）", urbanDetail:"温婉明亮广州姑娘，为爱留蓉，2024年嫁给万家明，八人群聚会组织者。", urbanRels:"丈夫:万家明, 闺蜜:赵婧雯, 闺蜜:袁晓婷", eerieDetail:"【八人群粘合剂】通过组织聚会促成八人群信息互通与人情互助。", eerieRels:"聚会信息枢纽:陈序", notes:"", starX:1040, starY:370 },
+  { id:"c12", name:"宋佳妮", faction:"英语系四金花", ageHome:"30岁 · 湖北", height:165, weight:48.5, status:"预警", accounts:"", urbanRole:"专职自由译员（约16万/年，已婚/孟津）", urbanDetail:"2023年左右与孟津结婚买房，顶着AI翻译冲击在家熬夜接单，观察敏锐。", urbanRels:"丈夫:孟津, 闺蜜:赵婧雯", eerieDetail:"【废弃工程译单预警】常帮孟津翻译案场流出的外资遗留合同与废弃工程档案，已接触到都市褶皱的文字暗线。", eerieRels:"外资工程档案:孟津, 异常译文反馈:陈序", notes:"体重48.5kg（97斤）。", starX:980, starY:680 },
+  { id:"c13", name:"袁晓婷", faction:"英语系四金花", ageHome:"30岁 · 重庆", height:166, weight:50, status:"活跃", accounts:"", urbanRole:"互联网运营（约14万/年，已婚/杨硕）", urbanDetail:"重庆妹子，爽利能吃苦，2024年嫁给杨硕，夫妻俩背负房贷，经济抗风险能力最弱。", urbanRels:"丈夫:杨硕, 闺蜜:林舒婷", eerieDetail:"【房贷家庭压力线】夫妻背负房贷抗风险能力最弱，敏锐关注丈夫杨硕的职场与精神状态。", eerieRels:"夫妻共担:杨硕, 八人群求助线:林舒婷", notes:"", starX:910, starY:780 },
+  { id:"c14", name:"苏晚晴（玖黎）", faction:"“琳园go”女团", ageHome:"23岁", height:179, weight:53, status:"隐患", accounts:"对外艺名: 玖黎", urbanRole:"签约模特 / C位竞争者（对外：玖黎）", urbanDetail:"明艳大气，胜负欲强、急于出头单飞，与陆曼妮较劲，私下接触富商晚宴邀约。", urbanRels:"老板:王静瑶（琳琳）, 竞争对手:陆曼妮（小河豚）, 经纪人:郑思琪（意义姐）", eerieDetail:"【欲望型鬼域隐患】私下接触神秘富商晚宴邀约，极易踏入名利场都市褶皱。", eerieRels:"违规晚宴波及:王静瑶（琳琳）", notes:"对外艺名：玖黎。", starX:120, starY:380 },
+  { id:"c15", name:"沈书意（uu）", faction:"“琳园go”女团", ageHome:"22岁 · 江南", height:177, weight:51, status:"活跃", accounts:"对外艺名: uu", urbanRole:"国风非遗定位主推模特（对外：uu）", urbanDetail:"清冷古典江南美人，主打国风非遗定位。", urbanRels:"老板:王静瑶（琳琳）, 摄影:陈序, 策划:罗文博（小九）", eerieDetail:"【灵觉敏感前哨】古镇外景对旧器物产生寒意，是团队天然预警器。", eerieRels:"旧器物寒意反馈:陈序, 外景随行:罗文博（小九）", notes:"对外艺名：uu。", starX:260, starY:490 },
+  { id:"c16", name:"谢可欣（辰辰）", faction:"“琳园go”女团", ageHome:"21岁 · 川渝本地", height:176, weight:52, status:"活跃", accounts:"对外艺名: 辰辰", urbanRole:"直播间气氛担当 / 团综活宝（对外：辰辰）", urbanDetail:"川渝本地人，性格直爽、直播间气氛担当。", urbanRels:"老板:王静瑶（琳琳）, 队友:许嘉怡（小灰蝶）", eerieDetail:"【阳气活宝担当】直爽性格在团队遇到怪异氛围时能稳定军心。", eerieRels:"直播搭档:王静瑶（琳琳）", notes:"对外艺名：辰辰。", starX:110, starY:510 },
+  { id:"c17", name:"陆曼妮（小河豚）", faction:"“琳园go”女团", ageHome:"23岁 · 北方", height:180, weight:55, status:"活跃", accounts:"对外艺名: 小河豚", urbanRole:"高定T台与硬照模特（对外：小河豚 · 女团最高180cm）", urbanDetail:"五官立体偏超模感，暗中与苏晚晴较劲。", urbanRels:"老板:王静瑶（琳琳）, 竞争对手:苏晚晴（玖黎）", eerieDetail:"【苏晚晴异常见证人】因暗中与苏晚晴较劲，最先察觉她接触诡异富商晚宴的端倪。", eerieRels:"察觉饭局异常:苏晚晴（玖黎）", notes:"对外艺名：小河豚。", starX:110, starY:270 },
+  { id:"c18", name:"许嘉怡（小灰蝶）", faction:"“琳园go”女团", ageHome:"22岁 · 成都", height:176, weight:50, status:"活跃", accounts:"对外艺名: 小灰蝶", urbanRole:"平面与美妆带货主力（对外：小灰蝶）", urbanDetail:"甜美系，主攻平面与美妆带货。", urbanRels:"老板:王静瑶（琳琳）, 化妆师:方知夏（涵涵）", eerieDetail:"【常规安全角色】专注公司美妆带货现金流。", eerieRels:"造型配合:方知夏（涵涵）", notes:"对外艺名：小灰蝶。", starX:120, starY:640 },
+  { id:"c19", name:"温以宁（33）", faction:"“琳园go”女团", ageHome:"21岁", height:178, weight:52, status:"活跃", accounts:"对外艺名: 33", urbanRole:"高冷挂T台模特（对外：33 · 私下宅女）", urbanDetail:"话少慢热高冷挂，T台气场强、私下宅女。", urbanRels:"老板:王静瑶（琳琳）", eerieDetail:"【深夜冲浪网民】常在深夜刷到同城怪谈帖。", eerieRels:"团队成员:王静瑶（琳琳）", notes:"对外艺名：33。", starX:250, starY:680 },
+  { id:"c20", name:"郑思琪（意义姐）", faction:"艺琳园创团队", ageHome:"29岁", height:165, weight:52, status:"活跃", accounts:"对外/昵称: 意义姐", urbanRole:"金牌经纪人（蓉光旧部 · 昵称：意义姐）", urbanDetail:"精明干练护短，随王静瑶出走创业的左膀右臂。", urbanRels:"老板兼战友:王静瑶（琳琳）, 严管艺人:苏晚晴（玖黎）", eerieDetail:"【商单防火墙】对反常高价商单与私密邀约高度警惕。", eerieRels:"风险把控:王静瑶（琳琳）", notes:"对外/昵称：意义姐。", starX:340, starY:140 },
+  { id:"c21", name:"罗文博（小九）", faction:"艺琳园创团队", ageHome:"28岁 · 成都本地", height:175, weight:68, status:"活跃", accounts:"对外/昵称: 小九", urbanRole:"首席内容策划师（蓉光旧部 · 昵称：小九）", urbanDetail:"脑洞大、常带队去古镇老街踩点。", urbanRels:"老板:王静瑶（琳琳）, 摄影搭档:陈序, 司机:吴德明（老吴/小牛）", eerieDetail:"【冷门盲区踩点人】为找绝美取景地常把团队带到都市褶皱边缘。", eerieRels:"外景踩点:陈序, 路线请教:吴德明（老吴/小牛）", notes:"对外/昵称：小九。", starX:500, starY:130 },
+  { id:"c22", name:"彭宇（小艺）", faction:"艺琳园创团队", ageHome:"27岁", height:173, weight:64, status:"活跃", accounts:"对外/昵称: 小艺", urbanRole:"首席后期剪辑师（蓉光旧部 · 昵称：小艺）", urbanDetail:"技术宅，对帧率与光影异常极其敏感。", urbanRels:"老板:王静瑶（琳琳）, 交片对接:陈序", eerieDetail:"【0.04秒诡异抽帧发现者】逐帧剪辑时发现素材0.04秒诡异抽帧与不存在的站牌残影。", eerieRels:"0.04秒抽帧上报:陈序, 素材核对:王静瑶（琳琳）", notes:"对外/昵称：小艺。", starX:660, starY:140 },
+  { id:"c23", name:"梁子轩（小轩）", faction:"艺琳园创团队", ageHome:"24岁", height:178, weight:69, status:"活跃", accounts:"对外/昵称: 小轩", urbanRole:"公司首席摄影师（2024年跟随园长创业老骨干 · 昵称：小轩）", urbanDetail:"公司首席摄影师，2024年就跟着王静瑶出走创业的老骨干，与2026年3月新入职的全职摄影师陈序共事搭档。", urbanRels:"创业追随老板:王静瑶（琳琳）, 摄影部同事:陈序", eerieDetail:"【外景主力摄影】常随团队赴古镇老街外景拍摄，与佩戴古玉佩的陈序同行避险。", eerieRels:"外景同行避险:陈序, 团队老骨干:王静瑶（琳琳）", notes:"对外/昵称：小轩；2024年跟随王静瑶创业的老骨干、公司首席摄影师。", starX:710, starY:470 },
+  { id:"c24", name:"方知夏（涵涵）", faction:"艺琳园创团队", ageHome:"26岁", height:164, weight:49, status:"活跃", accounts:"对外/昵称: 涵涵", urbanRole:"首席化妆造型师（昵称：涵涵）", urbanDetail:"审美在线、消息灵通。", urbanRels:"老板:王静瑶（琳琳）, 模特:沈书意（uu）", eerieDetail:"【古法妆造知情人】懂传统戏曲与古装造型忌讳。", eerieRels:"国风妆造:沈书意（uu）", notes:"对外/昵称：涵涵。", starX:380, starY:660 },
+  { id:"c25", name:"田甜（菜菜）", faction:"艺琳园创团队", ageHome:"22岁", height:160, weight:46, status:"活跃", accounts:"对外/昵称: 菜菜", urbanRole:"王静瑶贴身生活与通告助理（昵称：菜菜）", urbanDetail:"全司最娇小（160cm/92斤），贴身照顾王静瑶日常与通告。", urbanRels:"贴身照顾:王静瑶（琳琳）", eerieDetail:"【贴身随行】寸步不离王静瑶。", eerieRels:"贴身随行:王静瑶（琳琳）", notes:"对外/昵称：菜菜。", starX:280, starY:320 },
+  { id:"c26", name:"夏小满", faction:"艺琳园创团队", ageHome:"22岁 · 四川乐山", height:162, weight:48, status:"活跃", accounts:"", urbanRole:"前台接待兼行政", urbanDetail:"八卦与快递中转站。", urbanRels:"老板:王静瑶（琳琳）, 财务:刘梅（梅姐）", eerieDetail:"【异常快件第一接触人】不明邀约函或诡异快件都会先经她手。", eerieRels:"快件预警:王静瑶（琳琳）", notes:"", starX:440, starY:770 },
+  { id:"c27", name:"刘梅（梅姐）", faction:"艺琳园创团队", ageHome:"38岁", height:160, weight:56, status:"活跃", accounts:"昵称: 梅姐", urbanRole:"公司全职会计", urbanDetail:"精打细算控制15人团队成本。", urbanRels:"老板:王静瑶（琳琳）", eerieDetail:"【资金守门人】对来路不明的商单打款极其警觉。", eerieRels:"财务把关:王静瑶（琳琳）", notes:"", starX:320, starY:570 },
+  { id:"c28", name:"吴德明（老吴/小牛）", faction:"艺琳园创团队", ageHome:"45岁", height:174, weight:76, status:"活跃", accounts:"昵称: 老吴 / 对外昵称: 小牛", urbanRole:"专职商务车司机（老吴 / 对外：小牛）", urbanDetail:"跑夜路经验极其丰富的老成都专职司机。", urbanRels:"老板:王静瑶（琳琳）, 默契搭档:陈序", eerieDetail:"【夜路活地图/停运站牌禁忌】跑夜路熟知成都停运站牌禁忌，清楚哪些废站夜里绝不能停车。", eerieRels:"夜路禁忌默契:陈序, 专车护航:王静瑶（琳琳）", notes:"日常称老吴，对外昵称：小牛。", starX:450, starY:530 }
+];
+
+const INITIAL_EVENTS = [
+  { code:"事件-01", time:"【待定】", name:"《诡异外卖》", location:"【待补】", trigger:"【待补】", rules:"【待补】", solution:"【待补】", status:"情节待定" },
+  { code:"事件-02", time:"【待定】", name:"【待命名】", location:"【待补】", trigger:"【待补】", rules:"【待补】", solution:"【待补】", status:"未开启" }
+];
+
+const INITIAL_WORLD = [
+  { title:"📍 时间与地理坐标", text:"2026年3月开篇，坐标四川成都。现实与悬疑双线交织，整体基调为【八分现实烟火 + 两分规则悬疑】。" },
+  { title:"🏙️ 现实主线（八分烟火与博弈）", text:"聚焦 95 后（30岁大关）与 00 后（26岁创业期）在职场裁员、行业内卷、婚姻博弈、名利场潜规则下的真实生存图鉴。" },
+  { title:"🚏 悬疑暗线（两分都市褶皱规则）", text:"都市褶皱里隐藏着地图上已不存在的场所（废墟、停运线路、拆迁盲区），由强烈执念与规则维系，盘踞着各式各样的“鬼”。身处现实绝境或欲望漩涡中的配角会意外踏入其中，触发生死规则。" },
+  { title:"🕯️ 主角定位与首起事件", text:"主角为留在阳光底下的“局外人”（逻辑推演、视觉观察、社会资源与人情纽带）。首起灵异事件：《诡异外卖》（具体情节待定）。" }
+];
+
+const INITIAL_TIMELINE = [
+  { date:"2014年—2025年", title:"前史锚点：川大八人群结缘 & 艺琳园创创立", desc:"2014年陈序因CMO赛前腹泻第61名入川大数学系，结识室友与英语系四金花；2018级川外王静瑶大二夺T台亚洲冠军签蓉光，2024年11月合约到期带梁子轩、郑思琪等老骨干创立艺琳园创；2023—2025年八人群陆续成家。" },
+  { date:"2026年3月", title:"开篇：陈序隐瞒2亿身家入职艺琳园创", desc:"陈序留美AI创业套现+量化攒下2亿回成都半退休，凭摄影作品集应聘进王静瑶团队当全职摄影师；“川大八人群”与“艺琳园创”两条生活线经由唐雨桐与廖思源夫妻正式交汇。" },
+  { date:"2026年春—夏", title:"现实暗流与都市褶皱伏笔铺垫", desc:"彭宇剪辑发现素材0.04秒诡异抽帧、沈书意古镇外景对旧器物生寒意；周明凯面临清退股权危机；宋佳妮帮孟津翻译外资遗留废弃工程档案；杨硕处于30岁大厂裁员优化边缘；苏晚晴私触富商晚宴。" },
+  { date:"【时间待定】", title:"首起灵异事件：《诡异外卖》", desc:"具体触发时间、场所与情节走向【待定】，随最新连载大纲推进补充。" }
+];
+
+// __BAKED_DATA_START__
+let EMBEDDED_DATA = null;
+// __BAKED_DATA_END__
+
+const STORAGE_KEY = "cd2026_archive_v4";
+const LEGACY_KEYS = ["cd2026_archive_v3", "cd2026_archive_v2"];
+const DEFAULT_HEROINE_ART = createHeroineDefaultArt();
+
+let characters = [], eventsList = [], worldCards = [], timelineList = [], heroinePhotoData = "", dataUpdatedAt = 0;
+let currentModule = "urban", currentView = "grid", activeFaction = "ALL", activeStatus = "ALL";
+let heightStageIds = ["c03", "c17", "c02", "c01", "c04", "c25"];
+let heroineHeelMode = false;
+let uploadingCharId = null, draggedCardId = null, pendingConfirmFn = null, currentDetailId = null;
+let starScale = 0.88, starPanX = 30, starPanY = 20, focusedStarId = null, starIsolateMode = false, starFaction = "ALL";
+let finderSelectedId = "c01", collapsedFinderFactions = new Set(), pendingReverseRels = [];
+let particleRafId = null, startParticleLoop = null;
+
+function initApp() {
+  let localData = null;
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) localData = JSON.parse(raw);
+  } catch (e) {}
+
+  const localTs = (localData && localData.updatedAt) || 0;
+  const bakedTs = (EMBEDDED_DATA && EMBEDDED_DATA.updatedAt) || 0;
+  const src = bakedTs > localTs ? EMBEDDED_DATA : (localData || EMBEDDED_DATA);
+
+  if (src && Array.isArray(src.characters)) {
+    characters = src.characters;
+    eventsList = Array.isArray(src.eventsList) ? src.eventsList : JSON.parse(JSON.stringify(INITIAL_EVENTS));
+    worldCards = Array.isArray(src.worldCards) ? src.worldCards : JSON.parse(JSON.stringify(INITIAL_WORLD));
+    timelineList = Array.isArray(src.timelineList) ? src.timelineList : JSON.parse(JSON.stringify(INITIAL_TIMELINE));
+    heroinePhotoData = src.heroinePhotoData || DEFAULT_HEROINE_ART;
+    dataUpdatedAt = src.updatedAt || Date.now();
+  } else {
+    characters = JSON.parse(JSON.stringify(INITIAL_CHARACTERS));
+    eventsList = JSON.parse(JSON.stringify(INITIAL_EVENTS));
+    worldCards = JSON.parse(JSON.stringify(INITIAL_WORLD));
+    timelineList = JSON.parse(JSON.stringify(INITIAL_TIMELINE));
+    heroinePhotoData = DEFAULT_HEROINE_ART;
+    // 无损继承旧版缓存中用户上传的真图头像
+    for (const k of LEGACY_KEYS) {
+      try {
+        const legacy = JSON.parse(localStorage.getItem(k) || "null");
+        if (legacy && Array.isArray(legacy.characters)) {
+          legacy.characters.forEach(lc => {
+            if (lc.customAvatar) {
+              const t = characters.find(c => c.id === lc.id);
+              if (t && !t.customAvatar) t.customAvatar = lc.customAvatar;
+            }
+          });
+          if (legacy.heroinePhotoData && !legacy.heroinePhotoData.startsWith("data:image/svg+xml")) {
+            heroinePhotoData = legacy.heroinePhotoData;
+          }
+          break;
+        }
+      } catch (e) {}
+    }
+    dataUpdatedAt = Date.now();
+  }
+
+  if (window.innerWidth <= 760) {
+    document.getElementById("heroineFloatCard").classList.add("hf-hidden");
+  }
+
+  applyHeroinePhoto(heroinePhotoData, false);
+  syncCharDatalists();
+  renderFactionPills();
+  renderCurrentListViews();
+  renderEvents();
+  renderWorldView();
+  initDraggableHeroineWidget();
+  initHeroineDropZone();
+  initStarMapPanZoom();
+  initParticleCanvas();
+  initModalAndKeyboardShortcuts();
+}
+
+function syncCharDatalists() {
+  const dl = document.getElementById("allCharNamesDatalist");
+  if (dl) {
+    dl.innerHTML = characters.map(c => `<option value="${escHtml(c.name)}">${escHtml(c.faction)} · ${escHtml(c.urbanRole || '')}</option>`).join("");
+  }
+  const sf = document.getElementById("starFactionFilter");
+  if (sf) {
+    const facs = Array.from(new Set(characters.map(c => c.faction)));
+    const prev = sf.value || "ALL";
+    sf.innerHTML = `<option value="ALL">全部圈层 (${characters.length}人)</option>` +
+      `<option value="__SCU8__">🎓 川大八人群</option>` +
+      `<option value="__MCN__">🏢 艺琳园创全司</option>` +
+      facs.map(f => `<option value="${escHtml(f)}">📌 ${escHtml(f)}</option>`).join("");
+    if (Array.from(sf.options).some(o => o.value === prev)) sf.value = prev;
+  }
+}
+
+function saveToLocal(silent = false) {
+  dataUpdatedAt = Date.now();
+  const payload = { updatedAt: dataUpdatedAt, characters, eventsList, worldCards, timelineList, heroinePhotoData };
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+    return true;
+  } catch (e) {
+    if (!silent) showToast("⚠️ 浏览器本地缓存已满（上传图片较多），请点击右上角「保存与导出」下载 HTML 或 JSON 备份！", true);
+    return false;
+  }
+}
+
+function showToast(msg, isWarn = false) {
+  const c = document.getElementById("toastContainer");
+  const el = document.createElement("div");
+  el.className = "toast-msg" + (isWarn ? " toast-warn" : "");
+  el.textContent = msg;
+  c.appendChild(el);
+  setTimeout(() => { el.style.opacity = "0"; el.style.transition = "opacity 0.3s"; setTimeout(() => el.remove(), 320); }, isWarn ? 5000 : 2600);
+}
+
+// ==================== 3. 图片压缩与单人头像重置 ====================
+function compressImageFile(file, maxW, quality, cb) {
+  const reader = new FileReader();
+  reader.onload = e => {
+    const img = new Image();
+    img.onload = () => {
+      const c = document.createElement("canvas");
+      let w = img.width, h = img.height;
+      if (w > maxW) { h = Math.round((h * maxW) / w); w = maxW; }
+      c.width = w; c.height = h;
+      c.getContext("2d").drawImage(img, 0, 0, w, h);
+      cb(c.toDataURL("image/jpeg", quality));
+    };
+    img.src = e.target.result;
+  };
+  reader.readAsDataURL(file);
+}
+
+function isCustomPhoto(url) {
+  return Boolean(url && !String(url).startsWith("data:image/svg+xml"));
+}
+
+function applyHeroinePhoto(dataUrl, persist = true) {
+  heroinePhotoData = dataUrl || DEFAULT_HEROINE_ART;
+  const floatImg = document.getElementById("heroineFloatImg");
+  if (floatImg) floatImg.src = heroinePhotoData;
+  const rstBtn = document.getElementById("hfResetArtBtn");
+  if (rstBtn) rstBtn.style.display = isCustomPhoto(heroinePhotoData) ? "inline-block" : "none";
+  const hObj = characters.find(c => c.id === "c02" || c.isHeroine);
+  if (hObj && persist) {
+    if (isCustomPhoto(heroinePhotoData)) hObj.customAvatar = heroinePhotoData;
+    else delete hObj.customAvatar;
+  }
+  if (persist) {
+    if (saveToLocal()) showToast("✅ 已更新王静瑶立绘并同步全视图！");
+    refreshAllCharViews();
+  }
+}
+
+function resetHeroineArt(e) {
+  if (e) e.stopPropagation();
+  applyHeroinePhoto(DEFAULT_HEROINE_ART, true);
+  showToast("🎨 已恢复王静瑶默认国风立绘");
+}
+
+function handleHeroinePhotoUpload(e) {
+  const f = e.target.files[0];
+  if (f) compressImageFile(f, 560, 0.82, url => applyHeroinePhoto(url, true));
+  e.target.value = "";
+}
+
+function initHeroineDropZone() {
+  const z = document.getElementById("heroineDropZone");
+  z.addEventListener("dragover", e => { e.preventDefault(); z.style.outline = "3px dashed #f6c976"; });
+  z.addEventListener("dragleave", () => { z.style.outline = "none"; });
+  z.addEventListener("drop", e => {
+    e.preventDefault(); z.style.outline = "none";
+    const f = e.dataTransfer.files[0];
+    if (f && f.type.startsWith("image/")) compressImageFile(f, 560, 0.82, url => applyHeroinePhoto(url, true));
+  });
+  document.getElementById("avatarFileInput").addEventListener("change", e => {
+    const f = e.target.files[0];
+    if (!f || !uploadingCharId) return;
+    compressImageFile(f, 320, 0.8, url => {
+      const ch = characters.find(c => c.id === uploadingCharId);
+      if (ch) {
+        ch.customAvatar = url;
+        if (ch.id === "c02" || ch.isHeroine) applyHeroinePhoto(url, true);
+        else {
+          if (saveToLocal()) showToast(`✅ 已更新 ${ch.name} 的头像！`);
+          refreshAllCharViews();
+        }
+      }
+      e.target.value = "";
+    });
+  });
+}
+
+function triggerAvatarUpload(id, e) { if (e) e.stopPropagation(); uploadingCharId = id; document.getElementById("avatarFileInput").click(); }
+function handleCardAvatarDrop(e, id) {
+  e.preventDefault(); e.stopPropagation();
+  const f = e.dataTransfer.files[0];
+  if (f && f.type.startsWith("image/")) {
+    compressImageFile(f, 320, 0.8, url => {
+      const ch = characters.find(c => c.id === id);
+      if (ch) {
+        ch.customAvatar = url;
+        if (ch.id === "c02" || ch.isHeroine) applyHeroinePhoto(url, true);
+        else {
+          if (saveToLocal()) showToast(`✅ 已更新 ${ch.name} 的头像！`);
+          refreshAllCharViews();
+        }
+      }
+    });
+  }
+}
+
+function getCharAvatar(ch) {
+  if (ch.customAvatar) return ch.customAvatar;
+  if (ch.id === "c02" || ch.isHeroine) return heroinePhotoData || DEFAULT_HEROINE_ART;
+  return createCartoonAvatar(ch);
+}
+
+function refreshAllCharViews() {
+  syncCharDatalists();
+  renderFactionPills();
+  renderCurrentListViews();
+  renderEvents();
+  if (currentView === "star") renderStarMap();
+  if (currentView === "height") renderHeightStage();
+  if (currentDetailId && document.getElementById("detailModal").classList.contains("open")) openDetailModal(currentDetailId);
+  if (document.getElementById("quickFinderModal").classList.contains("open")) { renderFinderList(); renderFinderDetail(); }
+}
+
+// ==================== 4. 聚合圈层筛选、账号复制与卡片/表格渲染 ====================
+function isInScuGroup(ch) {
+  return ch.id === "c01" || ch.faction === "川大男生宿舍" || ch.faction === "英语系四金花";
+}
+function isInMcnGroup(ch) {
+  return ch.id === "c01" || ch.id === "c02" || ch.isHeroine || ch.faction === "“琳园go”女团" || ch.faction === "艺琳园创团队";
+}
+
+function renderAccountChipsHtml(accountsStr) {
+  if (!accountsStr) return "";
+  const items = String(accountsStr).split("|").map(s => s.trim()).filter(Boolean);
+  if (!items.length) return "";
+  return `<div class="account-chips">` + items.map(item => {
+    const colonIdx = item.search(/[:：]/);
+    const valToCopy = colonIdx > -1 ? item.slice(colonIdx + 1).trim() : item;
+    return `<span class="acc-chip" onclick="copyTextSnippet('${escJsStr(valToCopy)}', '网名/账号', event)" title="点击一键复制：${escHtml(valToCopy)}">📱 ${escHtml(item)}</span>`;
+  }).join("") + `</div>`;
+}
+
+function switchModule(mod) {
+  currentModule = mod;
+  const isU = mod === "urban";
+  document.body.classList.toggle("mode-eerie", !isU);
+  document.getElementById("btnModUrban").className = isU ? "mod-btn active-urban" : "mod-btn";
+  document.getElementById("btnModEerie").className = !isU ? "mod-btn active-eerie" : "mod-btn";
+  document.getElementById("bannerTitle").textContent = isU ? "🏙️ 当前处于【都市名利场 · 八分现实模块】" : "🚏 当前处于【不存在的站牌 · 两分诡异模块】";
+  document.getElementById("bannerDesc").textContent = isU
+    ? "已同步最新情节修订与全员艺名/微信号（点击蓝色账号胶囊可一键复制网名）；角色破百时点顶部「🧭 角色关系速查 (Ctrl+K)」秒找人物与双向关系网！"
+    : "切入成都都市褶皱盲区！首起事件《诡异外卖》具体情节待定；关系星图支持搜人居中与「独立关系圈」子图剥离。";
+  document.getElementById("thModeRole").textContent = isU ? "身份与现状" : "职业与当前定位";
+  document.getElementById("thModeClue").textContent = isU ? "现实设定摘要" : "都市褶皱伏笔与规则";
+  renderCurrentListViews();
+  if (currentView === "star") drawStarConnections();
+  if (document.getElementById("quickFinderModal").classList.contains("open")) renderFinderDetail();
+}
+
+function toggleEyeCare() {
+  const on = document.body.classList.toggle("eye-care");
+  document.getElementById("btnEyeCare").textContent = on ? "✨ 开启流光" : "🌙 护眼模式";
+  if (on && particleRafId) {
+    cancelAnimationFrame(particleRafId);
+    particleRafId = null;
+  } else if (!on && typeof startParticleLoop === "function") startParticleLoop();
+  showToast(on ? "🌙 已开启护眼省电模式（已挂起后台动画循环）" : "✨ 已恢复流光粒子背景");
+}
+
+function renderFactionPills() {
+  const counts = {};
+  let scuCount = 0, mcnCount = 0;
+  characters.forEach(c => {
+    counts[c.faction] = (counts[c.faction] || 0) + 1;
+    if (isInScuGroup(c)) scuCount++;
+    if (isInMcnGroup(c)) mcnCount++;
+  });
+  const factions = Object.keys(counts);
+  const icons = { "核心双主角":"👑", "感情线与桥梁":"💍", "川大男生宿舍":"🍺", "英语系四金花":"🌸", "“琳园go”女团":"💃", "艺琳园创团队":"🎬", "待登场/留白人物池":"🧩" };
+  let html = `<span class="pill ${activeFaction === 'ALL' ? 'active' : ''}" onclick="filterFaction('ALL')">全部 (${characters.length})</span>`;
+  html += `<span class="pill macro-pill ${activeFaction === '__SCU8__' ? 'active' : ''}" onclick="filterFaction('__SCU8__')" title="陈序 + 男生宿舍3人 + 英语系四金花4人">🎓 川大八人群 (${scuCount})</span>`;
+  html += `<span class="pill macro-pill ${activeFaction === '__MCN__' ? 'active' : ''}" onclick="filterFaction('__MCN__')" title="王静瑶 + 陈序 + 女团6人 + 骨干后勤9人">🏢 艺琳园创全司 (${mcnCount})</span>`;
+  factions.forEach(fac => {
+    const ic = icons[fac] || "📌";
+    html += `<span class="pill ${activeFaction === fac ? 'active' : ''}" onclick="filterFaction('${escJsStr(fac)}')">${ic} ${escHtml(fac)} (${counts[fac]})</span>`;
+  });
+  document.getElementById("factionPills").innerHTML = html;
+
+  const dl = document.getElementById("factionDatalist");
+  if (dl) {
+    const set = new Set([...factions, "待登场/留白人物池"]);
+    dl.innerHTML = Array.from(set).map(f => `<option value="${escHtml(f)}">`).join("");
+  }
+}
+
+function syncStatusPillsUI() {
+  document.querySelectorAll("#statusPills .pill").forEach(p => p.classList.toggle("active", p.dataset.status === activeStatus));
+}
+function filterFaction(fac) { activeFaction = fac; renderFactionPills(); renderCurrentListViews(); }
+function filterStatus(st) { activeStatus = st; syncStatusPillsUI(); renderCurrentListViews(); }
+
+function onSearchChange() {
+  const val = document.getElementById("searchInput").value;
+  document.getElementById("searchClearBtn").classList.toggle("visible", val.length > 0);
+  renderCurrentListViews();
+}
+function clearSearch() {
+  document.getElementById("searchInput").value = "";
+  document.getElementById("searchClearBtn").classList.remove("visible");
+  renderCurrentListViews();
+}
+
+function charMatchesKeyword(ch, kw) {
+  if (!kw) return true;
+  const hay = `${ch.name} ${ch.accounts || ""} ${ch.faction} ${ch.ageHome} ${ch.height} ${ch.weight} ${ch.urbanRole} ${ch.urbanDetail} ${ch.eerieDetail} ${ch.urbanRels} ${ch.eerieRels} ${ch.notes || ""}`.toLowerCase();
+  return hay.includes(kw);
+}
+
+function getFilteredCharacters() {
+  const kw = (document.getElementById("searchInput").value || "").trim().toLowerCase();
+  const sortMode = document.getElementById("sortSelect").value;
+  let list = characters.filter(ch => {
+    if (activeFaction === "__SCU8__" && !isInScuGroup(ch)) return false;
+    else if (activeFaction === "__MCN__" && !isInMcnGroup(ch)) return false;
+    else if (activeFaction !== "ALL" && activeFaction !== "__SCU8__" && activeFaction !== "__MCN__" && ch.faction !== activeFaction) return false;
+    if (activeStatus !== "ALL" && ch.status !== activeStatus) return false;
+    if (!charMatchesKeyword(ch, kw)) return false;
+    return true;
+  });
+  if (sortMode === "height-desc") list.sort((a,b) => (b.height||0) - (a.height||0));
+  else if (sortMode === "height-asc") list.sort((a,b) => (a.height||0) - (b.height||0));
+  else if (sortMode === "weight-desc") list.sort((a,b) => (b.weight||0) - (a.weight||0));
+  else if (sortMode === "age-desc") {
+    const gA = s => parseInt((s||"").match(/\d+/)?.[0] || 0, 10);
+    list.sort((a,b) => gA(b.ageHome) - gA(a.ageHome));
+  }
+  return list;
+}
+
+function getLinkedEventsForChar(ch) {
+  const aliases = getCharAliases(ch).filter(a => a.length >= 2);
+  if (!aliases.length) return [];
+  return eventsList.map((ev, idx) => ({ ev, idx })).filter(({ ev }) => {
+    const blob = `${ev.trigger || ""} ${ev.rules || ""} ${ev.solution || ""}`;
+    return aliases.some(a => blob.includes(a));
+  });
+}
+
+function renderCurrentListViews() {
+  renderGrid();
+  renderTable();
+}
+
+function renderGrid() {
+  const container = document.getElementById("cardsGrid");
+  const list = getFilteredCharacters();
+  const isU = currentModule === "urban";
+
+  if (list.length === 0) {
+    container.innerHTML = `<div style="grid-column:1/-1; text-align:center; padding:48px 20px; color:var(--text-muted); background:var(--glass-bg); border-radius:16px; border:1px dashed var(--glass-border);">没有找到符合筛选条件的角色。点击搜索框右侧 ✕ 或切换「全部」即可恢复。</div>`;
+    return;
+  }
+
+  container.innerHTML = list.map(ch => {
+    const jin = ch.weight ? Math.round(ch.weight * 2) : "—";
+    const bmi = (ch.height && ch.weight) ? (ch.weight / Math.pow(ch.height/100, 2)).toFixed(1) : "—";
+    const { outgoing, incoming } = getBidirectionalRels(ch, currentModule);
+
+    const outChips = outgoing.map(o => {
+      const jumpId = o.targetChar ? o.targetChar.id : "";
+      const clickAct = jumpId ? `openDetailModal('${escJsStr(jumpId)}', event)` : `focusCharacterByName('${escJsStr(o.targetRaw)}', event)`;
+      return `<span class="rel-chip" onclick="${clickAct}" title="点击查看 ${escHtml(o.targetRaw)} 档案">🔗 ${escHtml(o.pair)}</span>`;
+    }).join("");
+
+    // 卡片最多展示前 4 条反向挂靠，防止老板卡片被 50 个员工撑爆，其余引导进详情/雷达查看
+    const shownIn = incoming.slice(0, 4).map(inc =>
+      `<span class="rel-chip incoming-chip" onclick="openDetailModal('${escJsStr(inc.fromChar.id)}', event)" title="对方档案中指向了TA">⬅️ ${escHtml(inc.fromChar.name)}(${escHtml(inc.label)})</span>`
+    ).join("");
+    const moreIn = incoming.length > 4 ? `<span class="rel-chip incoming-chip" onclick="openQuickFinder('${escJsStr(ch.id)}', event)">+${incoming.length - 4}人关联TA ▾</span>` : "";
+
+    const evChips = getLinkedEventsForChar(ch).map(({ ev, idx }) =>
+      `<span class="event-link-chip" onclick="jumpToEvent(${idx}, event)">📼 ${escHtml(ev.code)} ${escHtml(ev.name)}</span>`
+    ).join("");
+
+    const accHtml = renderAccountChipsHtml(ch.accounts);
+    const memoHtml = ch.notes ? `<div class="memo-strip">📝 <strong>备忘：</strong>${escHtml(ch.notes)}</div>` : "";
+    const safeId = escJsStr(ch.id);
+
+    return `<div class="char-card ${ch.isHeroine ? 'is-heroine' : ''} ${ch.isHero ? 'is-hero' : ''}"
+      data-id="${escHtml(ch.id)}"
+      ondragover="event.preventDefault()" ondrop="onCardDrop(event, '${safeId}')" ondragend="onCardDragEnd()">
+      <div class="card-top">
+        <div class="avatar-wrap" onclick="triggerAvatarUpload('${safeId}', event)" ondragover="event.preventDefault()" ondrop="handleCardAvatarDrop(event, '${safeId}')">
+          <img src="${escHtml(getCharAvatar(ch))}" alt="${escHtml(ch.name)}">
+          <div class="avatar-upload-hint">📸 点击或拖入换图</div>
+        </div>
+        <div class="card-title-area" onclick="openDetailModal('${safeId}', event)" title="点击打开双线档案与关系穿透">
+          <div class="name-row"><span class="char-name">${escHtml(ch.name)}</span><span class="status-badge st-${escHtml(ch.status)}">${escHtml(ch.status)}</span></div>
+          <span class="faction-tag">${escHtml(ch.faction)}</span>
+          <div class="meta-line">${escHtml(ch.ageHome || '待补')}</div>
+        </div>
+      </div>
+      ${accHtml}
+      <div class="stats-strip">
+        <div class="stat-cell"><div class="s-val">${ch.height ? escHtml(ch.height)+'cm' : '待补'}</div><div class="s-lbl">${ch.isHeroine ? '裸高(高跟183+)' : '身高'}</div></div>
+        <div class="stat-cell"><div class="s-val">${ch.weight ? escHtml(ch.weight)+'kg('+jin+'斤)' : '待补'}</div><div class="s-lbl">体重</div></div>
+        <div class="stat-cell"><div class="s-val">${bmi}</div><div class="s-lbl">BMI指数</div></div>
+      </div>
+      <div style="font-size:12px; font-weight:600; color:var(--accent-gold);">${isU ? '💼 '+escHtml(ch.urbanRole||'') : '🕯️ 状态：'+escHtml(ch.status)+' · '+escHtml(ch.urbanRole||'')}</div>
+      <div class="module-info-box">
+        <div class="box-label"><span>${isU ? '🏙️ 现实设定与暗伤' : '🚏 都市褶皱定位与死律伏笔'}</span><span>${isU ? '八分现实' : '两分诡异'}</span></div>
+        <div>${escHtml((isU ? ch.urbanDetail : ch.eerieDetail) || '【留白待补】')}</div>
+      </div>
+      ${memoHtml}
+      <div class="rel-pills">${evChips}${outChips}${shownIn}${moreIn}</div>
+      <div class="card-footer">
+        <span class="card-drag-handle" draggable="true" ondragstart="onCardDragStart(event, '${safeId}')">⠿ 拖排序</span>
+        <div>
+          <button class="card-btn" onclick="openQuickFinder('${safeId}', event)" title="在百人雷达中穿透查看TA的所有关系">🧭 关系网</button>
+          <button class="card-btn" onclick="toggleHeightCompare('${safeId}', event)">📏 比身高</button>
+          <button class="card-btn" style="color:var(--accent-gold);" onclick="openEditModal('${safeId}', event)">✏️ 编辑</button>
+        </div>
+      </div>
+    </div>`;
+  }).join("");
+}
+
+function renderTable() {
+  const tbody = document.getElementById("tableBody");
+  const list = getFilteredCharacters();
+  const isU = currentModule === "urban";
+  tbody.innerHTML = list.map(ch => {
+    const jin = ch.weight ? Math.round(ch.weight * 2) : "—";
+    const clue = isU ? (ch.urbanDetail || "—") : (ch.eerieDetail || "—");
+    const safeId = escJsStr(ch.id);
+    return `<tr>
+      <td style="white-space:nowrap; font-weight:700; cursor:pointer;" onclick="openDetailModal('${safeId}', event)">
+        <img class="tbl-avatar" src="${escHtml(getCharAvatar(ch))}" alt="">${escHtml(ch.name)}
+      </td>
+      <td><span class="faction-tag" style="margin:0;">${escHtml(ch.faction)}</span></td>
+      <td style="white-space:nowrap;">${escHtml(ch.ageHome || '—')}</td>
+      <td style="white-space:nowrap; color:var(--accent-gold); font-weight:600;">${ch.height ? escHtml(ch.height)+'cm' : '—'}</td>
+      <td style="white-space:nowrap;">${ch.weight ? escHtml(ch.weight)+'kg ('+jin+'斤)' : '—'}</td>
+      <td>${escHtml(ch.urbanRole || '—')}</td>
+      <td style="max-width:340px; color:var(--text-muted);">${escHtml(clue)}</td>
+      <td><span class="status-badge st-${escHtml(ch.status)}">${escHtml(ch.status)}</span></td>
+      <td style="white-space:nowrap;">
+        <button class="card-btn" onclick="openQuickFinder('${safeId}', event)">🧭 关系</button>
+        <button class="card-btn" style="color:var(--accent-gold);" onclick="openEditModal('${safeId}', event)">✏️</button>
+      </td>
+    </tr>`;
+  }).join("");
+}
+
+function onCardDragStart(e, id) {
+  draggedCardId = id;
+  const card = e.currentTarget.closest(".char-card");
+  if (card) card.classList.add("dragging");
+}
+function onCardDrop(e, targetId) {
+  e.preventDefault();
+  if (!draggedCardId || draggedCardId === targetId) return;
+  const sortEl = document.getElementById("sortSelect");
+  if (sortEl.value !== "default") {
+    sortEl.value = "default";
+    showToast("✨ 已自动切回「默认设定顺序」以应用手动拖拽排序");
+  }
+  const fIdx = characters.findIndex(c => c.id === draggedCardId);
+  const tIdx = characters.findIndex(c => c.id === targetId);
+  if (fIdx > -1 && tIdx > -1) {
+    const [m] = characters.splice(fIdx, 1);
+    characters.splice(tIdx, 0, m);
+    saveToLocal(); renderCurrentListViews();
+  }
+}
+function onCardDragEnd() {
+  document.querySelectorAll(".char-card.dragging").forEach(el => el.classList.remove("dragging"));
+  draggedCardId = null;
+}
+
+function focusCharacterByName(nameKey, e) {
+  if (e) e.stopPropagation();
+  const target = findCharByRef(nameKey);
+  if (target && document.getElementById("detailModal").classList.contains("open")) {
+    openDetailModal(target.id);
+    return;
+  }
+  const clean = String(nameKey || "").replace(/[（(].*?[）)]/g, "").trim();
+  document.getElementById("searchInput").value = clean;
+  document.getElementById("searchClearBtn").classList.add("visible");
+  activeFaction = "ALL"; activeStatus = "ALL";
+  renderFactionPills(); syncStatusPillsUI();
+  if (currentView !== "grid" && currentView !== "table") switchView("grid");
+  renderCurrentListViews();
+}
+
+// ==================== 5. 🧭 百人角色目录 & 双向关系速查雷达 ====================
+function openQuickFinder(id, e) {
+  if (e) e.stopPropagation();
+  if (id && characters.some(c => c.id === id)) finderSelectedId = id;
+  else if (!characters.some(c => c.id === finderSelectedId) && characters[0]) finderSelectedId = characters[0].id;
+  document.getElementById("quickFinderModal").classList.add("open");
+  renderFinderList();
+  renderFinderDetail();
+  setTimeout(() => document.getElementById("finderSearchInput").focus(), 40);
+}
+
+function closeQuickFinder() { document.getElementById("quickFinderModal").classList.remove("open"); }
+
+function toggleFinderGroup(fac) {
+  if (collapsedFinderFactions.has(fac)) collapsedFinderFactions.delete(fac);
+  else collapsedFinderFactions.add(fac);
+  renderFinderList();
+}
+
+function selectFinderChar(id) {
+  finderSelectedId = id;
+  renderFinderList();
+  renderFinderDetail();
+}
+
+function renderFinderList() {
+  const kw = (document.getElementById("finderSearchInput").value || "").trim().toLowerCase();
+  const filtered = characters.filter(c => charMatchesKeyword(c, kw));
+  const box = document.getElementById("finderListContainer");
+  if (!filtered.length) {
+    box.innerHTML = `<div style="padding:20px; text-align:center; color:var(--text-muted); font-size:12px;">未找到匹配「${escHtml(kw)}」的角色</div>`;
+    return;
+  }
+  if (!filtered.some(c => c.id === finderSelectedId)) finderSelectedId = filtered[0].id;
+
+  const groups = {};
+  filtered.forEach(c => {
+    if (!groups[c.faction]) groups[c.faction] = [];
+    groups[c.faction].push(c);
+  });
+
+  box.innerHTML = Object.keys(groups).map(fac => {
+    const collapsed = !kw && collapsedFinderFactions.has(fac);
+    const itemsHtml = collapsed ? "" : groups[fac].map(c => `
+      <div class="finder-item ${c.id === finderSelectedId ? 'active' : ''}" onclick="selectFinderChar('${escJsStr(c.id)}')">
+        <img src="${escHtml(getCharAvatar(c))}" alt="">
+        <div style="min-width:0; flex:1;">
+          <div style="font-weight:700; color:#fff; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${escHtml(c.name)}</div>
+          <div style="font-size:10.5px; color:var(--text-muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${c.height ? c.height+'cm · ' : ''}${escHtml(c.urbanRole || '')}</div>
+        </div>
+        <span class="status-badge st-${escHtml(c.status)}" style="font-size:10px; padding:1px 6px;">${escHtml(c.status)}</span>
+      </div>
+    `).join("");
+    return `<div>
+      <div class="finder-group-hdr" onclick="toggleFinderGroup('${escJsStr(fac)}')">
+        <span>${collapsed ? '▸' : '▾'} ${escHtml(fac)} (${groups[fac].length})</span>
+      </div>
+      ${itemsHtml}
+    </div>`;
+  }).join("");
+}
+
+function renderFinderDetail() {
+  const ch = characters.find(c => c.id === finderSelectedId);
+  const box = document.getElementById("finderDetailContainer");
+  if (!ch) { box.innerHTML = ""; return; }
+
+  const jin = ch.weight ? Math.round(ch.weight * 2) : "—";
+  const uRel = getBidirectionalRels(ch, "urban");
+  const eRel = getBidirectionalRels(ch, "eerie");
+  const safeId = escJsStr(ch.id);
+
+  const renderRelBlock = (relObj) => {
+    const outHtml = relObj.outgoing.map(o => {
+      const tid = o.targetChar ? o.targetChar.id : "";
+      const act = tid ? `selectFinderChar('${escJsStr(tid)}')` : `focusCharacterByName('${escJsStr(o.targetRaw)}', event)`;
+      return `<span class="rel-chip" onclick="${act}">➡️ ${escHtml(o.label)}：<strong>${escHtml(o.targetRaw)}</strong></span>`;
+    }).join("");
+    const inHtml = relObj.incoming.map(inc =>
+      `<span class="rel-chip incoming-chip" onclick="selectFinderChar('${escJsStr(inc.fromChar.id)}')" title="由对方档案反向挂靠">⬅️ 被关联：<strong>${escHtml(inc.fromChar.name)}</strong> (${escHtml(inc.label)})</span>`
+    ).join("");
+    return (outHtml || inHtml) ? `<div class="rel-pills" style="margin-top:8px;">${outHtml}${inHtml}</div>` : `<div style="font-size:11.5px; color:var(--text-muted); margin-top:6px;">暂无连线</div>`;
+  };
+
+  box.innerHTML = `
+    <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:10px; flex-wrap:wrap; background:rgba(255,255,255,0.04); padding:12px; border-radius:13px; border:1px solid var(--glass-border);">
+      <div style="display:flex; gap:12px; align-items:center;">
+        <img src="${escHtml(getCharAvatar(ch))}" alt="" style="width:58px; height:58px; border-radius:14px; object-fit:cover; border:2px solid var(--accent-gold);">
+        <div>
+          <div style="display:flex; gap:7px; align-items:center; flex-wrap:wrap;">
+            <strong style="font-size:17px; color:#fff;">${escHtml(ch.name)}</strong>
+            <span class="status-badge st-${escHtml(ch.status)}">${escHtml(ch.status)}</span>
+            <span class="faction-tag" style="margin:0;">${escHtml(ch.faction)}</span>
+          </div>
+          <div style="font-size:12px; color:var(--text-muted); margin-top:3px;">
+            ${escHtml(ch.ageHome || '待补')} ｜ <strong style="color:var(--accent-gold);">${ch.height ? ch.height+'cm' : '待补'}</strong> / ${ch.weight ? ch.weight+'kg('+jin+'斤)' : '待补'}
+          </div>
+          <div style="margin-top:5px;">${renderAccountChipsHtml(ch.accounts)}</div>
+        </div>
+      </div>
+      <div style="display:flex; gap:6px; flex-wrap:wrap;">
+        <button class="btn-glass primary-action" onclick="closeQuickFinder(); focusStarNodeAndIsolate('${safeId}')">🌌 星图独立关系圈</button>
+        <button class="btn-glass" onclick="closeQuickFinder(); openDetailModal('${safeId}')">📖 备忘/详情</button>
+        <button class="btn-glass" style="color:var(--accent-gold);" onclick="closeQuickFinder(); openEditModal('${safeId}')">✏️ 编辑关系</button>
+      </div>
+    </div>
+
+    <div class="dossier-dual">
+      <div class="dossier-panel" style="border-left:3px solid #ff6b8b;">
+        <div style="font-weight:700; color:#ff6b8b;">🏙️ 都市关系网（主动 ${uRel.outgoing.length} + 反向挂靠 ${uRel.incoming.length}）</div>
+        ${renderRelBlock(uRel)}
+        <div style="margin-top:10px; padding-top:8px; border-top:1px solid rgba(255,255,255,0.08); font-size:12px; color:var(--text-muted);">${escHtml(ch.urbanRole || '')} — ${escHtml(ch.urbanDetail || '')}</div>
+      </div>
+      <div class="dossier-panel" style="border-left:3px solid #38bdf8;">
+        <div style="font-weight:700; color:#38bdf8;">🚏 诡异线索网（主动 ${eRel.outgoing.length} + 反向挂靠 ${eRel.incoming.length}）</div>
+        ${renderRelBlock(eRel)}
+        <div style="margin-top:10px; padding-top:8px; border-top:1px solid rgba(255,255,255,0.08); font-size:12px; color:var(--text-muted);">${escHtml(ch.eerieDetail || '')}</div>
+      </div>
+    </div>
+    ${ch.notes ? `<div class="memo-strip" style="margin-top:10px;">📝 <strong>连载备忘：</strong>${escHtml(ch.notes)}</div>` : ''}
+  `;
+}
+
+// ==================== 6. 角色双线详情抽屉与即时备忘 ====================
+function openDetailModal(id, e) {
+  if (e) e.stopPropagation();
+  const ch = characters.find(c => c.id === id);
+  if (!ch) return;
+  currentDetailId = ch.id;
+  const jin = ch.weight ? Math.round(ch.weight * 2) : "—";
+  const bmi = (ch.height && ch.weight) ? (ch.weight / Math.pow(ch.height/100, 2)).toFixed(1) : "—";
+  const safeId = escJsStr(ch.id);
+
+  document.getElementById("detailHeaderInfo").innerHTML = `
+    <img src="${escHtml(getCharAvatar(ch))}" alt="" style="width:54px; height:54px; border-radius:13px; object-fit:cover; border:2px solid var(--accent-gold); flex-shrink:0;">
+    <div style="min-width:0;">
+      <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+        <strong style="font-size:17px; color:#fff;">${escHtml(ch.name)}</strong>
+        <span class="status-badge st-${escHtml(ch.status)}">${escHtml(ch.status)}</span>
+        <span class="faction-tag" style="margin:0;">${escHtml(ch.faction)}</span>
+      </div>
+      <div style="font-size:12px; color:var(--text-muted); margin-top:3px;">
+        ${escHtml(ch.ageHome || '年龄籍贯待补')} ｜ 身高 <strong style="color:var(--accent-gold);">${ch.height ? escHtml(ch.height)+'cm' : '待补'}</strong> · 体重 <strong>${ch.weight ? escHtml(ch.weight)+'kg('+jin+'斤)' : '待补'}</strong> · BMI ${bmi}
+      </div>
+    </div>`;
+
+  document.getElementById("detailFinderBtn").onclick = () => { closeDetailModal(); openQuickFinder(ch.id); };
+  document.getElementById("detailStarBtn").onclick = () => { closeDetailModal(); focusStarNodeAndIsolate(ch.id); };
+  document.getElementById("detailEditBtn").onclick = () => { closeDetailModal(); openEditModal(ch.id); };
+
+  const makeBiChips = (mod) => {
+    const { outgoing, incoming } = getBidirectionalRels(ch, mod);
+    const oH = outgoing.map(o => {
+      const tid = o.targetChar ? o.targetChar.id : "";
+      const act = tid ? `openDetailModal('${escJsStr(tid)}', event)` : `focusCharacterByName('${escJsStr(o.targetRaw)}', event)`;
+      return `<span class="rel-chip" onclick="${act}">🔗 ${escHtml(o.pair)}</span>`;
+    }).join("");
+    const iH = incoming.map(inc =>
+      `<span class="rel-chip incoming-chip" onclick="openDetailModal('${escJsStr(inc.fromChar.id)}', event)">⬅️ ${escHtml(inc.fromChar.name)}(${escHtml(inc.label)})</span>`
+    ).join("");
+    return (oH || iH) || `<span style="color:var(--text-muted); font-size:11.5px;">暂无连线</span>`;
+  };
+
+  const evBadges = getLinkedEventsForChar(ch).map(({ ev, idx }) =>
+    `<span class="event-link-chip" onclick="closeDetailModal(); jumpToEvent(${idx}, event)">📼 ${escHtml(ev.code)} · ${escHtml(ev.name)} (${escHtml(ev.status)})</span>`
+  ).join("");
+  const accHtml = renderAccountChipsHtml(ch.accounts);
+
+  document.getElementById("detailBodyContent").innerHTML = `
+    <div style="margin-top:10px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+      <div style="font-size:13px; color:var(--accent-gold); font-weight:600;">💼 当前职业定位：${escHtml(ch.urbanRole || '待补')}</div>
+      ${accHtml}
+    </div>
+    ${evBadges ? `<div style="margin-top:8px; display:flex; gap:6px; flex-wrap:wrap; align-items:center;"><span style="font-size:12px; color:var(--text-muted);">关联灵异副本：</span>${evBadges}</div>` : ''}
+    <div class="dossier-dual">
+      <div class="dossier-panel" style="border-left:3px solid #ff6b8b;">
+        <div style="font-weight:700; color:#ff6b8b; margin-bottom:5px;">🏙️ 都市名利场（八分现实与双向关系）</div>
+        <div>${escHtml(ch.urbanDetail || '【留白待补】')}</div>
+        <div class="rel-pills" style="margin-top:8px;">${makeBiChips("urban")}</div>
+      </div>
+      <div class="dossier-panel" style="border-left:3px solid #38bdf8;">
+        <div style="font-weight:700; color:#38bdf8; margin-bottom:5px;">🚏 不存在的站牌（两分规则与双向线索）</div>
+        <div>${escHtml(ch.eerieDetail || '【留白待补】')}</div>
+        <div class="rel-pills" style="margin-top:8px;">${makeBiChips("eerie")}</div>
+      </div>
+    </div>
+    <div class="form-group" style="margin-top:14px;">
+      <label>📖 连载随手备忘录（修改后自动保存 · 可记出场章节、车牌住址、道具去向）</label>
+      <textarea id="quickNotesInput" placeholder="在此随手记录连载细节，防前后文吃书..." oninput="saveQuickNote('${safeId}', this.value)">${escHtml(ch.notes || '')}</textarea>
+    </div>`;
+
+  document.getElementById("detailModal").classList.add("open");
+}
+
+function closeDetailModal() { document.getElementById("detailModal").classList.remove("open"); currentDetailId = null; }
+
+let quickNoteTimer = null;
+function saveQuickNote(id, val) {
+  const ch = characters.find(c => c.id === id);
+  if (!ch) return;
+  ch.notes = val.trim();
+  clearTimeout(quickNoteTimer);
+  quickNoteTimer = setTimeout(() => { saveToLocal(true); renderCurrentListViews(); }, 300);
+}
+
+// ==================== 7. 多视图切换 ====================
+function switchView(v) {
+  currentView = v;
+  const map = { grid:"tabGrid", table:"tabTable", star:"tabStar", height:"tabHeight", events:"tabEvents", world:"tabWorld" };
+  Object.keys(map).forEach(k => document.getElementById(map[k]).classList.toggle("active-view", v === k));
+  document.getElementById("cardsGrid").style.display = v === "grid" ? "grid" : "none";
+  document.getElementById("tableView").style.display = v === "table" ? "block" : "none";
+  document.getElementById("starMapView").style.display = v === "star" ? "block" : "none";
+  document.getElementById("heightView").style.display = v === "height" ? "block" : "none";
+  document.getElementById("eventsView").style.display = v === "events" ? "block" : "none";
+  document.getElementById("worldView").style.display = v === "world" ? "block" : "none";
+  document.getElementById("filterBar").style.display = (v === "grid" || v === "table") ? "flex" : "none";
+
+  if (v === "star") { renderStarMap(); fitStarMap(); }
+  if (v === "height") renderHeightStage();
+  if (v === "events") renderEvents();
+  if (v === "world") renderWorldView();
+}
+
+function jumpToEvent(idx, e) {
+  if (e) e.stopPropagation();
+  switchView("events");
+  setTimeout(() => {
+    const el = document.querySelectorAll("#eventsListContainer .event-card")[idx];
+    if (el) {
+      el.scrollIntoView({ behavior: "smooth", block: "center" });
+      el.classList.add("ev-highlight");
+      setTimeout(() => el.classList.remove("ev-highlight"), 2000);
+    }
+  }, 60);
+}
+
+// ==================== 8. 百人级关系星图 (搜索居中 + 阵营过滤 + 独立关系圈环形剥离) ====================
+function applyStarTransform() {
+  document.getElementById("starViewport").style.transform = `translate(${starPanX}px, ${starPanY}px) scale(${starScale})`;
+}
+
+function zoomStarMap(delta) {
+  starScale = Math.max(0.35, Math.min(1.9, +(starScale + delta).toFixed(2)));
+  applyStarTransform();
+}
+
+function fitStarMap() {
+  const wrap = document.getElementById("starMapView");
+  const w = wrap.clientWidth || 1000, h = wrap.clientHeight || 620;
+  starScale = Math.max(0.45, Math.min(1.0, Math.min((w - 40) / 1360, (h - 60) / 880)));
+  starPanX = Math.max(10, (w - 1360 * starScale) / 2);
+  starPanY = Math.max(24, (h - 880 * starScale) / 2);
+  applyStarTransform();
+}
+
+function centerStarViewportOn(x, y, targetScale) {
+  const wrap = document.getElementById("starMapView");
+  const w = wrap.clientWidth || 1000, h = wrap.clientHeight || 620;
+  if (targetScale) starScale = targetScale;
+  starPanX = Math.round(w / 2 - (x + 80) * starScale);
+  starPanY = Math.round(h / 2 - (y + 28) * starScale);
+  applyStarTransform();
+}
+
+function onStarJumpInput() {
+  const inp = document.getElementById("starJumpInput");
+  const box = document.getElementById("starJumpResults");
+  const kw = (inp.value || "").trim().toLowerCase();
+  const matches = kw
+    ? characters.filter(c => charMatchesKeyword(c, kw)).slice(0, 25)
+    : characters.slice(0, 15);
+  if (!matches.length) {
+    box.innerHTML = `<div style="padding:8px; font-size:12px; color:var(--text-muted);">未找到匹配角色</div>`;
+  } else {
+    box.innerHTML = matches.map(c => `
+      <div class="star-jump-item" onclick="selectStarJumpChar('${escJsStr(c.id)}')">
+        <span><strong>${escHtml(c.name)}</strong></span>
+        <span style="font-size:10.5px; color:var(--accent-gold);">${escHtml(c.faction)}</span>
+      </div>
+    `).join("");
+  }
+  box.classList.add("open");
+}
+
+function selectStarJumpChar(id) {
+  document.getElementById("starJumpResults").classList.remove("open");
+  const ch = characters.find(c => c.id === id);
+  if (!ch) return;
+  document.getElementById("starJumpInput").value = ch.name;
+  starFaction = "ALL";
+  document.getElementById("starFactionFilter").value = "ALL";
+  focusedStarId = id;
+  renderStarMap();
+  const pos = getStarDisplayedCoords(id);
+  centerStarViewportOn(pos.x, pos.y, Math.max(starScale, 0.92));
+}
+
+function focusStarNodeAndIsolate(id) {
+  focusedStarId = id;
+  starIsolateMode = true;
+  starFaction = "ALL";
+  if (document.getElementById("starFactionFilter")) document.getElementById("starFactionFilter").value = "ALL";
+  switchView("star");
+  renderStarMap();
+  centerStarViewportOn(680, 440, 0.92);
+}
+
+function toggleStarIsolateMode() {
+  starIsolateMode = !starIsolateMode;
+  renderStarMap();
+  if (starIsolateMode && focusedStarId) centerStarViewportOn(680, 440, 0.92);
+  else fitStarMap();
+}
+
+function onStarFactionFilterChange() {
+  starFaction = document.getElementById("starFactionFilter").value;
+  focusedStarId = null;
+  starIsolateMode = false;
+  renderStarMap();
+}
+
+function isCharInStarFaction(ch) {
+  if (starFaction === "ALL") return true;
+  if (starFaction === "__SCU8__") return isInScuGroup(ch);
+  if (starFaction === "__MCN__") return isInMcnGroup(ch);
+  return ch.faction === starFaction;
+}
+
+function initStarMapPanZoom() {
+  const wrap = document.getElementById("starMapView");
+  let isPanning = false, startX = 0, startY = 0, pinchDist = 0, pinchStartScale = 1;
+
+  wrap.addEventListener("wheel", e => {
+    if (e.target.closest(".star-jump-results")) return;
+    e.preventDefault();
+    zoomStarMap(e.deltaY < 0 ? 0.08 : -0.08);
+  }, { passive: false });
+
+  wrap.addEventListener("mousedown", e => {
+    if (e.target.closest(".star-node") || e.target.closest(".starmap-toolbar")) return;
+    document.getElementById("starJumpResults").classList.remove("open");
+    isPanning = true; wrap.classList.add("panning");
+    startX = e.clientX - starPanX; startY = e.clientY - starPanY;
+  });
+  window.addEventListener("mousemove", e => {
+    if (!isPanning) return;
+    starPanX = e.clientX - startX; starPanY = e.clientY - startY;
+    applyStarTransform();
+  });
+  window.addEventListener("mouseup", () => {
+    if (isPanning) { isPanning = false; wrap.classList.remove("panning"); }
+  });
+
+  wrap.addEventListener("touchstart", e => {
+    if (e.target.closest(".star-node") || e.target.closest(".starmap-toolbar")) return;
+    if (e.touches.length === 2) {
+      isPanning = false;
+      pinchDist = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
+      pinchStartScale = starScale;
+    } else if (e.touches.length === 1) {
+      isPanning = true;
+      startX = e.touches[0].clientX - starPanX; startY = e.touches[0].clientY - starPanY;
+    }
+  }, { passive: false });
+
+  wrap.addEventListener("touchmove", e => {
+    if (e.target.closest(".starmap-toolbar")) return;
+    if (e.touches.length === 2 && pinchDist > 0) {
+      e.preventDefault();
+      const d = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
+      starScale = Math.max(0.35, Math.min(1.9, +(pinchStartScale * (d / pinchDist)).toFixed(2)));
+      applyStarTransform();
+    } else if (isPanning && e.touches.length === 1) {
+      e.preventDefault();
+      starPanX = e.touches[0].clientX - startX; starPanY = e.touches[0].clientY - startY;
+      applyStarTransform();
+    }
+  }, { passive: false });
+  wrap.addEventListener("touchend", () => { isPanning = false; pinchDist = 0; });
+
+  wrap.addEventListener("click", e => {
+    if (!e.target.closest(".star-node") && !e.target.closest(".starmap-toolbar") && focusedStarId && !starIsolateMode) {
+      clearStarFocus();
+    }
+  });
+}
+
+function getStarEdges() {
+  const isU = currentModule === "urban";
+  const edges = [];
+  characters.forEach(src => {
+    const parsed = parseRelString(isU ? src.urbanRels : src.eerieRels);
+    parsed.forEach(item => {
+      if (item.targetChar && item.targetChar.id !== src.id) {
+        edges.push({ src, dst: item.targetChar, label: item.label });
+      }
+    });
+  });
+  return edges;
+}
+
+// 计算独立关系圈模式下的临时环形坐标（不污染原全局排版）
+let tempIsolateCoords = {};
+function computeStarLayoutCoords(edges) {
+  tempIsolateCoords = {};
+  if (!focusedStarId || !starIsolateMode) return;
+  const neighbors = [];
+  edges.forEach(ed => {
+    if (ed.src.id === focusedStarId && !neighbors.includes(ed.dst.id)) neighbors.push(ed.dst.id);
+    if (ed.dst.id === focusedStarId && !neighbors.includes(ed.src.id)) neighbors.push(ed.src.id);
+  });
+  tempIsolateCoords[focusedStarId] = { x: 680, y: 440 };
+  const radius = Math.max(240, Math.min(390, neighbors.length * 38));
+  neighbors.forEach((nid, i) => {
+    const angle = (2 * Math.PI * i) / Math.max(1, neighbors.length) - Math.PI / 2;
+    tempIsolateCoords[nid] = {
+      x: Math.round(680 + Math.cos(angle) * radius),
+      y: Math.round(440 + Math.sin(angle) * (radius * 0.78))
+    };
+  });
+}
+
+function getStarDisplayedCoords(id) {
+  if (focusedStarId && starIsolateMode && tempIsolateCoords[id]) return tempIsolateCoords[id];
+  const ch = characters.find(c => c.id === id);
+  return { x: (ch && ch.starX) || 200, y: (ch && ch.starY) || 200 };
+}
+
+function renderStarMap() {
+  const edges = getStarEdges();
+  computeStarLayoutCoords(edges);
+  const box = document.getElementById("starNodesContainer");
+  box.innerHTML = characters.map((ch, idx) => {
+    if (typeof ch.starX !== "number") { ch.starX = 120 + (idx % 7) * 195; ch.starY = 100 + Math.floor(idx / 7) * 120; }
+    const pos = getStarDisplayedCoords(ch.id);
+    const isHero = ch.isHero || ch.isHeroine;
+    const safeId = escJsStr(ch.id);
+    return `<div class="star-node ${isHero ? 'hero-node' : ''}" id="snode_${escHtml(ch.id)}"
+      style="left:${pos.x}px; top:${pos.y}px;"
+      onmousedown="startStarNodeDrag(event, '${safeId}')"
+      ontouchstart="startStarNodeTouch(event, '${safeId}')"
+      ondblclick="openDetailModal('${safeId}', event)">
+      <img src="${escHtml(getCharAvatar(ch))}" alt="${escHtml(ch.name)}">
+      <div class="sn-info">
+        <div class="sn-name">${escHtml(ch.name)}</div>
+        <div class="sn-sub">${ch.height ? escHtml(ch.height)+'cm · ' : ''}${escHtml(ch.status)}</div>
+      </div>
+    </div>`;
+  }).join("");
+  drawStarConnections(edges);
+}
+
+function drawStarConnections(preEdges) {
+  const svg = document.getElementById("relSvgLayer");
+  const isU = currentModule === "urban";
+  const edges = preEdges || getStarEdges();
+
+  const relatedIds = new Set();
+  if (focusedStarId) {
+    relatedIds.add(focusedStarId);
+    edges.forEach(ed => {
+      if (ed.src.id === focusedStarId) relatedIds.add(ed.dst.id);
+      if (ed.dst.id === focusedStarId) relatedIds.add(ed.src.id);
+    });
+  }
+
+  characters.forEach(ch => {
+    const el = document.getElementById("snode_" + ch.id);
+    if (!el) return;
+    const inFac = isCharInStarFaction(ch);
+    const isRel = relatedIds.has(ch.id);
+    const shouldHide = !inFac || (focusedStarId && starIsolateMode && !isRel);
+    el.classList.toggle("hidden-node", Boolean(shouldHide));
+    el.classList.toggle("focused", ch.id === focusedStarId);
+    el.classList.toggle("dimmed", Boolean(focusedStarId && !starIsolateMode && !isRel));
+  });
+
+  document.getElementById("btnClearFocus").style.display = (focusedStarId || starFaction !== "ALL") ? "inline-flex" : "none";
+  const isoBtn = document.getElementById("btnIsolateStar");
+  isoBtn.style.display = focusedStarId ? "inline-flex" : "none";
+  isoBtn.textContent = starIsolateMode ? "🎯 独立关系圈：开 (环形剥离)" : "🎯 独立关系圈：关";
+  isoBtn.classList.toggle("active-view", starIsolateMode);
+
+  const pairSet = new Set(edges.map(e => `${e.src.id}->${e.dst.id}`));
+  let linesHtml = "";
+  edges.forEach(ed => {
+    if (!isCharInStarFaction(ed.src) || !isCharInStarFaction(ed.dst)) return;
+    const isRel = !focusedStarId || ed.src.id === focusedStarId || ed.dst.id === focusedStarId;
+    if (focusedStarId && starIsolateMode && !isRel) return;
+
+    const p1 = getStarDisplayedCoords(ed.src.id), p2 = getStarDisplayedCoords(ed.dst.id);
+    const x1 = p1.x + 79, y1 = p1.y + 28, x2 = p2.x + 79, y2 = p2.y + 28;
+    const dx = x2 - x1, dy = y2 - y1, len = Math.hypot(dx, dy) || 1;
+    const bend = pairSet.has(`${ed.dst.id}->${ed.src.id}`) ? 32 : 16;
+    const cx = (x1 + x2) / 2 + (-dy / len) * bend, cy = (y1 + y2) / 2 + (dx / len) * bend;
+
+    const opacity = isRel ? (focusedStarId ? 0.94 : 0.56) : 0.07;
+    const strokeColor = isU ? `rgba(255, 130, 165, ${opacity})` : `rgba(0, 240, 255, ${opacity})`;
+    const textColor = isU ? `rgba(255, 214, 224, ${isRel ? 0.96 : 0.08})` : `rgba(153, 246, 255, ${isRel ? 0.96 : 0.08})`;
+    linesHtml += `<path d="M${x1},${y1} Q${cx},${cy} ${x2},${y2}" fill="none" stroke="${strokeColor}" stroke-width="${focusedStarId && isRel ? 2.4 : 1.6}" stroke-dasharray="${isU ? 'none' : '5,4'}"/>`;
+    if (ed.label) {
+      const tx = 0.25 * x1 + 0.5 * cx + 0.25 * x2, ty = 0.25 * y1 + 0.5 * cy + 0.25 * y2;
+      linesHtml += `<text x="${tx}" y="${ty}" fill="${textColor}" font-size="10.5" text-anchor="middle" style="paint-order:stroke; stroke:rgba(10,8,20,0.88); stroke-width:3px;">${escHtml(ed.label)}</text>`;
+    }
+  });
+  svg.innerHTML = linesHtml;
+}
+
+function startStarNodeDrag(e, id) {
+  e.preventDefault(); e.stopPropagation();
+  const node = document.getElementById("snode_" + id), ch = characters.find(c => c.id === id);
+  if (!node || !ch) return;
+  const initX = e.clientX, initY = e.clientY;
+  const startPos = getStarDisplayedCoords(id);
+  const origX = startPos.x, origY = startPos.y;
+  let moved = false;
+  function onMove(ev) {
+    const dx = (ev.clientX - initX) / starScale, dy = (ev.clientY - initY) / starScale;
+    if (Math.hypot(dx, dy) > 4) moved = true;
+    const nx = Math.max(10, Math.min(1420, Math.round(origX + dx)));
+    const ny = Math.max(10, Math.min(920, Math.round(origY + dy)));
+    if (focusedStarId && starIsolateMode && tempIsolateCoords[id]) {
+      tempIsolateCoords[id] = { x: nx, y: ny };
+    } else {
+      ch.starX = nx; ch.starY = ny;
+    }
+    node.style.left = nx + "px"; node.style.top = ny + "px";
+    drawStarConnections();
+  }
+  function onUp() {
+    window.removeEventListener("mousemove", onMove); window.removeEventListener("mouseup", onUp);
+    if (!moved) {
+      if (focusedStarId === id && !starIsolateMode) focusedStarId = null;
+      else focusedStarId = id;
+      renderStarMap();
+    } else if (!starIsolateMode) saveToLocal(true);
+  }
+  window.addEventListener("mousemove", onMove); window.addEventListener("mouseup", onUp);
+}
+
+function startStarNodeTouch(e, id) {
+  if (e.touches.length !== 1) return;
+  e.stopPropagation();
+  const node = document.getElementById("snode_" + id), ch = characters.find(c => c.id === id);
+  if (!node || !ch) return;
+  const initX = e.touches[0].clientX, initY = e.touches[0].clientY;
+  const startPos = getStarDisplayedCoords(id);
+  const origX = startPos.x, origY = startPos.y;
+  let moved = false;
+  function onTouchMove(ev) {
+    if (ev.touches.length !== 1) return;
+    ev.preventDefault();
+    const dx = (ev.touches[0].clientX - initX) / starScale, dy = (ev.touches[0].clientY - initY) / starScale;
+    if (Math.hypot(dx, dy) > 5) moved = true;
+    const nx = Math.max(10, Math.min(1420, Math.round(origX + dx)));
+    const ny = Math.max(10, Math.min(920, Math.round(origY + dy)));
+    if (focusedStarId && starIsolateMode && tempIsolateCoords[id]) tempIsolateCoords[id] = { x: nx, y: ny };
+    else { ch.starX = nx; ch.starY = ny; }
+    node.style.left = nx + "px"; node.style.top = ny + "px";
+    drawStarConnections();
+  }
+  function onTouchEnd() {
+    window.removeEventListener("touchmove", onTouchMove); window.removeEventListener("touchend", onTouchEnd);
+    if (!moved) {
+      focusedStarId = (focusedStarId === id && !starIsolateMode) ? null : id;
+      renderStarMap();
+    } else if (!starIsolateMode) saveToLocal(true);
+  }
+  window.addEventListener("touchmove", onTouchMove, { passive: false });
+  window.addEventListener("touchend", onTouchEnd);
+}
+
+function clearStarFocus() {
+  focusedStarId = null; starIsolateMode = false; starFaction = "ALL";
+  document.getElementById("starFactionFilter").value = "ALL";
+  document.getElementById("starJumpInput").value = "";
+  renderStarMap(); fitStarMap();
+}
+
+function resetStarPositions() {
+  characters.forEach((ch, i) => {
+    const init = INITIAL_CHARACTERS.find(c => c.id === ch.id);
+    ch.starX = init ? init.starX : 120 + (i % 7) * 195;
+    ch.starY = init ? init.starY : 100 + Math.floor(i / 7) * 120;
+  });
+  clearStarFocus(); saveToLocal(true);
+  showToast("🔄 星图排版已重置");
+}
+
+// ==================== 9. 百人身高差同框尺 ====================
+function toggleHeightCompare(id, e) {
+  if (e) e.stopPropagation();
+  if (!heightStageIds.includes(id)) heightStageIds.push(id);
+  switchView("height");
+}
+function toggleHeroineHeels() {
+  heroineHeelMode = !heroineHeelMode;
+  const btn = document.getElementById("btnHeelToggle");
+  btn.textContent = heroineHeelMode ? "👠 王静瑶高跟鞋：开 (183cm气场)" : "👠 王静瑶高跟鞋：关 (178cm裸高)";
+  btn.classList.toggle("active-view", heroineHeelMode);
+  renderHeightStage();
+}
+function clearHeightStage() { heightStageIds = []; renderHeightStage(); }
+function resetHeightStage() { heightStageIds = ["c03", "c17", "c02", "c01", "c04", "c25"]; renderHeightStage(); }
+
+function renderHeightStage() {
+  const kw = (document.getElementById("heightFilterInput")?.value || "").trim().toLowerCase();
+  const visibleChars = characters.filter(ch => heightStageIds.includes(ch.id) || charMatchesKeyword(ch, kw));
+  document.getElementById("heightSelectorPills").innerHTML = visibleChars.map(ch => {
+    const on = heightStageIds.includes(ch.id);
+    return `<span class="pill ${on ? 'active' : ''}" onclick="flipHeightChar('${escJsStr(ch.id)}')">${escHtml(ch.name)} (${ch.height ? escHtml(ch.height) : '?'}cm)</span>`;
+  }).join("");
+
+  const BASE_FOOTER = 54, PX_PER_CM = 6.2;
+  const lines = [190, 185, 180, 175, 170, 165, 160, 150].map(cm =>
+    `<div class="height-grid-line" style="bottom:${Math.round((cm - 140) * PX_PER_CM) + BASE_FOOTER}px;">${cm} cm</div>`
+  ).join("");
+
+  const figs = characters.filter(c => heightStageIds.includes(c.id)).map(ch => {
+    const isHeel = heroineHeelMode && (ch.id === "c02" || ch.isHeroine);
+    const h = (ch.height || 168) + (isHeel ? 5 : 0);
+    const px = Math.max(60, Math.round((h - 140) * PX_PER_CM));
+    return `<div class="h-figure">
+      <div class="h-pillar ${isHeel ? 'heel-active' : ''}" style="height:${px}px;" onclick="openDetailModal('${escJsStr(ch.id)}', event)" title="点击查看 ${escHtml(ch.name)} 档案">
+        <div class="h-top-tag">${h}cm${isHeel ? ' 👠' : ''}</div>
+        <img src="${escHtml(getCharAvatar(ch))}" alt="${escHtml(ch.name)}">
+      </div>
+      <div class="h-meta-footer">
+        <div class="h-label" title="${escHtml(ch.name)}">${escHtml(ch.name)}</div>
+        <div class="h-sub">${ch.weight ? escHtml(ch.weight)+'kg' : '?'}</div>
+      </div>
+    </div>`;
+  }).join("");
+  document.getElementById("heightStage").innerHTML = lines + `<div class="height-baseline"></div>` + figs;
+}
+
+function flipHeightChar(id) {
+  const idx = heightStageIds.indexOf(id);
+  if (idx > -1) heightStageIds.splice(idx, 1);
+  else heightStageIds.push(id);
+  renderHeightStage();
+}
+
+// ==================== 10. 灵异事件增删改 & 本名/艺名自动识别跳转 ====================
+function linkifyCharNames(rawText) {
+  const safe = escHtml(rawText || "待补");
+  const nameMap = [];
+  characters.forEach(c => {
+    getCharAliases(c).forEach(alias => {
+      const escA = escHtml(alias);
+      if (escA.length >= 2 && !/^\d+$/.test(escA)) nameMap.push({ key: escA, id: c.id });
+    });
+  });
+  nameMap.sort((a, b) => b.key.length - a.key.length);
+  if (!nameMap.length) return safe;
+  const uniq = [];
+  const seen = new Set();
+  nameMap.forEach(m => { if (!seen.has(m.key)) { seen.add(m.key); uniq.push(m); } });
+  const rx = new RegExp(`(${uniq.map(m => m.key.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|")})`, "g");
+  return safe.replace(rx, match => {
+    const found = uniq.find(m => m.key === match);
+    return found ? `<span class="ev-char-link" onclick="openDetailModal('${escJsStr(found.id)}', event)" title="点击查看角色档案">👤 ${match}</span>` : match;
+  });
+}
+
+function renderEvents() {
+  const box = document.getElementById("eventsListContainer");
+  if (!eventsList.length) {
+    box.innerHTML = `<div style="text-align:center; padding:36px; color:var(--text-muted);">暂无灵异事件记录，点击右上角「登记新灵异副本」添加。</div>`;
+    return;
+  }
+  box.innerHTML = eventsList.map((ev, i) => `
+    <div class="event-card">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px; flex-wrap:wrap; gap:8px;">
+        <strong style="color:var(--accent-gold); font-size:15px;">${escHtml(ev.code)} · ${escHtml(ev.name)} (${escHtml(ev.time || '待定')})</strong>
+        <div style="display:flex; align-items:center; gap:8px;">
+          <span class="status-badge ${getEventStatusClass(ev.status)}">${escHtml(ev.status || '待定')}</span>
+          <button class="btn-glass" style="padding:3px 9px; font-size:11.5px;" onclick="openEventModal(${i})">✏️ 编辑</button>
+        </div>
+      </div>
+      <div><strong>📍 触发盲区：</strong>${escHtml(ev.location || '待补')} ｜ <strong>🎯 核心触发人：</strong>${linkifyCharNames(ev.trigger)}</div>
+      <div style="margin-top:4px;"><strong>💀 关键死律：</strong>${linkifyCharNames(ev.rules)}</div>
+      <div style="margin-top:4px; color:var(--accent-main);"><strong>🕯️ 阳光下的捞人链路：</strong>${linkifyCharNames(ev.solution)}</div>
+    </div>
+  `).join("");
+}
+
+function openEventModal(idx = -1) {
+  const isEdit = typeof idx === "number" && idx >= 0 && eventsList[idx];
+  const ev = isEdit ? eventsList[idx] : null;
+  document.getElementById("ev_idx").value = isEdit ? idx : -1;
+  document.getElementById("ev_code").value = ev ? ev.code : ("事件-" + String(eventsList.length + 1).padStart(2, "0"));
+  document.getElementById("ev_time").value = ev ? ev.time : "【待定】";
+  document.getElementById("ev_name").value = ev ? ev.name : "";
+  document.getElementById("ev_status").value = ev ? ev.status : "情节待定";
+  document.getElementById("ev_location").value = ev ? ev.location : "";
+  document.getElementById("ev_trigger").value = ev ? ev.trigger : "";
+  document.getElementById("ev_rules").value = ev ? ev.rules : "";
+  document.getElementById("ev_solution").value = ev ? ev.solution : "";
+  document.getElementById("btnDeleteEvent").style.display = isEdit ? "inline-flex" : "none";
+  document.getElementById("eventModal").classList.add("open");
+}
+function closeEventModal() { document.getElementById("eventModal").classList.remove("open"); }
+
+function saveEventForm(e) {
+  e.preventDefault();
+  const idx = parseInt(document.getElementById("ev_idx").value, 10);
+  const obj = {
+    code: document.getElementById("ev_code").value.trim(),
+    time: document.getElementById("ev_time").value.trim(),
+    name: document.getElementById("ev_name").value.trim(),
+    status: document.getElementById("ev_status").value.trim(),
+    location: document.getElementById("ev_location").value.trim(),
+    trigger: document.getElementById("ev_trigger").value.trim(),
+    rules: document.getElementById("ev_rules").value.trim(),
+    solution: document.getElementById("ev_solution").value.trim()
+  };
+  if (idx >= 0 && eventsList[idx]) eventsList[idx] = obj;
+  else eventsList.push(obj);
+  saveToLocal(); closeEventModal(); renderEvents(); renderCurrentListViews();
+  showToast("✅ 灵异事件已保存！");
+}
+
+function askDeleteEvent() {
+  const idx = parseInt(document.getElementById("ev_idx").value, 10);
+  if (idx < 0 || !eventsList[idx]) return;
+  openConfirmModal("删除灵异事件", `确定要删除「${eventsList[idx].name}」吗？`, () => {
+    eventsList.splice(idx, 1);
+    saveToLocal(); closeEventModal(); renderEvents(); renderCurrentListViews();
+    showToast("🗑️ 已删除该灵异事件");
+  });
+}
+
+// ==================== 11. 世界观与时间线完整增删改调序 ====================
+function renderWorldView() {
+  document.getElementById("worldCardsGrid").innerHTML = worldCards.map((w, i) => `
+    <div class="world-card">
+      <div>
+        <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:6px; margin-bottom:6px;">
+          <h4>${escHtml(w.title)}</h4>
+          <button class="card-btn" style="color:var(--accent-gold); flex-shrink:0;" onclick="openWorldModal(${i})">✏️ 编辑</button>
+        </div>
+        <div>${escHtml(w.text)}</div>
+      </div>
+    </div>
+  `).join("");
+
+  document.getElementById("timelineList").innerHTML = timelineList.map((t, i) => `
+    <div class="timeline-item">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+        <strong style="color:var(--accent-gold);">${escHtml(t.date)} · ${escHtml(t.title)}</strong>
+        <div style="display:flex; gap:4px; align-items:center;">
+          <button class="card-btn" onclick="moveTimelineItem(${i}, -1)" title="上移" ${i === 0 ? 'disabled style="opacity:0.3;"' : ''}>⬆️</button>
+          <button class="card-btn" onclick="moveTimelineItem(${i}, 1)" title="下移" ${i === timelineList.length - 1 ? 'disabled style="opacity:0.3;"' : ''}>⬇️</button>
+          <button class="card-btn" style="color:var(--accent-gold);" onclick="openTimelineModal(${i})">✏️ 编辑</button>
+          <button class="card-btn" style="color:#ff7b8e;" onclick="askDeleteTimelineItem(${i})" title="删除节点">🗑️</button>
+        </div>
+      </div>
+      <div style="margin-top:4px; color:var(--text-muted);">${linkifyCharNames(t.desc || '')}</div>
+    </div>
+  `).join("");
+}
+
+function openWorldModal(idx = -1) {
+  const isEdit = typeof idx === "number" && idx >= 0 && worldCards[idx];
+  const wc = isEdit ? worldCards[idx] : null;
+  document.getElementById("wc_idx").value = isEdit ? idx : -1;
+  document.getElementById("worldModalTitle").textContent = isEdit ? "🌍 编辑世界观核心设定" : "🌍 新增世界观设定卡片";
+  document.getElementById("wc_title").value = wc ? wc.title : "";
+  document.getElementById("wc_text").value = wc ? wc.text : "";
+  document.getElementById("btnDeleteWorld").style.display = isEdit ? "inline-flex" : "none";
+  document.getElementById("worldModal").classList.add("open");
+}
+function closeWorldModal() { document.getElementById("worldModal").classList.remove("open"); }
+function saveWorldForm(e) {
+  e.preventDefault();
+  const idx = parseInt(document.getElementById("wc_idx").value, 10);
+  const obj = { title: document.getElementById("wc_title").value.trim(), text: document.getElementById("wc_text").value.trim() };
+  if (idx >= 0 && worldCards[idx]) worldCards[idx] = obj;
+  else worldCards.push(obj);
+  saveToLocal(); closeWorldModal(); renderWorldView();
+  showToast("✅ 世界观设定已保存");
+}
+function askDeleteWorldCard() {
+  const idx = parseInt(document.getElementById("wc_idx").value, 10);
+  if (idx < 0 || !worldCards[idx]) return;
+  openConfirmModal("删除世界观卡片", `确定要删除「${worldCards[idx].title}」吗？`, () => {
+    worldCards.splice(idx, 1); saveToLocal(); closeWorldModal(); renderWorldView();
+    showToast("🗑️ 已删除世界观卡片");
+  });
+}
+
+function openTimelineModal(idx = -1) {
+  const isEdit = typeof idx === "number" && idx >= 0 && timelineList[idx];
+  const tl = isEdit ? timelineList[idx] : null;
+  document.getElementById("tl_idx").value = isEdit ? idx : -1;
+  document.getElementById("timelineModalTitle").textContent = isEdit ? "🗓️ 编辑剧情时间线节点" : "🗓️ 添加剧情时间线节点";
+  document.getElementById("tl_date").value = tl ? tl.date : "";
+  document.getElementById("tl_title").value = tl ? tl.title : "";
+  document.getElementById("tl_desc").value = tl ? tl.desc : "";
+  document.getElementById("timelineModal").classList.add("open");
+}
+function closeTimelineModal() { document.getElementById("timelineModal").classList.remove("open"); }
+function saveTimelineForm(e) {
+  e.preventDefault();
+  const idx = parseInt(document.getElementById("tl_idx").value, 10);
+  const obj = { date: document.getElementById("tl_date").value.trim(), title: document.getElementById("tl_title").value.trim(), desc: document.getElementById("tl_desc").value.trim() };
+  if (idx >= 0 && timelineList[idx]) timelineList[idx] = obj;
+  else timelineList.push(obj);
+  saveToLocal(); closeTimelineModal(); renderWorldView();
+  showToast("✅ 剧情时间线节点已保存");
+}
+function moveTimelineItem(idx, dir) {
+  const target = idx + dir;
+  if (target < 0 || target >= timelineList.length) return;
+  const tmp = timelineList[idx]; timelineList[idx] = timelineList[target]; timelineList[target] = tmp;
+  saveToLocal(true); renderWorldView();
+}
+function askDeleteTimelineItem(idx) {
+  if (idx < 0 || !timelineList[idx]) return;
+  openConfirmModal("删除时间线节点", `确定要删除「${timelineList[idx].date} · ${timelineList[idx].title}」吗？`, () => {
+    timelineList.splice(idx, 1); saveToLocal(); renderWorldView();
+    showToast("🗑️ 已删除时间线节点");
+  });
+}
+
+// ==================== 12. 人物编辑 + 可视化搜人加关系 + 双向同步 ====================
+function renderRelBuilderTags(mod) {
+  const inp = document.getElementById(mod === "urban" ? "f_urbanRels" : "f_eerieRels");
+  const box = document.getElementById(mod === "urban" ? "rb_urban_tags" : "rb_eerie_tags");
+  const items = String(inp.value || "").split(/[,，]/).map(s => s.trim()).filter(Boolean);
+  box.innerHTML = items.map((pair, idx) => `
+    <span class="rel-tag-edit">${escHtml(pair)} <button type="button" onclick="removeRelTag('${mod}', ${idx})" title="移除">✕</button></span>
+  `).join("");
+}
+
+function removeRelTag(mod, idx) {
+  const inp = document.getElementById(mod === "urban" ? "f_urbanRels" : "f_eerieRels");
+  const items = String(inp.value || "").split(/[,，]/).map(s => s.trim()).filter(Boolean);
+  items.splice(idx, 1);
+  inp.value = items.join(", ");
+  renderRelBuilderTags(mod);
+}
+
+function addRelViaBuilder(mod) {
+  const lblEl = document.getElementById(`rb_${mod}_label`);
+  const tgtEl = document.getElementById(`rb_${mod}_target`);
+  const revEl = document.getElementById(`rb_${mod}_rev`);
+  const mainInp = document.getElementById(mod === "urban" ? "f_urbanRels" : "f_eerieRels");
+
+  const label = (lblEl.value || "关联").trim();
+  const rawTarget = (tgtEl.value || "").trim();
+  const revLabel = (revEl.value || "").trim();
+  if (!rawTarget) { showToast("⚠️ 请先输入或搜索选择目标角色名", true); return; }
+
+  const matched = findCharByRef(rawTarget);
+  const canonicalName = matched ? matched.name : rawTarget;
+  const items = String(mainInp.value || "").split(/[,，]/).map(s => s.trim()).filter(Boolean);
+  items.push(`${label}:${canonicalName}`);
+  mainInp.value = items.join(", ");
+  renderRelBuilderTags(mod);
+
+  if (revLabel && matched) {
+    pendingReverseRels.push({ targetId: matched.id, mod, revLabel });
+    showToast(`🔗 已添加连线，保存人物时将同步写入「${matched.name}」的反向关系（${revLabel}）`);
+  }
+  lblEl.value = ""; tgtEl.value = ""; revEl.value = "";
+}
+
+function openEditModal(id, e) {
+  if (e) e.stopPropagation();
+  pendingReverseRels = [];
+  syncCharDatalists();
+  const ch = characters.find(c => c.id === id);
+  document.getElementById("f_id").value = ch ? ch.id : "";
+  document.getElementById("f_name").value = ch ? ch.name : "";
+  document.getElementById("f_faction").value = ch ? ch.faction : "待登场/留白人物池";
+  document.getElementById("f_ageHome").value = ch ? ch.ageHome : "";
+  document.getElementById("f_status").value = ch ? ch.status : "活跃";
+  document.getElementById("f_height").value = ch && ch.height ? ch.height : "";
+  document.getElementById("f_weight").value = ch && ch.weight ? ch.weight : "";
+  document.getElementById("f_accounts").value = ch ? (ch.accounts || "") : "";
+  document.getElementById("f_urbanRole").value = ch ? ch.urbanRole : "";
+  document.getElementById("f_urbanDetail").value = ch ? ch.urbanDetail : "";
+  document.getElementById("f_urbanRels").value = ch ? ch.urbanRels : "";
+  document.getElementById("f_eerieDetail").value = ch ? ch.eerieDetail : "";
+  document.getElementById("f_eerieRels").value = ch ? ch.eerieRels : "";
+  document.getElementById("f_notes").value = ch ? (ch.notes || "") : "";
+  renderRelBuilderTags("urban");
+  renderRelBuilderTags("eerie");
+  document.getElementById("btnDeleteChar").style.display = ch ? "inline-flex" : "none";
+  document.getElementById("btnFillBlankTpl").style.display = ch ? "none" : "inline-flex";
+  const hasCustom = ch && (Boolean(ch.customAvatar) || ((ch.id === "c02" || ch.isHeroine) && isCustomPhoto(heroinePhotoData)));
+  document.getElementById("btnResetCharAvatar").style.display = hasCustom ? "inline-flex" : "none";
+  document.getElementById("editModal").classList.add("open");
+}
+function closeEditModal() { document.getElementById("editModal").classList.remove("open"); pendingReverseRels = []; }
+
+function applyBlankCharTemplate() {
+  const blankCount = characters.filter(c => c.faction === "待登场/留白人物池").length + 1;
+  const tag = String(blankCount).padStart(2, "0");
+  document.getElementById("f_name").value = `[留白-${tag}] 暂定名`;
+  document.getElementById("f_faction").value = "待登场/留白人物池";
+  document.getElementById("f_ageHome").value = "【待补】岁 · 【籍贯】";
+  document.getElementById("f_status").value = "未出场";
+  document.getElementById("f_urbanRole").value = "【职业 / 年收入 / 社会关系网】";
+  document.getElementById("f_urbanDetail").value = "辨识特征：【待补】；现实身份与能为男女主提供的助力或阻力：【待补】。";
+  document.getElementById("f_eerieDetail").value = "留白钩子 / 暗线关联：【为什么会卷入或知晓某处都市褶皱 / 关联事件编号】。";
+  document.getElementById("f_notes").value = "预计登场章节：【待填】";
+  showToast("🧩 已填入 Word 原稿第五节「留白人物占坑模板」");
+}
+
+function resetCurrentCharAvatar() {
+  const id = document.getElementById("f_id").value;
+  const ch = characters.find(c => c.id === id);
+  if (!ch) return;
+  delete ch.customAvatar;
+  if (ch.id === "c02" || ch.isHeroine) applyHeroinePhoto(DEFAULT_HEROINE_ART, false);
+  saveToLocal();
+  document.getElementById("btnResetCharAvatar").style.display = "none";
+  refreshAllCharViews();
+  showToast(`🎨 已恢复「${ch.name}」的默认绘制头像`);
+}
+
+function saveCharacterForm(e) {
+  e.preventDefault();
+  const id = document.getElementById("f_id").value;
+  const data = {
+    id: id || ("c_" + Date.now()),
+    name: document.getElementById("f_name").value.trim(),
+    faction: document.getElementById("f_faction").value.trim(),
+    ageHome: document.getElementById("f_ageHome").value.trim(),
+    status: document.getElementById("f_status").value,
+    height: parseFloat(document.getElementById("f_height").value) || 0,
+    weight: parseFloat(document.getElementById("f_weight").value) || 0,
+    accounts: document.getElementById("f_accounts").value.trim(),
+    urbanRole: document.getElementById("f_urbanRole").value.trim(),
+    urbanDetail: document.getElementById("f_urbanDetail").value.trim(),
+    urbanRels: document.getElementById("f_urbanRels").value.trim(),
+    eerieDetail: document.getElementById("f_eerieDetail").value.trim(),
+    eerieRels: document.getElementById("f_eerieRels").value.trim(),
+    notes: document.getElementById("f_notes").value.trim()
+  };
+  if (id) {
+    const idx = characters.findIndex(c => c.id === id);
+    if (idx > -1) characters[idx] = { ...characters[idx], ...data };
+  } else {
+    data.starX = 380; data.starY = 320;
+    characters.unshift(data);
+  }
+  // 自动同步写入对方反向关系
+  pendingReverseRels.forEach(r => {
+    const tChar = characters.find(c => c.id === r.targetId);
+    if (!tChar) return;
+    const key = r.mod === "urban" ? "urbanRels" : "eerieRels";
+    const arr = String(tChar[key] || "").split(/[,，]/).map(s => s.trim()).filter(Boolean);
+    const entry = `${r.revLabel}:${data.name}`;
+    if (!arr.includes(entry)) { arr.push(entry); tChar[key] = arr.join(", "); }
+  });
+  pendingReverseRels = [];
+  saveToLocal(); closeEditModal(); refreshAllCharViews();
+  showToast(`✅ 已保存角色「${data.name}」`);
+}
+
+function askDeleteCharacter() {
+  const id = document.getElementById("f_id").value;
+  const ch = characters.find(c => c.id === id);
+  if (!ch) return;
+  openConfirmModal("删除角色", `确定要从档案中删除「${ch.name}」吗？删除后可通过 JSON 备份恢复。`, () => {
+    characters = characters.filter(c => c.id !== id);
+    heightStageIds = heightStageIds.filter(hid => hid !== id);
+    saveToLocal(); closeEditModal(); refreshAllCharViews();
+    showToast(`🗑️ 已删除角色「${ch.name}」`);
+  });
+}
+
+function openConfirmModal(title, desc, cb) {
+  document.getElementById("confirmTitle").textContent = "⚠️ " + title;
+  document.getElementById("confirmDesc").textContent = desc;
+  pendingConfirmFn = cb;
+  document.getElementById("confirmModal").classList.add("open");
+}
+function closeConfirmModal() { document.getElementById("confirmModal").classList.remove("open"); pendingConfirmFn = null; }
+function executeConfirmCallback() {
+  const fn = pendingConfirmFn; closeConfirmModal();
+  if (typeof fn === "function") fn();
+}
+
+// ==================== 13. 零状态污染打包独立 HTML、完整 MD 与备份 ====================
+function toggleBackupMenu(e) { e.stopPropagation(); document.getElementById("backupDropdown").classList.toggle("open"); }
+
+function downloadUpdatedHTML() {
+  document.getElementById("backupDropdown").classList.remove("open");
+  const clone = document.documentElement.cloneNode(true);
+
+  [
+    "cardsGrid","tableBody","starNodesContainer","relSvgLayer","heightStage",
+    "heightSelectorPills","eventsListContainer","worldCardsGrid","timelineList",
+    "factionPills","toastContainer","detailHeaderInfo","detailBodyContent",
+    "finderListContainer","finderDetailContainer","starJumpResults","allCharNamesDatalist"
+  ].forEach(id => { const el = clone.querySelector("#" + id); if (el) el.innerHTML = ""; });
+
+  const cBody = clone.querySelector("body");
+  if (cBody) cBody.className = "";
+  const btnU = clone.querySelector("#btnModUrban"), btnE = clone.querySelector("#btnModEerie");
+  if (btnU) btnU.className = "mod-btn active-urban";
+  if (btnE) btnE.className = "mod-btn";
+  const btnEye = clone.querySelector("#btnEyeCare");
+  if (btnEye) btnEye.textContent = "🌙 护眼模式";
+
+  ["tabGrid","tabTable","tabStar","tabHeight","tabEvents","tabWorld"].forEach(tid => {
+    const t = clone.querySelector("#" + tid);
+    if (t) t.classList.toggle("active-view", tid === "tabGrid");
+  });
+  ["cardsGrid","tableView","starMapView","heightView","eventsView","worldView","filterBar"].forEach(vid => {
+    const v = clone.querySelector("#" + vid);
+    if (v) v.removeAttribute("style");
+  });
+  const filterBar = clone.querySelector("#filterBar");
+  if (filterBar) filterBar.setAttribute("style", "margin-top: 2px;");
+
+  ["searchInput","starJumpInput","finderSearchInput","heightFilterInput"].forEach(iid => {
+    const inp = clone.querySelector("#" + iid);
+    if (inp) inp.setAttribute("value", "");
+  });
+  const sClr = clone.querySelector("#searchClearBtn");
+  if (sClr) sClr.classList.remove("visible");
+
+  clone.querySelectorAll(".modal-overlay.open, .dropdown-menu.open, .star-jump-results.open").forEach(m => m.classList.remove("open"));
+  const floatCard = clone.querySelector("#heroineFloatCard");
+  if (floatCard) { floatCard.removeAttribute("style"); floatCard.classList.remove("hf-hidden"); }
+  const floatImg = clone.querySelector("#heroineFloatImg");
+  if (floatImg) floatImg.setAttribute("src", "");
+
+  const payload = { updatedAt: Date.now(), characters, eventsList, worldCards, timelineList, heroinePhotoData };
+  const safeJson = JSON.stringify(payload).replace(/<\/script>/gi, "<\\/script>");
+  const bakedBlock = `// __BAKED_DATA_START__\nlet EMBEDDED_DATA = ${safeJson};\n// __BAKED_DATA_END__`;
+  const html = "<!DOCTYPE html>\n" + clone.outerHTML.replace(/\/\/ __BAKED_DATA_START__[\s\S]*?\/\/ __BAKED_DATA_END__/, () => bakedBlock);
+
+  const blob = new Blob([html], { type: "text/html;charset=utf-8" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "《三十岁这年，成都出现了不存在的站牌》_最新人物档案.html";
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1500);
+  showToast("📦 已干净打包最新独立 HTML（无任何临时状态残留）");
+}
+
+function exportJSON() {
+  document.getElementById("backupDropdown").classList.remove("open");
+  const payload = { updatedAt: Date.now(), characters, eventsList, worldCards, timelineList, heroinePhotoData };
+  const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json;charset=utf-8" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "成都站牌_设定备份.json";
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1500);
+  showToast("📄 已导出 JSON 设定备份");
+}
+
+function triggerImportJSON() {
+  document.getElementById("backupDropdown").classList.remove("open");
+  document.getElementById("jsonImportInput").click();
+}
+
+function handleImportJSON(e) {
+  const f = e.target.files[0];
+  if (!f) return;
+  const reader = new FileReader();
+  reader.onload = ev => {
+    try {
+      const parsed = JSON.parse(ev.target.result);
+      if (!Array.isArray(parsed.characters)) throw new Error("invalid");
+      characters = parsed.characters;
+      if (Array.isArray(parsed.eventsList)) eventsList = parsed.eventsList;
+      if (Array.isArray(parsed.worldCards)) worldCards = parsed.worldCards;
+      if (Array.isArray(parsed.timelineList)) timelineList = parsed.timelineList;
+      applyHeroinePhoto(parsed.heroinePhotoData || DEFAULT_HEROINE_ART, false);
+      saveToLocal(); refreshAllCharViews(); renderWorldView();
+      showToast("✅ JSON 设定备份已成功导入！");
+    } catch (err) { showToast("⚠️ JSON 文件格式不正确，导入失败", true); }
+    e.target.value = "";
+  };
+  reader.readAsText(f);
+}
+
+function copyMarkdownTable() {
+  document.getElementById("backupDropdown").classList.remove("open");
+  const list = getFilteredCharacters();
+  const isU = currentModule === "urban";
+  const colClue = isU ? "现实设定与暗伤" : "都市褶皱伏笔与规则";
+  const header = `| 姓名(艺名) | 所属阵营 | 年龄/籍贯 | 身高 | 体重 | 账号/网名 | 身份与现状 | ${colClue} | 状态 |\n|---|---|---|---|---|---|---|---|---|`;
+  const cleanCell = s => String(s || "—").replace(/\|/g, "｜").replace(/\r?\n/g, "<br>");
+  const rows = list.map(c => {
+    const jin = c.weight ? Math.round(c.weight * 2) + "斤" : "—";
+    const detail = isU ? c.urbanDetail : c.eerieDetail;
+    return `| ${cleanCell(c.name)} | ${cleanCell(c.faction)} | ${cleanCell(c.ageHome)} | ${c.height ? c.height+'cm' : '—'} | ${c.weight ? c.weight+'kg ('+jin+')' : '—'} | ${cleanCell(c.accounts)} | ${cleanCell(c.urbanRole)} | ${cleanCell(detail)} | ${cleanCell(c.status)} |`;
+  });
+  const md = [header, ...rows].join("\n");
+  copyTextSnippet(md, ` ${list.length} 位角色 Markdown 速览表`);
+}
+
+function askResetDefault() {
+  document.getElementById("backupDropdown").classList.remove("open");
+  openConfirmModal("恢复初始设定", "这将清空本地修改并恢复为新版 Word 文档的初始 28 位角色（含全员最新艺名、微信号与待定事件），确定继续吗？", () => {
+    try { localStorage.removeItem(STORAGE_KEY); LEGACY_KEYS.forEach(k => localStorage.removeItem(k)); } catch (e) {}
+    characters = JSON.parse(JSON.stringify(INITIAL_CHARACTERS));
+    eventsList = JSON.parse(JSON.stringify(INITIAL_EVENTS));
+    worldCards = JSON.parse(JSON.stringify(INITIAL_WORLD));
+    timelineList = JSON.parse(JSON.stringify(INITIAL_TIMELINE));
+    applyHeroinePhoto(DEFAULT_HEROINE_ART, false);
+    activeFaction = "ALL"; activeStatus = "ALL";
+    syncStatusPillsUI(); refreshAllCharViews(); renderWorldView();
+    if (currentView === "star") clearStarFocus();
+    showToast("🔄 已恢复新版初始完整设定");
+  });
+}
+
+// ==================== 14. 触屏立绘窗、Ctrl+K 雷达快捷键与零空转粒子画布 ====================
+function toggleHeroineCard() {
+  document.getElementById("heroineFloatCard").classList.toggle("hf-hidden");
+}
+
+function initDraggableHeroineWidget() {
+  const card = document.getElementById("heroineFloatCard");
+  const handle = document.getElementById("hfDragHandle");
+  let isDown = false, offX = 0, offY = 0;
+
+  function beginDrag(clientX, clientY) {
+    isDown = true;
+    const rect = card.getBoundingClientRect();
+    offX = clientX - rect.left; offY = clientY - rect.top;
+    card.style.right = "auto"; card.style.bottom = "auto";
+    card.style.left = rect.left + "px"; card.style.top = rect.top + "px";
+  }
+  function moveDrag(clientX, clientY) {
+    if (!isDown) return;
+    card.style.left = Math.max(4, Math.min(window.innerWidth - card.offsetWidth - 4, clientX - offX)) + "px";
+    card.style.top = Math.max(4, Math.min(window.innerHeight - 60, clientY - offY)) + "px";
+  }
+
+  handle.addEventListener("mousedown", e => {
+    if (e.target.textContent === "✕" || e.target.id === "hfResetArtBtn") return;
+    beginDrag(e.clientX, e.clientY);
+  });
+  window.addEventListener("mousemove", e => moveDrag(e.clientX, e.clientY));
+  window.addEventListener("mouseup", () => { isDown = false; });
+
+  handle.addEventListener("touchstart", e => {
+    if (e.target.textContent === "✕" || e.target.id === "hfResetArtBtn" || e.touches.length !== 1) return;
+    beginDrag(e.touches[0].clientX, e.touches[0].clientY);
+  }, { passive: true });
+  window.addEventListener("touchmove", e => {
+    if (!isDown || e.touches.length !== 1) return;
+    e.preventDefault(); moveDrag(e.touches[0].clientX, e.touches[0].clientY);
+  }, { passive: false });
+  window.addEventListener("touchend", () => { isDown = false; });
+}
+
+function initModalAndKeyboardShortcuts() {
+  document.addEventListener("click", e => {
+    const dd = document.getElementById("backupDropdown");
+    const btn = document.getElementById("btnBackupMenu");
+    if (dd && dd.classList.contains("open") && !dd.contains(e.target) && !btn.contains(e.target)) dd.classList.remove("open");
+    const sj = document.getElementById("starJumpResults");
+    const sji = document.getElementById("starJumpInput");
+    if (sj && sj.classList.contains("open") && !sj.contains(e.target) && e.target !== sji) sj.classList.remove("open");
+  });
+
+  document.querySelectorAll(".modal-overlay").forEach(ov => {
+    let downOnOverlay = false;
+    ov.addEventListener("mousedown", e => { downOnOverlay = (e.target === ov); });
+    ov.addEventListener("click", e => {
+      if (downOnOverlay && e.target === ov) ov.classList.remove("open");
+      downOnOverlay = false;
+    });
+  });
+
+  document.addEventListener("keydown", e => {
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+      e.preventDefault();
+      openQuickFinder();
+      return;
+    }
+    const tag = (e.target && e.target.tagName) || "";
+    const inInput = tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT";
+    if (e.key === "/" && !inInput && !document.querySelector(".modal-overlay.open")) {
+      e.preventDefault();
+      const inp = currentView === "star" ? document.getElementById("starJumpInput") : document.getElementById("searchInput");
+      inp.focus(); inp.select();
+    } else if (e.key === "Escape") {
+      const dd = document.getElementById("backupDropdown");
+      if (dd && dd.classList.contains("open")) { dd.classList.remove("open"); return; }
+      const sj = document.getElementById("starJumpResults");
+      if (sj && sj.classList.contains("open")) { sj.classList.remove("open"); return; }
+      const openModals = Array.from(document.querySelectorAll(".modal-overlay.open"));
+      if (openModals.length > 0) { openModals[openModals.length - 1].classList.remove("open"); return; }
+      if (currentView === "star" && (focusedStarId || starIsolateMode)) { clearStarFocus(); return; }
+      if (inInput && e.target.id === "searchInput" && e.target.value) { clearSearch(); e.target.blur(); }
+    }
+  });
+}
+
+function initParticleCanvas() {
+  const canvas = document.getElementById("particleCanvas");
+  const ctx = canvas.getContext("2d");
+  let w = canvas.width = window.innerWidth, h = canvas.height = window.innerHeight;
+  window.addEventListener("resize", () => { w = canvas.width = window.innerWidth; h = canvas.height = window.innerHeight; });
+
+  const pts = Array.from({ length: 40 }, () => ({
+    x: Math.random() * w, y: Math.random() * h,
+    r: Math.random() * 2.2 + 0.8,
+    vx: (Math.random() - 0.5) * 0.35, vy: -Math.random() * 0.45 - 0.12,
+    a: Math.random() * 0.6 + 0.2
+  }));
+
+  function tick() {
+    if (document.body.classList.contains("eye-care") || document.hidden) { particleRafId = null; return; }
+    ctx.clearRect(0, 0, w, h);
+    const isEerie = document.body.classList.contains("mode-eerie");
+    pts.forEach(p => {
+      p.x += p.vx; p.y += p.vy;
+      if (p.y < -10) { p.y = h + 10; p.x = Math.random() * w; }
+      if (p.x < 0) p.x = w; if (p.x > w) p.x = 0;
+      ctx.beginPath(); ctx.arc(p.x, p.y, p.r * 2.4, 0, Math.PI * 2);
+      ctx.fillStyle = isEerie ? `rgba(0, 240, 255, ${p.a * 0.16})` : `rgba(255, 107, 139, ${p.a * 0.16})`;
+      ctx.fill();
+      ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+      ctx.fillStyle = isEerie ? `rgba(0, 240, 255, ${p.a})` : `rgba(246, 201, 118, ${p.a})`;
+      ctx.fill();
+    });
+    particleRafId = requestAnimationFrame(tick);
+  }
+
+  startParticleLoop = () => {
+    if (!particleRafId && !document.body.classList.contains("eye-care") && !document.hidden) particleRafId = requestAnimationFrame(tick);
+  };
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) startParticleLoop(); });
+  startParticleLoop();
+}
+
+window.addEventListener("DOMContentLoaded", initApp);
+</script>
+</body>
+</html>
+<!-- Pro v4: Synced Plot & 100+ Character Relationship Engine -->

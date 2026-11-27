@@ -1,0 +1,3720 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="description" content="织网 Pro：专为长篇小说作者打造的人物设定与动态关系图谱工具，支持灵感熔炉、章节时间轴、多书管理与触屏拖拽连线。">
+  <title>织网 Pro · 小说人物设定与关系图谱</title>
+  <script type="text/javascript" src="https://unpkg.com/vis-network/standalone/umd/vis-network.min.js"></script>
+  <style>
+    :root {
+      --bg-canvas: #F5F3EE;
+      --bg-canvas-radial: #ECE8DF;
+      --bg-panel: rgba(255, 255, 255, 0.92);
+      --bg-panel-solid: #FFFFFF;
+      --bg-subtle: #F3F1EC;
+      --bg-hover: #EAE6DC;
+      --border-color: #E3DFD5;
+      --border-strong: #CFC9BC;
+      --text-primary: #1C1B18;
+      --text-secondary: #5B574E;
+      --text-muted: #8B8578;
+      --accent: #0F766E;
+      --accent-hover: #115E59;
+      --accent-soft: rgba(15, 118, 110, 0.11);
+      --accent-text: #0F766E;
+      --warm: #C26D2D;
+      --warm-soft: rgba(194, 109, 45, 0.12);
+      --danger: #D92D4B;
+      --danger-soft: rgba(217, 45, 75, 0.11);
+      --friendly: #059669;
+      --friendly-soft: rgba(5, 150, 105, 0.12);
+      --romance: #DB2777;
+      --romance-soft: rgba(219, 39, 119, 0.12);
+      --shadow-sm: 0 2px 8px rgba(28, 27, 24, 0.06);
+      --shadow-md: 0 8px 24px rgba(28, 27, 24, 0.10);
+      --shadow-lg: 0 16px 40px rgba(28, 27, 24, 0.16);
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 18px;
+      --sidebar-w: 400px;
+      --font-sans: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Helvetica Neue", sans-serif;
+    }
+
+    html[data-theme="dark"] {
+      --bg-canvas: #121417;
+      --bg-canvas-radial: #1A1E24;
+      --bg-panel: rgba(24, 27, 32, 0.94);
+      --bg-panel-solid: #1B1E24;
+      --bg-subtle: #23272F;
+      --bg-hover: #2C313B;
+      --border-color: #2D323C;
+      --border-strong: #3E4552;
+      --text-primary: #ECEAE4;
+      --text-secondary: #A9ADB7;
+      --text-muted: #767B87;
+      --accent: #2DD4BF;
+      --accent-hover: #5EEAD4;
+      --accent-soft: rgba(45, 212, 191, 0.14);
+      --accent-text: #2DD4BF;
+      --warm: #E5A952;
+      --warm-soft: rgba(229, 169, 82, 0.15);
+      --danger: #FB7185;
+      --danger-soft: rgba(251, 113, 133, 0.15);
+      --friendly: #34D399;
+      --friendly-soft: rgba(52, 211, 153, 0.15);
+      --romance: #F472B6;
+      --romance-soft: rgba(244, 114, 182, 0.16);
+      --shadow-sm: 0 2px 10px rgba(0, 0, 0, 0.28);
+      --shadow-md: 0 10px 28px rgba(0, 0, 0, 0.42);
+      --shadow-lg: 0 18px 46px rgba(0, 0, 0, 0.56);
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      font-family: var(--font-sans);
+      color: var(--text-primary);
+      background: var(--bg-canvas);
+      font-size: 14px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      color: inherit;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      background: none;
+      padding: 0;
+    }
+
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    /* App Layout */
+    .app-shell {
+      display: flex;
+      width: 100vw;
+      height: 100vh;
+      height: 100dvh;
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* Sidebar */
+    .sidebar {
+      width: var(--sidebar-w);
+      min-width: var(--sidebar-w);
+      height: 100%;
+      background: var(--bg-panel);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border-right: 1px solid var(--border-color);
+      display: flex;
+      flex-direction: column;
+      z-index: 30;
+      box-shadow: var(--shadow-md);
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), width 0.28s cubic-bezier(0.22, 1, 0.36, 1), min-width 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease;
+    }
+
+    .sidebar.collapsed {
+      width: 0;
+      min-width: 0;
+      transform: translateX(-100%);
+      border-right: none;
+      overflow: hidden;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .sidebar-header {
+      padding: 14px 16px 12px;
+      border-bottom: 1px solid var(--border-color);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .brand-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .brand-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .brand-mark {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #0F766E, #155E75);
+      color: #FFFFFF;
+      font-weight: 700;
+      font-size: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      box-shadow: 0 4px 12px rgba(15, 118, 110, 0.25);
+    }
+
+    html[data-theme="dark"] .brand-mark {
+      background: linear-gradient(135deg, #0D9488, #115E59);
+      box-shadow: 0 4px 14px rgba(13, 148, 136, 0.32);
+    }
+
+    .brand-title-wrap { min-width: 0; }
+    .brand-title-wrap h1 {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .save-status {
+      font-size: 11px;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      margin-top: 1px;
+    }
+
+    .save-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--friendly);
+      transition: transform 0.25s ease;
+    }
+
+    .save-dot.pulse { transform: scale(1.6); }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .icon-btn {
+      height: 32px;
+      min-width: 32px;
+      padding: 0 9px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-subtle);
+      color: var(--text-secondary);
+      font-size: 12px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      transition: background 0.15s ease, color 0.15s ease, transform 0.12s ease;
+    }
+
+    .icon-btn:hover { background: var(--bg-hover); color: var(--text-primary); }
+    .icon-btn:active { transform: scale(0.96); }
+    .icon-btn.active { background: var(--accent-soft); color: var(--accent-text); }
+
+    /* Book Switcher Row */
+    .book-bar {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .book-select {
+      flex: 1;
+      height: 34px;
+      padding: 0 10px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-color);
+      background: var(--bg-panel-solid);
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-primary);
+      outline: none;
+      min-width: 0;
+    }
+
+    .book-select:focus { border-color: var(--accent); }
+
+    /* Sidebar Scroll Content */
+    .sidebar-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 14px 16px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    /* Section Header */
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .section-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-primary);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* Furnace Card */
+    .furnace-box {
+      background: var(--bg-panel-solid);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      padding: 12px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .furnace-textarea {
+      width: 100%;
+      min-height: 98px;
+      max-height: 190px;
+      resize: vertical;
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      background: var(--bg-subtle);
+      padding: 10px 12px;
+      font-size: 13px;
+      line-height: 1.55;
+      outline: none;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .furnace-textarea:focus {
+      border-color: var(--accent);
+      background: var(--bg-panel-solid);
+    }
+
+    .furnace-textarea::placeholder { color: var(--text-muted); }
+
+    .furnace-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .btn-primary {
+      height: 38px;
+      padding: 0 12px;
+      border-radius: 10px;
+      background: var(--accent);
+      color: #FFFFFF;
+      font-size: 12.5px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      transition: background 0.15s ease, transform 0.12s ease, opacity 0.15s ease;
+      box-shadow: 0 4px 12px rgba(15, 118, 110, 0.22);
+    }
+
+    html[data-theme="dark"] .btn-primary {
+      color: #0D1414;
+      box-shadow: 0 4px 14px rgba(45, 212, 191, 0.22);
+    }
+
+    .btn-primary:hover { background: var(--accent-hover); }
+    .btn-primary:active { transform: scale(0.98); }
+    .btn-primary:disabled { opacity: 0.6; cursor: wait; }
+
+    .btn-secondary {
+      height: 38px;
+      padding: 0 12px;
+      border-radius: 10px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-color);
+      color: var(--text-primary);
+      font-size: 12.5px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      transition: background 0.15s ease, border-color 0.15s ease, transform 0.12s ease;
+    }
+
+    .btn-secondary:hover { background: var(--bg-hover); border-color: var(--border-strong); }
+    .btn-secondary:active { transform: scale(0.98); }
+
+    /* Dice Inspiration Drawer */
+    .dice-panel {
+      margin-top: 10px;
+      padding: 10px;
+      border-radius: 10px;
+      background: var(--warm-soft);
+      border: 1px solid rgba(194, 109, 45, 0.24);
+      display: none;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .dice-panel.open { display: flex; }
+
+    .dice-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .genre-pills {
+      display: flex;
+      gap: 4px;
+    }
+
+    .genre-pill {
+      padding: 4px 8px;
+      border-radius: 7px;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      background: var(--bg-panel-solid);
+      border: 1px solid var(--border-color);
+    }
+
+    .genre-pill.active {
+      background: var(--warm);
+      color: #FFFFFF;
+      border-color: var(--warm);
+    }
+
+    html[data-theme="dark"] .genre-pill.active { color: #16120B; }
+
+    .dice-result {
+      font-size: 12px;
+      line-height: 1.55;
+      color: var(--text-primary);
+      background: var(--bg-panel-solid);
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border-color);
+    }
+
+    /* Preview Confirmation Card */
+    .preview-card {
+      display: none;
+      background: var(--bg-panel-solid);
+      border: 1.5px solid var(--accent);
+      border-radius: var(--radius-md);
+      padding: 13px;
+      box-shadow: var(--shadow-md);
+      flex-direction: column;
+      gap: 10px;
+      animation: slideFadeIn 0.22s ease;
+    }
+
+    .preview-card.open { display: flex; }
+
+    @keyframes slideFadeIn {
+      from { opacity: 0; transform: translateY(-6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .preview-top {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .avatar-upload-btn {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      overflow: hidden;
+      flex-shrink: 0;
+      position: relative;
+      border: 2px solid var(--border-color);
+      background: var(--bg-subtle);
+      cursor: pointer;
+    }
+
+    .avatar-upload-btn img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .avatar-upload-hint {
+      position: absolute;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.45);
+      color: #FFFFFF;
+      font-size: 10px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      transition: opacity 0.15s ease;
+    }
+
+    .avatar-upload-btn:hover .avatar-upload-hint { opacity: 1; }
+
+    .form-grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .form-grid-3 {
+      display: grid;
+      grid-template-columns: 1.4fr 1fr 0.8fr;
+      gap: 6px;
+    }
+
+    .field-label {
+      display: block;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-bottom: 3px;
+    }
+
+    .field-input, .field-select, .field-textarea {
+      width: 100%;
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      background: var(--bg-subtle);
+      padding: 6px 9px;
+      font-size: 12.5px;
+      outline: none;
+    }
+
+    .field-input:focus, .field-select:focus, .field-textarea:focus {
+      border-color: var(--accent);
+      background: var(--bg-panel-solid);
+    }
+
+    .field-textarea {
+      min-height: 82px;
+      resize: vertical;
+      line-height: 1.5;
+    }
+
+    /* Relation Pills in Preview */
+    .rel-pills-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .rel-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 8px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 600;
+      border: 1px solid transparent;
+    }
+
+    .rel-pill.hostile { background: var(--danger-soft); color: var(--danger); border-color: rgba(217, 45, 75, 0.25); }
+    .rel-pill.friendly { background: var(--friendly-soft); color: var(--friendly); border-color: rgba(5, 150, 105, 0.25); }
+    .rel-pill.romance { background: var(--romance-soft); color: var(--romance); border-color: rgba(219, 39, 119, 0.25); }
+    .rel-pill.neutral { background: var(--bg-subtle); color: var(--text-secondary); border-color: var(--border-color); }
+
+    .rel-pill-del {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 10px;
+      opacity: 0.7;
+    }
+    .rel-pill-del:hover { opacity: 1; background: rgba(0, 0, 0, 0.1); }
+
+    .add-rel-inline {
+      display: none;
+      gap: 5px;
+      flex-wrap: wrap;
+      padding: 8px;
+      border-radius: 8px;
+      background: var(--bg-subtle);
+      border: 1px dashed var(--border-strong);
+    }
+
+    .add-rel-inline.open { display: flex; }
+
+    /* Quick Character Search */
+    .search-box {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .search-input {
+      width: 100%;
+      height: 34px;
+      padding: 0 11px;
+      border-radius: 9px;
+      border: 1px solid var(--border-color);
+      background: var(--bg-subtle);
+      font-size: 12.5px;
+      outline: none;
+    }
+
+    .search-input:focus {
+      background: var(--bg-panel-solid);
+      border-color: var(--accent);
+    }
+
+    .char-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      max-height: 130px;
+      overflow-y: auto;
+    }
+
+    .char-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 9px;
+      border-radius: 8px;
+      background: var(--bg-panel-solid);
+      border: 1px solid var(--border-color);
+      font-size: 12px;
+      color: var(--text-primary);
+      transition: border-color 0.15s ease, transform 0.12s ease;
+    }
+
+    .char-chip:hover { border-color: var(--accent); }
+    .char-chip.future { opacity: 0.48; border-style: dashed; }
+
+    .group-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    /* Main Canvas Stage */
+    .stage {
+      flex: 1;
+      height: 100%;
+      position: relative;
+      background: radial-gradient(circle at 50% 42%, var(--bg-canvas) 0%, var(--bg-canvas-radial) 100%);
+      overflow: hidden;
+      min-width: 0;
+    }
+
+    #network-canvas {
+      width: 100%;
+      height: 100%;
+      outline: none;
+      touch-action: none;
+    }
+
+    #connect-overlay {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 18;
+      pointer-events: none;
+      touch-action: none;
+    }
+
+    #connect-overlay.active {
+      pointer-events: auto;
+      cursor: crosshair;
+    }
+
+    /* Canvas Top Floating Controls */
+    .canvas-top-bar {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      right: 12px;
+      z-index: 22;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      pointer-events: none;
+    }
+
+    .canvas-top-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+      flex: 1;
+      pointer-events: none;
+    }
+
+    .filter-strip {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px;
+      border-radius: 999px;
+      background: var(--bg-panel);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid var(--border-color);
+      box-shadow: var(--shadow-sm);
+      overflow-x: auto;
+      max-width: 100%;
+      pointer-events: auto;
+    }
+
+    .filter-pill {
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      white-space: nowrap;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+
+    .filter-pill:hover { background: var(--bg-hover); color: var(--text-primary); }
+    .filter-pill.active {
+      background: var(--accent);
+      color: #FFFFFF;
+    }
+    html[data-theme="dark"] .filter-pill.active { color: #0D1414; }
+
+    .filter-divider {
+      width: 1px;
+      height: 16px;
+      background: var(--border-color);
+      flex-shrink: 0;
+      margin: 0 2px;
+    }
+
+    .canvas-tools {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+      pointer-events: auto;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .tool-chip {
+      height: 36px;
+      padding: 0 12px;
+      border-radius: 999px;
+      background: var(--bg-panel);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid var(--border-color);
+      box-shadow: var(--shadow-sm);
+      color: var(--text-primary);
+      font-size: 12px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      white-space: nowrap;
+      transition: background 0.15s ease, border-color 0.15s ease, transform 0.12s ease;
+    }
+
+    .tool-chip:hover { border-color: var(--accent); }
+    .tool-chip:active { transform: scale(0.97); }
+    .tool-chip.active {
+      background: var(--accent);
+      color: #FFFFFF;
+      border-color: var(--accent);
+    }
+    html[data-theme="dark"] .tool-chip.active { color: #0D1414; }
+
+    .tool-chip.connect-on {
+      background: var(--warm);
+      color: #FFFFFF;
+      border-color: var(--warm);
+    }
+    html[data-theme="dark"] .tool-chip.connect-on { color: #16120B; }
+
+    /* Connect Mode Banner */
+    .connect-banner {
+      position: absolute;
+      top: 58px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 24;
+      padding: 7px 14px;
+      border-radius: 999px;
+      background: var(--warm);
+      color: #FFFFFF;
+      font-size: 12px;
+      font-weight: 600;
+      box-shadow: var(--shadow-md);
+      display: none;
+      align-items: center;
+      gap: 8px;
+      white-space: nowrap;
+    }
+    html[data-theme="dark"] .connect-banner { color: #16120B; }
+    .connect-banner.open { display: flex; }
+
+    /* Bottom Chapter Timeline Bar */
+    .timeline-bar {
+      position: absolute;
+      bottom: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: min(640px, calc(100% - 28px));
+      z-index: 22;
+      background: var(--bg-panel);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid var(--border-color);
+      border-radius: 16px;
+      padding: 10px 14px;
+      box-shadow: var(--shadow-md);
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .timeline-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12px;
+    }
+
+    .timeline-badge {
+      font-weight: 700;
+      color: var(--accent-text);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .timeline-meta {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--text-muted);
+      font-size: 11.5px;
+    }
+
+    .timeline-controls {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .chapter-slider {
+      flex: 1;
+      -webkit-appearance: none;
+      appearance: none;
+      height: 6px;
+      border-radius: 999px;
+      background: var(--bg-hover);
+      outline: none;
+    }
+
+    .chapter-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: var(--accent);
+      border: 3px solid var(--bg-panel-solid);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.22);
+      cursor: pointer;
+    }
+
+    .chapter-slider::-moz-range-thumb {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: var(--accent);
+      border: 3px solid var(--bg-panel-solid);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.22);
+      cursor: pointer;
+    }
+
+    .mini-btn {
+      padding: 4px 8px;
+      border-radius: 7px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-color);
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      white-space: nowrap;
+    }
+
+    .mini-btn:hover { background: var(--bg-hover); color: var(--text-primary); }
+
+    /* Legend Mini Strip */
+    .legend-strip {
+      position: absolute;
+      bottom: 94px;
+      left: 14px;
+      z-index: 20;
+      display: flex;
+      gap: 10px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      background: var(--bg-panel);
+      border: 1px solid var(--border-color);
+      font-size: 11px;
+      color: var(--text-secondary);
+      pointer-events: none;
+    }
+
+    .legend-item { display: inline-flex; align-items: center; gap: 4px; }
+    .legend-line { width: 14px; height: 2px; border-radius: 2px; }
+    .legend-line.dashed { border-top: 2px dashed var(--danger); background: none; height: 0; }
+
+    /* Floating Detail Card (Character or Edge) */
+    .detail-drawer {
+      position: absolute;
+      right: 14px;
+      bottom: 96px;
+      width: min(350px, calc(100% - 28px));
+      max-height: calc(100% - 170px);
+      overflow-y: auto;
+      z-index: 26;
+      background: var(--bg-panel);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      padding: 15px;
+      box-shadow: var(--shadow-lg);
+      display: none;
+      flex-direction: column;
+      gap: 11px;
+      animation: slideFadeIn 0.2s ease;
+    }
+
+    .detail-drawer.open { display: flex; }
+
+    .detail-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .detail-identity {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .detail-avatar {
+      width: 46px;
+      height: 46px;
+      border-radius: 50%;
+      overflow: hidden;
+      flex-shrink: 0;
+      border: 2px solid var(--border-color);
+      position: relative;
+      cursor: pointer;
+    }
+
+    .detail-avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+    .detail-title {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .detail-sub {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-top: 2px;
+    }
+
+    .tag-chip {
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: var(--accent-soft);
+      color: var(--accent-text);
+      font-size: 11px;
+      font-weight: 600;
+    }
+
+    .detail-bio {
+      font-size: 12.5px;
+      line-height: 1.6;
+      color: var(--text-secondary);
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      padding: 10px 11px;
+      white-space: pre-wrap;
+      max-height: 150px;
+      overflow-y: auto;
+    }
+
+    /* Timeline list inside Edge Drawer */
+    .edge-timeline {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .edge-stage {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-color);
+    }
+
+    .edge-stage.active-stage {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .edge-stage-main {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      min-width: 0;
+    }
+
+    .edge-stage-chap {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .edge-stage-dir {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text-primary);
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-wrap: wrap;
+    }
+
+    /* Modals & Popovers */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: rgba(12, 14, 18, 0.48);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .modal-card {
+      width: min(460px, 100%);
+      max-height: 88dvh;
+      overflow-y: auto;
+      background: var(--bg-panel-solid);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      padding: 18px;
+      box-shadow: var(--shadow-lg);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      animation: slideFadeIn 0.18s ease;
+    }
+
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .modal-head h2 {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 700;
+    }
+
+    /* Quick Connect Bubble */
+    .connect-bubble {
+      position: fixed;
+      z-index: 65;
+      width: min(310px, calc(100vw - 24px));
+      background: var(--bg-panel-solid);
+      border: 1.5px solid var(--accent);
+      border-radius: 16px;
+      padding: 14px;
+      box-shadow: var(--shadow-lg);
+      display: none;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .connect-bubble.open { display: flex; }
+
+    .preset-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+
+    .preset-chip {
+      padding: 4px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-color);
+      color: var(--text-secondary);
+    }
+
+    .preset-chip:hover { border-color: var(--accent); color: var(--accent-text); }
+
+    /* Export Grid */
+    .export-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .export-tile {
+      padding: 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border-color);
+      background: var(--bg-subtle);
+      text-align: left;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .export-tile:hover { border-color: var(--accent); background: var(--bg-hover); }
+    .export-tile strong { font-size: 13px; color: var(--text-primary); }
+    .export-tile span { font-size: 11px; color: var(--text-muted); line-height: 1.4; }
+
+    /* Toast */
+    .toast-host {
+      position: fixed;
+      top: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 90;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      pointer-events: none;
+      align-items: center;
+    }
+
+    .toast-item {
+      padding: 8px 14px;
+      border-radius: 999px;
+      background: var(--text-primary);
+      color: var(--bg-panel-solid);
+      font-size: 12.5px;
+      font-weight: 600;
+      box-shadow: var(--shadow-md);
+      animation: slideFadeIn 0.18s ease;
+    }
+
+    /* Book list in manager */
+    .book-manage-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 9px 11px;
+      border-radius: 10px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-color);
+    }
+
+    .book-manage-item.current { border-color: var(--accent); }
+
+    /* Responsive for iPad Portrait & Mobile */
+    @media (max-width: 900px) {
+      .app-shell {
+        flex-direction: column;
+      }
+
+      .sidebar {
+        width: 100%;
+        min-width: 100%;
+        height: 46dvh;
+        border-right: none;
+        border-bottom: 1px solid var(--border-color);
+      }
+
+      .sidebar.collapsed {
+        height: 0;
+        min-height: 0;
+        width: 100%;
+        min-width: 100%;
+        transform: translateY(-100%);
+        border-bottom: none;
+      }
+
+      .stage {
+        flex: 1;
+        width: 100%;
+      }
+
+      .legend-strip { display: none; }
+
+      .detail-drawer {
+        left: 12px;
+        right: 12px;
+        width: auto;
+        bottom: 92px;
+        max-height: 48dvh;
+      }
+
+      .timeline-bar {
+        bottom: 10px;
+        padding: 8px 12px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- 左侧面板：书籍管理 + ✨ 灵感熔炉 -->
+    <aside id="sidebar" class="sidebar" aria-label="人物设定与灵感熔炉">
+      <div class="sidebar-header">
+        <div class="brand-row">
+          <div class="brand-left">
+            <div class="brand-mark">织</div>
+            <div class="brand-title-wrap">
+              <h1>织网 Pro</h1>
+              <div class="save-status" id="saveStatus">
+                <span class="save-dot" id="saveDot"></span>
+                <span id="saveText">已就绪</span>
+              </div>
+            </div>
+          </div>
+          <div class="header-actions">
+            <button id="themeToggleBtn" class="icon-btn" onclick="toggleTheme()" title="切换护眼暗黑模式">🌙</button>
+            <button class="icon-btn" onclick="openModal('aiModal')" title="配置 AI 接口">⚡ AI</button>
+            <button class="icon-btn" onclick="openModal('exportModal')" title="备份 / 导出 PNG 与大纲">💾 备份</button>
+            <button class="icon-btn" onclick="toggleSidebar()" title="收起侧边栏全屏看图">◀</button>
+          </div>
+        </div>
+
+        <!-- 多本书切换器 -->
+        <div class="book-bar">
+          <select id="bookSelect" class="book-select" onchange="switchBook(this.value)" aria-label="切换小说"></select>
+          <button class="icon-btn" onclick="openModal('bookModal')" title="新建 / 管理小说">📚 管理</button>
+        </div>
+      </div>
+
+      <div class="sidebar-body no-scrollbar">
+        <!-- 核心入口：✨ 灵感熔炉 -->
+        <section class="furnace-box">
+          <div class="section-head">
+            <div class="section-title">✨ 灵感熔炉 · 随手写设定</div>
+            <div style="display:flex;gap:5px;">
+              <button id="diceToggleBtn" class="mini-btn" onclick="toggleDicePanel()">🎲 灵感骰子</button>
+              <button class="mini-btn" onclick="openManualBlankPreview()">📝 空卡</button>
+            </div>
+          </div>
+
+          <textarea id="furnaceInput" class="furnace-textarea" placeholder="像聊天一样随便写几句，或扔几个关键词：&#10;例如：第85章新加个老头叫鬼见愁，脾气古怪的炼丹大师，其实当年是药老的师兄，因为抢一本丹方翻脸了，现在在黑角域隐居，后面准备让他收萧炎当半个徒弟。"></textarea>
+
+          <!-- 离线随机起名 & 性格反差骰子 -->
+          <div id="dicePanel" class="dice-panel">
+            <div class="dice-row">
+              <div class="genre-pills" id="genrePills">
+                <button class="genre-pill active" data-genre="xuanhuan" onclick="setDiceGenre('xuanhuan')">玄幻古风</button>
+                <button class="genre-pill" data-genre="modern" onclick="setDiceGenre('modern')">现代都市</button>
+                <button class="genre-pill" data-genre="fantasy" onclick="setDiceGenre('fantasy')">西幻异界</button>
+              </div>
+              <button class="mini-btn" onclick="rollInspiration()">🎲 再摇一次</button>
+            </div>
+            <div id="diceResult" class="dice-result">点击「再摇一次」获取配角起名与性格反差灵感</div>
+            <div style="display:flex;justify-content:flex-end;gap:6px;">
+              <button class="mini-btn" onclick="applyDiceToFurnace()">✨ 填入灵感熔炉</button>
+            </div>
+          </div>
+
+          <div class="furnace-actions">
+            <button id="aiForgeBtn" class="btn-primary" onclick="runAiForge()">✍️ AI 写设定 & 抽关系</button>
+            <button id="localForgeBtn" class="btn-secondary" onclick="runLocalForge()">⚡ 本地极速解析</button>
+          </div>
+        </section>
+
+        <!-- 预览确认卡片（先审后入库，防止写错污染图谱） -->
+        <section id="previewCard" class="preview-card" aria-label="生成结果预览确认">
+          <div class="section-head" style="margin-bottom:0;">
+            <div class="section-title" style="color:var(--accent-text);">📋 预览确认卡片</div>
+            <button class="mini-btn" onclick="closePreview()">放弃</button>
+          </div>
+
+          <div class="preview-top">
+            <div class="avatar-upload-btn" onclick="triggerAvatarUpload('preview')" title="点击上传自定义头像">
+              <img id="previewAvatarImg" alt="角色头像预览">
+              <div class="avatar-upload-hint">换头像</div>
+            </div>
+            <div style="flex:1;min-width:0;">
+              <div style="display:flex;justify-content:space-between;align-items:center;">
+                <label class="field-label" for="pvName">人物姓名（支持更新已有角色）</label>
+                <button id="resetAvatarBtn" class="mini-btn" style="display:none;padding:1px 6px;font-size:10px;" onclick="resetPreviewAvatar()">默认头像</button>
+              </div>
+              <input id="pvName" type="text" class="field-input" placeholder="输入姓名" oninput="refreshPreviewAvatar();renderPreviewRelations();">
+            </div>
+          </div>
+
+          <div class="form-grid-3">
+            <div>
+              <label class="field-label" for="pvGroup">阵营定位</label>
+              <select id="pvGroup" class="field-select" onchange="refreshPreviewAvatar()">
+                <option value="protagonist">🌟 主角团</option>
+                <option value="ally">🌿 友方/重要</option>
+                <option value="villain">🔥 反派/敌对</option>
+                <option value="neutral">☁️ 中立/路人</option>
+              </select>
+            </div>
+            <div>
+              <label class="field-label" for="pvTags">势力标签</label>
+              <input id="pvTags" type="text" class="field-input" placeholder="如 云岚宗,黑角域">
+            </div>
+            <div>
+              <label class="field-label" for="pvChapter">出场章</label>
+              <input id="pvChapter" type="number" min="1" class="field-input" value="1">
+            </div>
+          </div>
+
+          <div>
+            <label class="field-label" for="pvBio">结构化人物设定卡（可自由微调）</label>
+            <textarea id="pvBio" class="field-textarea"></textarea>
+          </div>
+
+          <div>
+            <div class="section-head" style="margin-bottom:5px;">
+              <span class="field-label" style="margin:0;">提取的关系连线（点 ✕ 删除，点 + 补充）</span>
+              <button class="mini-btn" onclick="togglePreviewAddRel()">+ 手动添加</button>
+            </div>
+            <div id="pvRelList" class="rel-pills-wrap"></div>
+
+            <div id="pvAddRelRow" class="add-rel-inline" style="margin-top:6px;">
+              <input id="pvRelTarget" list="existingCharDatalist" class="field-input" style="flex:1;min-width:90px;" placeholder="对方人名">
+              <input id="pvRelLabel" class="field-input" style="flex:1;min-width:90px;" placeholder="关系(如 死敌)">
+              <input id="pvRelChap" type="number" min="1" class="field-input" style="width:66px;" placeholder="章">
+              <button class="mini-btn" style="background:var(--accent);color:#fff;border-color:var(--accent);" onclick="addPreviewRelFromInline()">加入</button>
+            </div>
+          </div>
+
+          <button class="btn-primary" style="width:100%;height:40px;" onclick="commitPreviewToGraph()">🚀 确认入库并连线</button>
+        </section>
+
+        <!-- 快捷搜索与人物名录 -->
+        <section class="search-box">
+          <div class="section-head" style="margin-bottom:0;">
+            <div class="section-title">🔎 人物名录（<span id="charCountBadge">0</span>）</div>
+            <span style="font-size:11px;color:var(--text-muted);">虚线为尚未出场</span>
+          </div>
+          <input id="searchInput" type="text" class="search-input" placeholder="搜名字、势力标签或设定关键词..." oninput="renderQuickList()">
+          <div id="charList" class="char-chips no-scrollbar"></div>
+        </section>
+      </div>
+    </aside>
+
+    <!-- 右侧主画布区 -->
+    <main class="stage">
+      <!-- 画布顶部悬浮栏：展开侧栏 + 阵营/势力筛选 + 操作工具 -->
+      <div class="canvas-top-bar">
+        <div class="canvas-top-left">
+          <button id="expandSidebarBtn" class="tool-chip" style="display:none;pointer-events:auto;" onclick="toggleSidebar()" title="展开设定面板">▶ 熔炉</button>
+          <div id="filterStrip" class="filter-strip no-scrollbar" role="toolbar" aria-label="阵营与势力筛选"></div>
+        </div>
+
+        <div class="canvas-tools">
+          <button id="connectModeBtn" class="tool-chip" onclick="toggleConnectMode()" title="开启触屏拖拽连线模式">🔗 手动连线</button>
+          <button id="lockLayoutBtn" class="tool-chip" onclick="toggleLayoutLock()" title="锁定节点坐标防乱飘">🔓 自动排版</button>
+          <button class="tool-chip" onclick="fitGraph()" title="居中全图">🎯 居中</button>
+        </div>
+      </div>
+
+      <!-- 手动连线模式提示条 -->
+      <div id="connectBanner" class="connect-banner">
+        <span>🔗 按住任意人物圆球拖向另一人，松手即可连线</span>
+        <button class="mini-btn" style="background:rgba(255,255,255,0.22);color:inherit;border-color:transparent;" onclick="toggleConnectMode(false)">完成退出</button>
+      </div>
+
+      <!-- Vis-Network 容器 & 触屏拖拽连线画布层 -->
+      <div id="network-canvas"></div>
+      <canvas id="connect-overlay"></canvas>
+
+      <!-- 左下角连线颜色图例 -->
+      <div class="legend-strip" aria-hidden="true">
+        <span class="legend-item"><span class="legend-line" style="background:var(--friendly);"></span>友好/同盟</span>
+        <span class="legend-item"><span class="legend-line dashed"></span>敌对/背叛</span>
+        <span class="legend-item"><span class="legend-line" style="background:var(--romance);"></span>♥ 情感羁绊</span>
+      </div>
+
+      <!-- 人物详情抽屉 -->
+      <div id="charDetailCard" class="detail-drawer no-scrollbar" aria-label="人物详情卡片">
+        <div class="detail-head">
+          <div class="detail-identity">
+            <div class="detail-avatar" onclick="triggerAvatarUpload('detail')" title="点击更换人物头像">
+              <img id="cardAvatarImg" alt="人物头像">
+              <div class="avatar-upload-hint">换头像</div>
+            </div>
+            <div style="min-width:0;">
+              <h3 id="cardTitle" class="detail-title">人物名</h3>
+              <div id="cardMeta" class="detail-sub"></div>
+            </div>
+          </div>
+          <div style="display:flex;gap:5px;flex-shrink:0;">
+            <button class="mini-btn" onclick="editCurrentChar()">编辑</button>
+            <button class="mini-btn" style="color:var(--danger);" onclick="deleteCurrentChar()">删除</button>
+            <button class="mini-btn" onclick="closeDetailDrawers()">✕</button>
+          </div>
+        </div>
+        <div id="cardTags" style="display:flex;flex-wrap:wrap;gap:5px;"></div>
+        <div id="cardBio" class="detail-bio"></div>
+        <div>
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+            <span class="field-label" style="margin:0;">当前章节关系网（点击可跳转）</span>
+            <button class="mini-btn" onclick="openQuickConnectFromDetail()">+ 连线</button>
+          </div>
+          <div id="cardRelations" class="rel-pills-wrap"></div>
+        </div>
+      </div>
+
+      <!-- 连线详情 & 关系演变时间线抽屉 -->
+      <div id="edgeDetailCard" class="detail-drawer no-scrollbar" aria-label="关系演变时间线">
+        <div class="detail-head">
+          <div>
+            <h3 id="edgeCardTitle" class="detail-title">关系演变</h3>
+            <div class="detail-sub">按章节记录两人关系的转折与变化</div>
+          </div>
+          <button class="mini-btn" onclick="closeDetailDrawers()">✕</button>
+        </div>
+
+        <div id="edgeTimelineList" class="edge-timeline"></div>
+
+        <div style="border-top:1px solid var(--border-color);padding-top:10px;display:flex;flex-direction:column;gap:7px;">
+          <div class="field-label" style="margin:0;">➕ 添加新的关系阶段 / 转折</div>
+          <div class="form-grid-2">
+            <div>
+              <label class="field-label" for="newStageDir">方向</label>
+              <select id="newStageDir" class="field-select"></select>
+            </div>
+            <div>
+              <label class="field-label" for="newStageChap">发生章节</label>
+              <input id="newStageChap" type="number" min="1" class="field-input">
+            </div>
+          </div>
+          <div style="display:flex;gap:6px;">
+            <input id="newStageLabel" type="text" class="field-input" placeholder="例如：反目成仇 / 冰释前嫌">
+            <button class="btn-primary" style="height:32px;padding:0 12px;flex-shrink:0;" onclick="addNewEdgeStage()">添加</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 底部章节进度时间轴滑块 -->
+      <div class="timeline-bar" aria-label="章节时间轴滑块">
+        <div class="timeline-top">
+          <div class="timeline-badge">
+            <span>📖 章节时间轴</span>
+            <span id="chapterReadout">第 200 章</span>
+          </div>
+          <div class="timeline-meta">
+            <span id="visibleStats">显示 0 人 · 0 条关系</span>
+            <button class="mini-btn" onclick="promptMaxChapter()" title="调整全书最大章节数">上限 <span id="maxChapLabel">200</span>章</button>
+            <button class="mini-btn" onclick="jumpToLatestChapter()">最新</button>
+          </div>
+        </div>
+        <div class="timeline-controls">
+          <span style="font-size:11px;color:var(--text-muted);font-weight:600;">第1章</span>
+          <input id="chapterSlider" class="chapter-slider" type="range" min="1" max="200" value="200" oninput="onChapterSliderInput(this.value)">
+          <span id="sliderMaxEnd" style="font-size:11px;color:var(--text-muted);font-weight:600;">第200章</span>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- 手动拖拽连线松手后弹出的关系气泡 -->
+  <div id="connectBubble" class="connect-bubble" role="dialog" aria-label="新建人物关系">
+    <div style="display:flex;justify-content:space-between;align-items:center;">
+      <strong id="bubblePairTitle" style="font-size:13.5px;">A ──> B</strong>
+      <button class="mini-btn" onclick="closeConnectBubble()">✕</button>
+    </div>
+    <div class="preset-chips">
+      <button class="preset-chip" onclick="fillBubblePreset('师徒')">师徒</button>
+      <button class="preset-chip" onclick="fillBubblePreset('挚友')">挚友</button>
+      <button class="preset-chip" onclick="fillBubblePreset('盟友')">盟友</button>
+      <button class="preset-chip" onclick="fillBubblePreset('死敌')">死敌</button>
+      <button class="preset-chip" onclick="fillBubblePreset('背叛')">背叛</button>
+      <button class="preset-chip" onclick="fillBubblePreset('暗恋')">暗恋</button>
+      <button class="preset-chip" onclick="fillBubblePreset('道侣')">道侣</button>
+    </div>
+    <div class="form-grid-2">
+      <div>
+        <label class="field-label" for="bubbleLabelInput">关系名称</label>
+        <input id="bubbleLabelInput" type="text" class="field-input" placeholder="如：死对头">
+      </div>
+      <div>
+        <label class="field-label" for="bubbleChapInput">发生章节</label>
+        <input id="bubbleChapInput" type="number" min="1" class="field-input" value="1">
+      </div>
+    </div>
+    <div style="display:flex;justify-content:space-between;gap:6px;">
+      <button class="mini-btn" onclick="swapBubbleDirection()">⇄ 调换方向</button>
+      <button class="btn-primary" style="height:34px;padding:0 16px;" onclick="confirmConnectBubble()">确认连线</button>
+    </div>
+  </div>
+
+  <!-- AI 接口配置弹窗 -->
+  <div id="aiModal" class="modal-backdrop" onclick="backdropClose(event, 'aiModal')">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2>⚡ AI 灵感熔炉接口配置</h2>
+        <button class="mini-btn" onclick="closeModal('aiModal')">✕</button>
+      </div>
+      <p style="margin:0;font-size:12.5px;color:var(--text-secondary);line-height:1.6;">
+        <b>免 API 也能用：</b>点「⚡ 本地极速解析」即可离线提取角色、出场章与关系。<br>
+        <b>配置 API 更强大：</b>支持 DeepSeek / 硅基流动 / OpenAI 兼容接口，可把一句大白话自动扩写成精美人物设定卡并精准匹配已有角色。密钥仅保存在当前浏览器本地。
+      </p>
+      <div style="display:flex;flex-direction:column;gap:10px;">
+        <div>
+          <label class="field-label" for="aiUrlInput">API Base URL</label>
+          <input id="aiUrlInput" type="text" class="field-input" placeholder="https://api.deepseek.com/v1">
+        </div>
+        <div>
+          <label class="field-label" for="aiKeyInput">API Key</label>
+          <input id="aiKeyInput" type="password" class="field-input" placeholder="sk-...">
+        </div>
+        <div>
+          <label class="field-label" for="aiModelInput">模型名称 (Model)</label>
+          <input id="aiModelInput" type="text" class="field-input" placeholder="deepseek-chat">
+        </div>
+      </div>
+      <div style="display:flex;justify-content:flex-end;gap:8px;">
+        <button class="btn-secondary" style="height:36px;" onclick="closeModal('aiModal')">取消</button>
+        <button class="btn-primary" style="height:36px;" onclick="saveAiConfig()">保存配置</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 多书管理弹窗 -->
+  <div id="bookModal" class="modal-backdrop" onclick="backdropClose(event, 'bookModal')">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2>📚 多本小说 / 多卷管理</h2>
+        <button class="mini-btn" onclick="closeModal('bookModal')">✕</button>
+      </div>
+      <div style="display:flex;gap:8px;">
+        <input id="newBookTitleInput" type="text" class="field-input" placeholder="输入新书名或新卷名...">
+        <input id="newBookMaxChap" type="number" min="10" class="field-input" style="width:92px;" value="300" title="初始最大章节数">
+        <button class="btn-primary" style="height:34px;flex-shrink:0;" onclick="createNewBook()">+ 新建</button>
+      </div>
+      <div id="bookManageList" style="display:flex;flex-direction:column;gap:8px;max-height:300px;overflow-y:auto;"></div>
+    </div>
+  </div>
+
+  <!-- 备份与导出弹窗（JSON 文件同步 + PNG + Markdown） -->
+  <div id="exportModal" class="modal-backdrop" onclick="backdropClose(event, 'exportModal')">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2>💾 备份恢复 & 成果导出</h2>
+        <button class="mini-btn" onclick="closeModal('exportModal')">✕</button>
+      </div>
+      <p style="margin:0;font-size:12px;color:var(--text-secondary);">
+        iPad 浏览器清理缓存可能清空本地数据，建议定期导出 <code>.json</code> 文件存入 iPad「文件」App 或 iCloud。
+      </p>
+
+      <div class="export-grid">
+        <button class="export-tile" onclick="downloadJsonBackup(true)">
+          <strong>⬇️ 导出全库备份 (.json)</strong>
+          <span>保存全部小说、头像与排版坐标</span>
+        </button>
+        <button class="export-tile" onclick="downloadJsonBackup(false)">
+          <strong>📘 仅导出当前小说 (.json)</strong>
+          <span>只导出当前选中的单本设定集</span>
+        </button>
+        <button class="export-tile" onclick="triggerJsonImport('merge')">
+          <strong>⬆️ 导入并合并 (.json)</strong>
+          <span>选择本地备份文件，保留现有小说</span>
+        </button>
+        <button class="export-tile" onclick="triggerJsonImport('replace')">
+          <strong>🔄 导入并覆盖 (.json)</strong>
+          <span>用本地备份完整还原设定库</span>
+        </button>
+        <button class="export-tile" onclick="exportGraphPng()">
+          <strong>🖼️ 导出高清关系图 (.png)</strong>
+          <span>含书名与当前章节水印，适合存相册</span>
+        </button>
+        <button class="export-tile" onclick="exportMarkdownOutline()">
+          <strong>📝 导出设定大纲 (.md)</strong>
+          <span>按阵营整理人物小传与关系演变史</span>
+        </button>
+      </div>
+
+      <div style="display:flex;justify-content:space-between;align-items:center;padding-top:4px;border-top:1px solid var(--border-color);">
+        <button class="mini-btn" onclick="copyMarkdownToClipboard()">📋 复制 Markdown 到剪贴板</button>
+        <button class="mini-btn" onclick="resetDemoBook()">♻️ 恢复示例书</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 隐藏辅助输入 -->
+  <input id="avatarFileInput" type="file" accept="image/*" style="display:none;" onchange="handleAvatarFileChange(event)">
+  <input id="jsonFileInput" type="file" accept=".json,application/json" style="display:none;" onchange="handleJsonFileChange(event)">
+  <datalist id="existingCharDatalist"></datalist>
+  <div id="toastHost" class="toast-host" aria-live="polite"></div>
+
+<script>
+  // =========================================================================
+  // 1. 常量配置与初始示例数据
+  // =========================================================================
+  const STORE_KEY = 'zhiwang_pro_store_v1';
+  const LEGACY_KEY = 'novel_graph_data';
+
+  const GROUP_META = {
+    protagonist: { name: '主角团', icon: '🌟', color: '#2563EB', grad: ['#2563EB', '#0F766E'] },
+    ally:        { name: '友方/重要', icon: '🌿', color: '#059669', grad: ['#059669', '#0D9488'] },
+    villain:     { name: '反派/敌对', icon: '🔥', color: '#E11D48', grad: ['#E11D48', '#B91C1C'] },
+    neutral:     { name: '中立/路人', icon: '☁️', color: '#64748B', grad: ['#64748B', '#475569'] }
+  };
+
+  function createDemoBook() {
+    return {
+      id: 'book_demo_' + Date.now(),
+      title: '斗破示例 · 织网演示',
+      maxChapter: 200,
+      currentChapter: 200,
+      physicsLocked: false,
+      characters: [
+        {
+          id: '萧炎', label: '萧炎', group: 'protagonist', firstChapter: 1,
+          tags: ['萧家', '迦南学院'],
+          bio: '【身份定位】萧家三少爷，身怀异火的成长型主角。\n【性格特点】重情重义，隐忍果决，面对屈辱绝不妥协。\n【背景小传】开局遭遇退婚羞辱，得药老相助重新崛起。',
+          avatar: null, x: null, y: null
+        },
+        {
+          id: '纳兰嫣然', label: '纳兰嫣然', group: 'neutral', firstChapter: 1,
+          tags: ['云岚宗'],
+          bio: '【身份定位】云岚宗少宗主，天资出众。\n【性格特点】骄傲要强，后期历经挫折后趋于沉稳。\n【背景小传】第1章上门退婚定下三年之约，第150章决战败北后逐渐释怀。',
+          avatar: null, x: null, y: null
+        },
+        {
+          id: '药老', label: '药老', group: 'ally', firstChapter: 3,
+          tags: ['星陨阁'],
+          bio: '【身份定位】昔日大陆第一炼药师，星陨阁阁主。\n【性格特点】睿智豁达，护短，对萧炎视如己出。\n【背景小传】曾遭逆徒韩枫背叛暗算，灵魂寄居于古朴戒指中。',
+          avatar: null, x: null, y: null
+        },
+        {
+          id: '云韵', label: '云韵', group: 'ally', firstChapter: 35,
+          tags: ['云岚宗'],
+          bio: '【身份定位】云岚宗宗主，斗皇强者。\n【性格特点】外冷内柔，重宗门责任又难舍私情。\n【背景小传】第35章魔兽山脉重伤遇萧炎相救，第60章渐生情愫。',
+          avatar: null, x: null, y: null
+        },
+        {
+          id: '韩枫', label: '韩枫', group: 'villain', firstChapter: 80,
+          tags: ['黑角域'],
+          bio: '【身份定位】黑角域“药皇”，六品炼药师。\n【性格特点】阴险贪婪，表面温润实则冷酷无情。\n【背景小传】早年为药老亲传弟子，第80章揭晓其勾结魂殿欺师灭祖的真相。',
+          avatar: null, x: null, y: null
+        },
+        {
+          id: '鬼见愁', label: '鬼见愁', group: 'neutral', firstChapter: 120,
+          tags: ['黑角域', '星陨阁'],
+          bio: '【身份定位】隐居黑角域的怪脾气炼丹大师。\n【性格特点】刀子嘴豆腐心，痴迷古丹方。\n【背景小传】第120章登场，当年曾是药老同门师兄，因争夺古丹方反目；第135章暗中指点萧炎成半师。',
+          avatar: null, x: null, y: null
+        }
+      ],
+      relations: [
+        { id: 'r1', from: '纳兰嫣然', to: '萧炎', label: '退婚/羞辱', chapter: 1 },
+        { id: 'r2', from: '纳兰嫣然', to: '萧炎', label: '三年之约/释怀', chapter: 150 },
+        { id: 'r3', from: '药老', to: '萧炎', label: '师父', chapter: 3 },
+        { id: 'r4', from: '云韵', to: '纳兰嫣然', label: '师父', chapter: 35 },
+        { id: 'r5', from: '云韵', to: '萧炎', label: '山脉结缘', chapter: 35 },
+        { id: 'r6', from: '云韵', to: '萧炎', label: '红颜知己/暗恋', chapter: 60 },
+        { id: 'r7', from: '药老', to: '韩枫', label: '师徒', chapter: 3 },
+        { id: 'r8', from: '药老', to: '韩枫', label: '背叛/死敌', chapter: 80 },
+        { id: 'r9', from: '鬼见愁', to: '药老', label: '反目师兄', chapter: 120 },
+        { id: 'r10', from: '鬼见愁', to: '萧炎', label: '半师', chapter: 135 }
+      ]
+    };
+  }
+
+  // =========================================================================
+  // 2. 应用状态管理与持久化
+  // =========================================================================
+  let store = null;
+  let nodesDataset = null;
+  let edgesDataset = null;
+  let network = null;
+  let activeFilter = { type: 'all', value: '' }; // 'all' | 'group' | 'tag'
+  let selectedCharId = null;
+  let selectedEdgePair = null; // [idA, idB]
+  let previewState = null; // { name, group, firstChapter, tags, bio, avatar, relations: [{target,label,chapter,direction}] }
+  let avatarUploadTarget = null; // 'preview' | 'detail'
+  let jsonImportMode = 'merge';
+  let avatarCache = new Map();
+
+  // 手动拖拽连线状态
+  let connectMode = false;
+  let dragLinkState = null; // { sourceId, startX, startY, curX, curY, hoverTargetId }
+  let pendingBubble = null; // { from, to }
+
+  function uid(prefix = 'id') {
+    return `${prefix}_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 7)}`;
+  }
+
+  function escapeHtml(str) {
+    return String(str ?? '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  function loadStore() {
+    try {
+      const raw = localStorage.getItem(STORE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed && Array.isArray(parsed.books) && parsed.books.length > 0) {
+          store = parsed;
+          return;
+        }
+      }
+    } catch (e) {
+      console.warn('读取存储失败，将重新初始化', e);
+    }
+
+    const demoBook = createDemoBook();
+    const books = [demoBook];
+
+    // 自动兼容迁移旧版 ai_studio_code.html 数据
+    try {
+      const legacyRaw = localStorage.getItem(LEGACY_KEY);
+      if (legacyRaw) {
+        const legacy = JSON.parse(legacyRaw);
+        if (legacy && Array.isArray(legacy.characters) && legacy.characters.length > 0) {
+          books.unshift(normalizeSingleBook({
+            id: 'book_migrated',
+            title: '已迁移 · 旧版设定集',
+            characters: legacy.characters,
+            relations: legacy.relations || []
+          }));
+        }
+      }
+    } catch (e) {}
+
+    store = {
+      version: 1,
+      activeBookId: books[0].id,
+      theme: 'light',
+      aiConfig: {
+        url: localStorage.getItem('novel_ai_url') || 'https://api.deepseek.com/v1',
+        key: localStorage.getItem('novel_ai_key') || '',
+        model: localStorage.getItem('novel_ai_model') || 'deepseek-chat'
+      },
+      books
+    };
+    saveStore(false);
+  }
+
+  function normalizeSingleBook(b) {
+    const chars = (b.characters || []).map(c => ({
+      id: String(c.id || c.label || '').trim(),
+      label: String(c.label || c.id || '').trim(),
+      group: GROUP_META[c.group] ? c.group : 'neutral',
+      firstChapter: Math.max(1, parseInt(c.firstChapter, 10) || 1),
+      tags: Array.isArray(c.tags) ? c.tags.filter(Boolean) : [],
+      bio: String(c.bio || ''),
+      avatar: c.avatar || null,
+      x: typeof c.x === 'number' ? c.x : null,
+      y: typeof c.y === 'number' ? c.y : null
+    })).filter(c => c.id);
+
+    const rels = (b.relations || []).map(r => ({
+      id: r.id || uid('rel'),
+      from: String(r.from || '').trim(),
+      to: String(r.to || '').trim(),
+      label: String(r.label || '关联').trim(),
+      chapter: Math.max(1, parseInt(r.chapter, 10) || 1)
+    })).filter(r => r.from && r.to && r.from !== r.to);
+
+    const highestChap = Math.max(
+      parseInt(b.maxChapter, 10) || 200,
+      ...chars.map(c => c.firstChapter),
+      ...rels.map(r => r.chapter)
+    );
+
+    return {
+      id: b.id || uid('book'),
+      title: String(b.title || '未命名小说').trim(),
+      maxChapter: highestChap,
+      currentChapter: Math.min(highestChap, Math.max(1, parseInt(b.currentChapter, 10) || highestChap)),
+      physicsLocked: Boolean(b.physicsLocked),
+      characters: chars,
+      relations: rels
+    };
+  }
+
+  function getActiveBook() {
+    let book = store.books.find(b => b.id === store.activeBookId);
+    if (!book) {
+      book = store.books[0];
+      store.activeBookId = book.id;
+    }
+    return book;
+  }
+
+  function saveStore(showIndicator = true) {
+    try {
+      localStorage.setItem(STORE_KEY, JSON.stringify(store));
+      if (showIndicator) {
+        const now = new Date();
+        const hh = String(now.getHours()).padStart(2, '0');
+        const mm = String(now.getMinutes()).padStart(2, '0');
+        const ss = String(now.getSeconds()).padStart(2, '0');
+        document.getElementById('saveText').textContent = `已自动保存 ${hh}:${mm}:${ss}`;
+        const dot = document.getElementById('saveDot');
+        dot.classList.add('pulse');
+        clearTimeout(saveStore._t);
+        saveStore._t = setTimeout(() => dot.classList.remove('pulse'), 320);
+      }
+    } catch (e) {
+      showToast('本地空间已满，请先导出 JSON 备份并减少头像体积');
+    }
+  }
+
+  function showToast(msg) {
+    const host = document.getElementById('toastHost');
+    const el = document.createElement('div');
+    el.className = 'toast-item';
+    el.textContent = msg;
+    host.appendChild(el);
+    setTimeout(() => {
+      el.style.opacity = '0';
+      el.style.transition = 'opacity 0.25s ease';
+      setTimeout(() => el.remove(), 260);
+    }, 2400);
+  }
+
+  // =========================================================================
+  // 3. 语义连线样式分类 & 自动首字母渐变头像生成
+  // =========================================================================
+  function classifyRelation(label) {
+    const text = String(label || '');
+    const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+
+    const hostileRe = /(死敌|仇人|仇敌|背叛|暗算|叛徒|死对头|敌人|宿敌|反目|追杀|退婚|羞辱|憎恨|厮杀|仇恨|敌对|翻脸|算计|杀父|夺妻|克星|仇怨|决裂|追捕|冤家|对手)/;
+    const romanceRe = /(暗恋|道侣|夫妻|红颜|知己|爱人|恋人|喜欢|倾心|未婚妻|未婚夫|情愫|白月光|心上人|表白|暧昧|旧爱|挚爱|倾慕|夫人|娘子|夫君|青梅竹马|相爱|伴侣|恋人)/;
+    const friendlyRe = /(师徒|师父|师傅|徒弟|半师|师兄|师姐|师弟|师妹|父子|母子|父女|母女|兄弟|姐妹|挚友|好友|盟友|同门|生死之交|护道|恩人|救命|族人|同伴|搭档|知音|结义|效忠|结缘|信赖|亲信|合作|释怀|和解|同盟|手足|至交)/;
+
+    if (hostileRe.test(text)) {
+      return {
+        type: 'hostile',
+        color: isDark ? '#FB7185' : '#E11D48',
+        dashes: [7, 5],
+        width: 2.4,
+        displayLabel: text
+      };
+    }
+    if (romanceRe.test(text)) {
+      return {
+        type: 'romance',
+        color: isDark ? '#F472B6' : '#DB2777',
+        dashes: false,
+        width: 2.5,
+        displayLabel: text.includes('♥') || text.includes('❤') ? text : `♥ ${text}`
+      };
+    }
+    if (friendlyRe.test(text)) {
+      return {
+        type: 'friendly',
+        color: isDark ? '#34D399' : '#059669',
+        dashes: false,
+        width: 2.2,
+        displayLabel: text
+      };
+    }
+    return {
+      type: 'neutral',
+      color: isDark ? '#94A3B8' : '#78716C',
+      dashes: false,
+      width: 1.8,
+      displayLabel: text
+    };
+  }
+
+  function hashString(str) {
+    let h = 0;
+    for (let i = 0; i < str.length; i++) h = ((h << 5) - h) + str.charCodeAt(i);
+    return Math.abs(h);
+  }
+
+  const GROUP_PALETTES = {
+    protagonist: [['#1D4ED8', '#0F766E'], ['#2563EB', '#0284C7'], ['#0F766E', '#1D4ED8']],
+    ally:        [['#059669', '#0D9488'], ['#10B981', '#047857'], ['#0D9488', '#0284C7']],
+    villain:     [['#E11D48', '#9F1239'], ['#DC2626', '#991B1B'], ['#BE123C', '#C2410C']],
+    neutral:     [['#64748B', '#334155'], ['#78716C', '#44403C'], ['#52525B', '#3F3F46']]
+  };
+
+  function generateAvatarSvg(name, group) {
+    const clean = String(name || '？').trim() || '？';
+    const key = `${clean}|${group}`;
+    if (avatarCache.has(key)) return avatarCache.get(key);
+
+    const palettes = GROUP_PALETTES[group] || GROUP_PALETTES.neutral;
+    const [c1, c2] = palettes[hashString(clean) % palettes.length];
+    const chars = Array.from(clean);
+    const initials = chars.length <= 2 ? clean : chars.slice(0, 1).join('');
+    const fontSize = initials.length === 1 ? 56 : 42;
+
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="140" height="140" viewBox="0 0 140 140">
+      <defs>
+        <linearGradient id="g" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="${c1}"/>
+          <stop offset="100%" stop-color="${c2}"/>
+        </linearGradient>
+      </defs>
+      <rect width="140" height="140" rx="70" fill="url(#g)"/>
+      <circle cx="70" cy="70" r="64" fill="none" stroke="rgba(255,255,255,0.22)" stroke-width="2"/>
+      <text x="50%" y="53%" dominant-baseline="middle" text-anchor="middle" fill="#FFFFFF" font-family="-apple-system,PingFang SC,sans-serif" font-weight="700" font-size="${fontSize}">${escapeHtml(initials)}</text>
+    </svg>`;
+
+    const url = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+    avatarCache.set(key, url);
+    return url;
+  }
+
+  function getCharAvatarSrc(char) {
+    return char.avatar || generateAvatarSvg(char.label || char.id, char.group);
+  }
+
+  // =========================================================================
+  // 4. Vis-Network 初始化与动态章节渲染
+  // =========================================================================
+  function getNetworkOptions() {
+    const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+    const book = getActiveBook();
+    return {
+      nodes: {
+        shape: 'circularImage',
+        size: 27,
+        borderWidth: 3,
+        borderWidthSelected: 4.5,
+        font: {
+          size: 13.5,
+          color: isDark ? '#ECEAE4' : '#1C1B18',
+          face: '-apple-system, PingFang SC, sans-serif',
+          strokeWidth: 4,
+          strokeColor: isDark ? '#121417' : '#F5F3EE',
+          vadjust: 2
+        },
+        shadow: {
+          enabled: true,
+          color: isDark ? 'rgba(0, 0, 0, 0.45)' : 'rgba(28, 27, 24, 0.14)',
+          size: 12,
+          x: 0,
+          y: 4
+        }
+      },
+      edges: {
+        font: {
+          size: 11.5,
+          color: isDark ? '#D5D8E0' : '#44403C',
+          background: isDark ? 'rgba(24, 27, 32, 0.88)' : 'rgba(255, 255, 255, 0.90)',
+          strokeWidth: 0,
+          align: 'horizontal'
+        },
+        arrows: { to: { enabled: true, scaleFactor: 0.55 } },
+        smooth: { enabled: true, type: 'curvedCW', roundness: 0.14 }
+      },
+      physics: {
+        enabled: !book.physicsLocked,
+        barnesHut: {
+          gravitationalConstant: -4200,
+          centralGravity: 0.22,
+          springLength: 155,
+          springConstant: 0.035,
+          damping: 0.14
+        },
+        stabilization: { iterations: 120 }
+      },
+      interaction: {
+        hover: true,
+        tooltipDelay: 200,
+        dragNodes: !connectMode,
+        dragView: !connectMode,
+        zoomView: true
+      }
+    };
+  }
+
+  function initNetwork() {
+    const container = document.getElementById('network-canvas');
+    if (typeof vis === 'undefined') {
+      container.innerHTML = '<div style="padding:40px;text-align:center;color:var(--text-secondary);">图谱引擎 vis-network 正在加载或当前离线未缓存，请连接网络刷新一次即可长期缓存使用。</div>';
+      return;
+    }
+
+    nodesDataset = new vis.DataSet();
+    edgesDataset = new vis.DataSet();
+    network = new vis.Network(container, { nodes: nodesDataset, edges: edgesDataset }, getNetworkOptions());
+
+    network.on('click', params => {
+      if (connectMode) return;
+      if (params.nodes.length > 0) {
+        showCharacterCard(params.nodes[0]);
+      } else if (params.edges.length > 0) {
+        const edge = edgesDataset.get(params.edges[0]);
+        if (edge) showEdgeDetailCard(edge.from, edge.to);
+      } else {
+        closeDetailDrawers();
+      }
+    });
+
+    // 手动拖拽节点结束时自动记忆坐标
+    network.on('dragEnd', params => {
+      if (!params.nodes || params.nodes.length === 0) return;
+      const book = getActiveBook();
+      const positions = network.getPositions(params.nodes);
+      params.nodes.forEach(id => {
+        const c = book.characters.find(item => item.id === id);
+        if (c && positions[id]) {
+          c.x = Math.round(positions[id].x);
+          c.y = Math.round(positions[id].y);
+        }
+      });
+      saveStore(true);
+    });
+
+    setupConnectOverlay();
+    renderAll();
+  }
+
+  function pairKey(a, b) {
+    return a < b ? `${a}|||${b}` : `${b}|||${a}`;
+  }
+
+  // 计算当前章节 & 当前筛选条件下可见的节点和最新演变关系
+  function computeVisibleGraph() {
+    const book = getActiveBook();
+    const curChap = book.currentChapter;
+
+    let visibleChars = book.characters.filter(c => (c.firstChapter || 1) <= curChap);
+    if (activeFilter.type === 'group') {
+      visibleChars = visibleChars.filter(c => c.group === activeFilter.value);
+    } else if (activeFilter.type === 'tag') {
+      visibleChars = visibleChars.filter(c => (c.tags || []).includes(activeFilter.value));
+    }
+
+    const visibleIds = new Set(visibleChars.map(c => c.id));
+
+    // 对每一对人物，取 chapter <= curChap 的最新一条关系
+    const latestByPair = new Map();
+    const historyCountByPair = new Map();
+
+    book.relations.forEach((rel, idx) => {
+      if (!visibleIds.has(rel.from) || !visibleIds.has(rel.to)) return;
+      const key = pairKey(rel.from, rel.to);
+      if (rel.chapter <= curChap) {
+        historyCountByPair.set(key, (historyCountByPair.get(key) || 0) + 1);
+        const prev = latestByPair.get(key);
+        if (!prev || rel.chapter > prev.rel.chapter || (rel.chapter === prev.rel.chapter && idx > prev.idx)) {
+          latestByPair.set(key, { rel, idx });
+        }
+      }
+    });
+
+    const visibleEdges = Array.from(latestByPair.entries()).map(([key, item]) => ({
+      ...item.rel,
+      stageCount: historyCountByPair.get(key) || 1
+    }));
+
+    return { visibleChars, visibleEdges };
+  }
+
+  function renderAll(refit = false) {
+    renderBookSelect();
+    renderFilterStrip();
+    renderTimelineBar();
+    renderQuickList();
+    renderDatalist();
+    syncGraphToVis();
+    updateLockButtonUI();
+    if (refit && network) {
+      setTimeout(() => network.fit({ animation: { duration: 400 } }), 120);
+    }
+  }
+
+  function syncGraphToVis() {
+    if (!nodesDataset || !edgesDataset) return;
+    const book = getActiveBook();
+    const { visibleChars, visibleEdges } = computeVisibleGraph();
+
+    // 保留现有节点当前屏幕位置，避免滑块拖动时整个画布乱跳
+    const currentPositions = network ? network.getPositions() : {};
+    const desiredNodeIds = new Set(visibleChars.map(c => c.id));
+
+    // 移除不可见的节点
+    nodesDataset.getIds().forEach(id => {
+      if (!desiredNodeIds.has(id)) nodesDataset.remove(id);
+    });
+
+    // 新增或更新节点
+    visibleChars.forEach(c => {
+      const meta = GROUP_META[c.group] || GROUP_META.neutral;
+      const pos = currentPositions[c.id];
+      const nodeObj = {
+        id: c.id,
+        label: c.label,
+        image: getCharAvatarSrc(c),
+        color: {
+          border: meta.color,
+          background: meta.color,
+          highlight: { border: '#F59E0B', background: meta.color }
+        },
+        title: `${c.label}（第${c.firstChapter}章登场）`
+      };
+      if (pos) {
+        nodeObj.x = pos.x;
+        nodeObj.y = pos.y;
+      } else if (typeof c.x === 'number' && typeof c.y === 'number') {
+        nodeObj.x = c.x;
+        nodeObj.y = c.y;
+      }
+      nodesDataset.update(nodeObj);
+    });
+
+    // 同步边
+    const desiredEdgeIds = new Set();
+    visibleEdges.forEach(r => {
+      const eId = `edge_${pairKey(r.from, r.to)}`;
+      desiredEdgeIds.add(eId);
+      const style = classifyRelation(r.label);
+      const labelText = r.stageCount > 1 ? `${style.displayLabel} · ${r.stageCount}段` : style.displayLabel;
+      edgesDataset.update({
+        id: eId,
+        from: r.from,
+        to: r.to,
+        label: labelText,
+        width: style.width,
+        dashes: style.dashes,
+        color: { color: style.color, highlight: style.color, hover: style.color }
+      });
+    });
+
+    edgesDataset.getIds().forEach(id => {
+      if (!desiredEdgeIds.has(id)) edgesDataset.remove(id);
+    });
+
+    document.getElementById('visibleStats').textContent = `显示 ${visibleChars.length}/${book.characters.length} 人 · ${visibleEdges.length} 条关系`;
+    document.getElementById('charCountBadge').textContent = book.characters.length;
+
+    // 如果详情抽屉正开着，同步刷新内容
+    if (selectedCharId && document.getElementById('charDetailCard').classList.contains('open')) {
+      showCharacterCard(selectedCharId, false);
+    }
+    if (selectedEdgePair && document.getElementById('edgeDetailCard').classList.contains('open')) {
+      showEdgeDetailCard(selectedEdgePair[0], selectedEdgePair[1]);
+    }
+  }
+
+  // =========================================================================
+  // 5. 多本书切换与管理
+  // =========================================================================
+  function renderBookSelect() {
+    const sel = document.getElementById('bookSelect');
+    sel.innerHTML = store.books.map(b =>
+      `<option value="${escapeHtml(b.id)}" ${b.id === store.activeBookId ? 'selected' : ''}>📖 ${escapeHtml(b.title)} (${b.characters.length}人)</option>`
+    ).join('');
+  }
+
+  function switchBook(bookId) {
+    store.activeBookId = bookId;
+    activeFilter = { type: 'all', value: '' };
+    closeDetailDrawers();
+    closePreview();
+    saveStore(false);
+    if (network) network.setOptions(getNetworkOptions());
+    renderAll(true);
+    showToast(`已切换至《${getActiveBook().title}》`);
+  }
+
+  function renderBookManageList() {
+    const host = document.getElementById('bookManageList');
+    host.innerHTML = store.books.map(b => `
+      <div class="book-manage-item ${b.id === store.activeBookId ? 'current' : ''}">
+        <div style="min-width:0;flex:1;">
+          <div style="font-weight:700;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(b.title)}</div>
+          <div style="font-size:11px;color:var(--text-muted);">${b.characters.length} 个人物 · ${b.relations.length} 条关系 · 上限 ${b.maxChapter} 章</div>
+        </div>
+        <div style="display:flex;gap:5px;flex-shrink:0;">
+          ${b.id !== store.activeBookId ? `<button class="mini-btn" onclick="switchBook('${b.id}');closeModal('bookModal')">切换</button>` : '<span class="tag-chip">当前</span>'}
+          <button class="mini-btn" onclick="renameBook('${b.id}')">重命名</button>
+          ${store.books.length > 1 ? `<button class="mini-btn" style="color:var(--danger);" onclick="deleteBook('${b.id}')">删除</button>` : ''}
+        </div>
+      </div>
+    `).join('');
+  }
+
+  function createNewBook() {
+    const title = document.getElementById('newBookTitleInput').value.trim();
+    const maxChap = Math.max(10, parseInt(document.getElementById('newBookMaxChap').value, 10) || 300);
+    if (!title) { showToast('请先输入新书名'); return; }
+    const newBook = {
+      id: uid('book'),
+      title,
+      maxChapter: maxChap,
+      currentChapter: maxChap,
+      physicsLocked: false,
+      characters: [],
+      relations: []
+    };
+    store.books.unshift(newBook);
+    store.activeBookId = newBook.id;
+    document.getElementById('newBookTitleInput').value = '';
+    saveStore(true);
+    renderBookManageList();
+    renderAll(true);
+    closeModal('bookModal');
+    showToast(`已新建《${title}》`);
+  }
+
+  function renameBook(id) {
+    const b = store.books.find(item => item.id === id);
+    if (!b) return;
+    const next = prompt('请输入新的小说/分卷名称：', b.title);
+    if (next && next.trim()) {
+      b.title = next.trim();
+      saveStore(true);
+      renderBookManageList();
+      renderBookSelect();
+    }
+  }
+
+  function deleteBook(id) {
+    if (store.books.length <= 1) return;
+    const b = store.books.find(item => item.id === id);
+    if (!b || !confirm(`确定删除《${b.title}》及其全部人物与关系数据吗？`)) return;
+    store.books = store.books.filter(item => item.id !== id);
+    if (store.activeBookId === id) store.activeBookId = store.books[0].id;
+    saveStore(true);
+    renderBookManageList();
+    renderAll(true);
+    showToast(`已删除《${b.title}》`);
+  }
+
+  // =========================================================================
+  // 6. 章节时间轴滑块
+  // =========================================================================
+  function renderTimelineBar() {
+    const book = getActiveBook();
+    const slider = document.getElementById('chapterSlider');
+    slider.max = book.maxChapter;
+    slider.value = book.currentChapter;
+    document.getElementById('chapterReadout').textContent = `第 ${book.currentChapter} 章`;
+    document.getElementById('maxChapLabel').textContent = book.maxChapter;
+    document.getElementById('sliderMaxEnd').textContent = `第${book.maxChapter}章`;
+  }
+
+  function onChapterSliderInput(val) {
+    const book = getActiveBook();
+    book.currentChapter = Math.max(1, parseInt(val, 10) || 1);
+    document.getElementById('chapterReadout').textContent = `第 ${book.currentChapter} 章`;
+    syncGraphToVis();
+    renderQuickList();
+    clearTimeout(onChapterSliderInput._saveT);
+    onChapterSliderInput._saveT = setTimeout(() => saveStore(false), 300);
+  }
+
+  function promptMaxChapter() {
+    const book = getActiveBook();
+    const next = prompt('设置本书时间轴最大章节数（例如 500、1000、2000）：', String(book.maxChapter));
+    if (!next) return;
+    const num = parseInt(next, 10);
+    if (isNaN(num) || num < 10) { showToast('请输入大于等于 10 的数字'); return; }
+    book.maxChapter = num;
+    if (book.currentChapter > num) book.currentChapter = num;
+    saveStore(true);
+    renderTimelineBar();
+    syncGraphToVis();
+  }
+
+  function jumpToLatestChapter() {
+    const book = getActiveBook();
+    book.currentChapter = book.maxChapter;
+    saveStore(false);
+    renderTimelineBar();
+    syncGraphToVis();
+    renderQuickList();
+  }
+
+  // =========================================================================
+  // 7. 阵营与势力标签快捷筛选条
+  // =========================================================================
+  function renderFilterStrip() {
+    const book = getActiveBook();
+    const allTags = new Set();
+    book.characters.forEach(c => (c.tags || []).forEach(t => allTags.add(t)));
+
+    const items = [
+      { type: 'all', value: '', label: '全部' },
+      { type: 'group', value: 'protagonist', label: '🌟 主角团' },
+      { type: 'group', value: 'ally', label: '🌿 友方' },
+      { type: 'group', value: 'villain', label: '🔥 反派' },
+      { type: 'group', value: 'neutral', label: '☁️ 中立' }
+    ];
+
+    let html = items.map(it => {
+      const isActive = activeFilter.type === it.type && activeFilter.value === it.value;
+      return `<button class="filter-pill ${isActive ? 'active' : ''}" onclick="setFilter('${it.type}','${escapeHtml(it.value)}')">${it.label}</button>`;
+    }).join('');
+
+    if (allTags.size > 0) {
+      html += '<span class="filter-divider"></span>';
+      html += Array.from(allTags).map(tag => {
+        const isActive = activeFilter.type === 'tag' && activeFilter.value === tag;
+        return `<button class="filter-pill ${isActive ? 'active' : ''}" onclick="setFilter('tag','${escapeHtml(tag)}')">#${escapeHtml(tag)}</button>`;
+      }).join('');
+    }
+
+    document.getElementById('filterStrip').innerHTML = html;
+  }
+
+  function setFilter(type, value) {
+    if (activeFilter.type === type && activeFilter.value === value && type !== 'all') {
+      activeFilter = { type: 'all', value: '' };
+    } else {
+      activeFilter = { type, value };
+    }
+    renderFilterStrip();
+    syncGraphToVis();
+  }
+
+  // =========================================================================
+  // 8. ✨ 灵感熔炉（AI 模式 + 本地极速解析 + 预览确认区）
+  // =========================================================================
+  function chineseToNumber(str) {
+    if (/^\d+$/.test(str)) return parseInt(str, 10);
+    const map = { 零:0, 一:1, 二:2, 两:2, 三:3, 四:4, 五:5, 六:6, 七:7, 八:8, 九:9 };
+    const unit = { 十:10, 百:100, 千:1000 };
+    let total = 0, num = 0;
+    for (const ch of str) {
+      if (ch in map) num = map[ch];
+      else if (ch in unit) {
+        total += (num || 1) * unit[ch];
+        num = 0;
+      }
+    }
+    return total + num;
+  }
+
+  function extractChapterFromText(text, fallback) {
+    const m = text.match(/第\s*([0-9一二三四五六七八九十百千两零]+)\s*[章回节]/);
+    if (m) {
+      const n = chineseToNumber(m[1]);
+      if (n > 0) return n;
+    }
+    return fallback;
+  }
+
+  function inferGroupFromText(text) {
+    if (/(反派|魔头|邪派|死敌|死对头|杀手|叛徒|反目|仇敌|恶霸|魔王|幕后黑手)/.test(text)) return 'villain';
+    if (/(主角|男主|女主|第一主角|主角团)/.test(text)) return 'protagonist';
+    if (/(师父|师尊|徒弟|半师|好友|挚友|盟友|红颜|道侣|恩人|护道|帮手|伙伴)/.test(text)) return 'ally';
+    return 'neutral';
+  }
+
+  function extractTagsFromText(text) {
+    const tags = new Set();
+    const hashMatches = text.matchAll(/#([\u4e00-\u9fa5a-zA-Z0-9_]{2,10})/g);
+    for (const m of hashMatches) tags.add(m[1]);
+
+    const segments = text.split(/[，。；！？、\s,.;!?]|(?:在|于|到|去|从|来自|出身|位于|属于|加入|隐居|遇到|的|是|为|与|和)/);
+    const placeRe = /([\u4e00-\u9fa5]{1,4}(?:学院|宗|阁|殿|派|门|院|城|域|谷|楼|盟|会|宫|山|家|氏|军|局|社|帮|组))$/;
+    const stopSet = new Set(['反派','正派','邪派','帮派','门派','大家','人家','自己','学院','宗门','家族','城池','势力','社会','机会','学会']);
+    segments.forEach(seg => {
+      const m = seg.match(placeRe);
+      if (!m) return;
+      const t = m[1].replace(/^(?:现在|当年|后来|这个|那个|一个|什么|他们|我们|帮我|写个)/g, '');
+      if (t.length >= 2 && t.length <= 6 && !stopSet.has(t) && !/(?:反派|正派|邪派)$/.test(t)) {
+        tags.add(t);
+      }
+    });
+    return Array.from(tags).slice(0, 4);
+  }
+
+  function runLocalForge() {
+    const raw = document.getElementById('furnaceInput').value.trim();
+    if (!raw) {
+      showToast('请先在灵感熔炉里随便写几句话或关键词');
+      document.getElementById('furnaceInput').focus();
+      return;
+    }
+
+    const book = getActiveBook();
+    const chapter = extractChapterFromText(raw, book.currentChapter);
+
+    // 尝试提取新人物姓名
+    let name = '';
+    const namePatterns = [
+      /(?:名叫|叫做|叫作|名为|叫做|叫|新加[^，。；,]*?叫)[\s「【"']*([\u4e00-\u9fa5A-Za-z·]{2,6})/,
+      /^[【「]([\u4e00-\u9fa5A-Za-z·]{2,6})[】」]/,
+      /^([\u4e00-\u9fa5A-Za-z·]{2,5})[：:]/
+    ];
+    for (const re of namePatterns) {
+      const m = raw.match(re);
+      if (m && m[1]) {
+        name = m[1].replace(/(是|的|个|人)$/, '').trim();
+        break;
+      }
+    }
+
+    const group = inferGroupFromText(raw);
+    const tags = extractTagsFromText(raw);
+    const relations = [];
+    const seenTargets = new Set();
+
+    // 1. 解析 @人名 关系
+    const atRe = /@([\u4e00-\u9fa5a-zA-Z0-9_·]+)(?:\s*(?:的|是|为|:|：|\()\s*|\s+)([\u4e00-\u9fa5a-zA-Z0-9_\/]{1,12})/g;
+    for (const m of raw.matchAll(atRe)) {
+      const target = m[1].trim();
+      const label = m[2].replace(/[\)），。；！!?,、]/g, '').trim() || '关联';
+      if (target && target !== name && !seenTargets.has(target)) {
+        seenTargets.add(target);
+        relations.push({ target, label, chapter, direction: 'out' });
+      }
+    }
+
+    // 2. 自动扫描句中出现的老人物 + 周边关系关键词
+    const clauses = raw.split(/[，。；！？\n,!?;]+/).filter(Boolean);
+    const relWordRe = /(反目师兄|翻脸师兄弟|死对头|生死之交|青梅竹马|未婚妻|未婚夫|红颜知己|半个徒弟|半师|师兄|师姐|师弟|师妹|师父|师傅|师尊|徒弟|死敌|仇人|背叛|叛徒|暗算|暗恋|喜欢|道侣|夫妻|恋人|盟友|挚友|好友|恩人|宿敌|反目|翻脸|追杀|同门|父子|母子|兄弟|姐妹|仇敌|手下|上司|对手)/;
+
+    book.characters.forEach(existing => {
+      if (existing.id === name || seenTargets.has(existing.id)) return;
+      if (!raw.includes(existing.id)) return;
+
+      let matchedLabel = '关联';
+      for (let i = 0; i < clauses.length; i++) {
+        if (!clauses[i].includes(existing.id)) continue;
+        // 综合当前分句和下一分句判断关系（例如：“当年是药老的师兄，因为抢丹方翻脸了”）
+        const windowText = clauses[i] + ' ' + (clauses[i + 1] || '');
+        const hasTurn = /(翻脸|反目|背叛|暗算|决裂|死敌|死对头|仇人)/.test(windowText);
+        const rm = windowText.match(relWordRe);
+        if (rm) {
+          let word = rm[1];
+          if (word === '半个徒弟') word = '半师';
+          if (hasTurn && !/(翻脸|反目|背叛|暗算|决裂|死敌|死对头|仇人)/.test(word)) {
+            word = `反目${word}`;
+          }
+          matchedLabel = word;
+        } else if (hasTurn) {
+          matchedLabel = '反目/敌对';
+        }
+        break;
+      }
+
+      seenTargets.add(existing.id);
+      relations.push({ target: existing.id, label: matchedLabel, chapter, direction: 'out' });
+    });
+
+    // 3. 整理成结构化设定卡
+    const structuredBio = [
+      `【出场章节】第 ${chapter} 章`,
+      tags.length ? `【所属势力】${tags.join('、')}` : '',
+      `【设定摘要】${raw}`
+    ].filter(Boolean).join('\n');
+
+    openPreviewCard({
+      name,
+      group,
+      firstChapter: chapter,
+      tags,
+      bio: structuredBio,
+      avatar: (book.characters.find(c => c.id === name) || {}).avatar || null,
+      relations
+    });
+
+    showToast(name ? `本地解析完成：识别到【${name}】及 ${relations.length} 条关系` : '本地解析完成，请在预览卡补充人物姓名');
+  }
+
+  async function runAiForge() {
+    const raw = document.getElementById('furnaceInput').value.trim();
+    if (!raw) {
+      showToast('请先在灵感熔炉里写一段草稿或几个关键词');
+      document.getElementById('furnaceInput').focus();
+      return;
+    }
+
+    const { url, key, model } = store.aiConfig || {};
+    if (!key) {
+      showToast('尚未配置 AI Key，先为你打开配置窗口（也可用左侧免 API 本地解析）');
+      openModal('aiModal');
+      return;
+    }
+
+    const btn = document.getElementById('aiForgeBtn');
+    const oldText = btn.textContent;
+    btn.disabled = true;
+    btn.textContent = '⏳ 正在润色并抽关系...';
+
+    try {
+      const book = getActiveBook();
+      const existingNames = book.characters.map(c => c.id).join('、') || '暂无';
+      const endpoint = (url || 'https://api.deepseek.com/v1').replace(/\/$/, '') + '/chat/completions';
+
+      const prompt = `你是一位资深长篇小说设定师。当前小说是《${book.title}》，当前写作进度第 ${book.currentChapter} 章。
+小说里已有的人物名单：【${existingNames}】。
+
+作者在「灵感熔炉」中输入的草稿/关键词如下：
+"""
+${raw}
+"""
+
+请你完成两件事：
+1. 将草稿润色、扩写成条理清晰的《人物设定卡》（bio 字段，用换行分段包含：【身份定位】、【性格特点】、【背景小传】）。
+2. 提取出该人物与其他人物的关系列表（relations）。如果涉及到已有名单中的人物，target 必须严格与已有名单里的名字一字不差！如果出现新人物也可以提取。关系简称控制在 2-6 字，并提取发生章节（未提及则用人物出场章或 ${book.currentChapter}）。
+
+严格只输出一个合法 JSON 对象，不要包含 Markdown 代码块或任何多余说明，结构如下：
+{
+  "name": "人物姓名",
+  "group": "protagonist 或 ally 或 villain 或 neutral",
+  "firstChapter": 85,
+  "tags": ["势力或地点标签1", "标签2"],
+  "bio": "【身份定位】...\n【性格特点】...\n【背景小传】...",
+  "relations": [
+    {"target": "对方准确人名", "label": "关系简称", "chapter": 85, "direction": "out"}
+  ]
+}`;
+
+      const res = await fetch(endpoint, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${key}`
+        },
+        body: JSON.stringify({
+          model: model || 'deepseek-chat',
+          messages: [{ role: 'user', content: prompt }],
+          temperature: 0.45
+        })
+      });
+
+      if (!res.ok) {
+        const errText = await res.text();
+        throw new Error(`HTTP ${res.status}: ${errText.slice(0, 120)}`);
+      }
+
+      const data = await res.json();
+      const content = data?.choices?.[0]?.message?.content || '';
+      const jsonMatch = content.match(/\{[\s\S]*\}/);
+      if (!jsonMatch) throw new Error('AI 返回内容未包含有效 JSON');
+
+      const parsed = JSON.parse(jsonMatch[0]);
+      const charName = String(parsed.name || '').trim();
+      const existingChar = book.characters.find(c => c.id === charName);
+      const firstChap = Math.max(1, parseInt(parsed.firstChapter, 10) || extractChapterFromText(raw, book.currentChapter));
+
+      openPreviewCard({
+        name: charName,
+        group: GROUP_META[parsed.group] ? parsed.group : inferGroupFromText(raw),
+        firstChapter: firstChap,
+        tags: Array.isArray(parsed.tags) ? parsed.tags.map(t => String(t).replace(/^#/, '').trim()).filter(Boolean) : [],
+        bio: String(parsed.bio || raw).trim(),
+        avatar: existingChar ? existingChar.avatar : null,
+        relations: Array.isArray(parsed.relations)
+          ? parsed.relations.map(r => ({
+              target: String(r.target || '').trim(),
+              label: String(r.label || '关联').trim(),
+              chapter: Math.max(1, parseInt(r.chapter, 10) || firstChap),
+              direction: r.direction === 'in' ? 'in' : 'out'
+            })).filter(r => r.target && r.target !== charName)
+          : []
+      });
+
+      showToast('✨ AI 设定卡与关系已生成，请核对后入库');
+    } catch (err) {
+      showToast('AI 调用失败：' + err.message);
+    } finally {
+      btn.disabled = false;
+      btn.textContent = oldText;
+    }
+  }
+
+  function openManualBlankPreview() {
+    const book = getActiveBook();
+    openPreviewCard({
+      name: '',
+      group: 'neutral',
+      firstChapter: book.currentChapter,
+      tags: [],
+      bio: '【身份定位】\n【性格特点】\n【背景小传】',
+      avatar: null,
+      relations: []
+    });
+    document.getElementById('pvName').focus();
+  }
+
+  function openPreviewCard(state) {
+    previewState = { removedRelIds: [], ...state };
+    document.getElementById('pvName').value = state.name || '';
+    document.getElementById('pvGroup').value = state.group || 'neutral';
+    document.getElementById('pvChapter').value = state.firstChapter || 1;
+    document.getElementById('pvTags').value = (state.tags || []).join(', ');
+    document.getElementById('pvBio').value = state.bio || '';
+    document.getElementById('pvRelChap').value = state.firstChapter || 1;
+    document.getElementById('pvAddRelRow').classList.remove('open');
+
+    refreshPreviewAvatar();
+    renderPreviewRelations();
+    const card = document.getElementById('previewCard');
+    card.classList.add('open');
+    card.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
+
+  function closePreview() {
+    previewState = null;
+    document.getElementById('previewCard').classList.remove('open');
+  }
+
+  function refreshPreviewAvatar() {
+    if (!previewState) return;
+    const name = document.getElementById('pvName').value.trim() || '新';
+    const group = document.getElementById('pvGroup').value;
+    document.getElementById('previewAvatarImg').src = previewState.avatar || generateAvatarSvg(name, group);
+    document.getElementById('resetAvatarBtn').style.display = previewState.avatar ? 'inline-flex' : 'none';
+  }
+
+  function resetPreviewAvatar() {
+    if (!previewState) return;
+    previewState.avatar = null;
+    refreshPreviewAvatar();
+    showToast('已恢复默认渐变首字母头像');
+  }
+
+  function renderPreviewRelations() {
+    const host = document.getElementById('pvRelList');
+    if (!previewState || previewState.relations.length === 0) {
+      host.innerHTML = '<span style="font-size:11.5px;color:var(--text-muted);">暂未提取到关系，可点右上角「+ 手动添加」</span>';
+      return;
+    }
+    const selfName = document.getElementById('pvName').value.trim() || '本角色';
+    host.innerHTML = previewState.relations.map((r, i) => {
+      const style = classifyRelation(r.label);
+      const arrowText = r.direction === 'in'
+        ? `${escapeHtml(r.target)} ─ ${escapeHtml(style.displayLabel)} → ${escapeHtml(selfName)}`
+        : `${escapeHtml(selfName)} ─ ${escapeHtml(style.displayLabel)} → ${escapeHtml(r.target)}`;
+      return `
+        <span class="rel-pill ${style.type}" title="点击调换关系方向">
+          <span style="cursor:pointer;" onclick="flipPreviewRel(${i})">${arrowText} <small style="opacity:0.75;">(第${r.chapter}章)</small></span>
+          <button class="rel-pill-del" onclick="removePreviewRel(${i})" aria-label="删除此关系">✕</button>
+        </span>
+      `;
+    }).join('');
+  }
+
+  function flipPreviewRel(index) {
+    if (!previewState || !previewState.relations[index]) return;
+    const rel = previewState.relations[index];
+    rel.direction = rel.direction === 'in' ? 'out' : 'in';
+    renderPreviewRelations();
+  }
+
+  function removePreviewRel(index) {
+    if (!previewState) return;
+    const [removed] = previewState.relations.splice(index, 1);
+    if (removed && removed.relId) {
+      previewState.removedRelIds.push(removed.relId);
+    }
+    renderPreviewRelations();
+  }
+
+  function togglePreviewAddRel() {
+    const row = document.getElementById('pvAddRelRow');
+    row.classList.toggle('open');
+    if (row.classList.contains('open')) {
+      document.getElementById('pvRelChap').value = document.getElementById('pvChapter').value || getActiveBook().currentChapter;
+      document.getElementById('pvRelTarget').focus();
+    }
+  }
+
+  function addPreviewRelFromInline() {
+    if (!previewState) return;
+    const target = document.getElementById('pvRelTarget').value.trim();
+    const label = document.getElementById('pvRelLabel').value.trim() || '关联';
+    const chapter = Math.max(1, parseInt(document.getElementById('pvRelChap').value, 10) || getActiveBook().currentChapter);
+    if (!target) { showToast('请输入对方人名'); return; }
+    previewState.relations.push({ target, label, chapter, direction: 'out' });
+    document.getElementById('pvRelTarget').value = '';
+    document.getElementById('pvRelLabel').value = '';
+    renderPreviewRelations();
+  }
+
+  function commitPreviewToGraph() {
+    if (!previewState) return;
+    const name = document.getElementById('pvName').value.trim();
+    if (!name) {
+      showToast('请先填写人物姓名');
+      document.getElementById('pvName').focus();
+      return;
+    }
+
+    const book = getActiveBook();
+    const group = document.getElementById('pvGroup').value;
+    const firstChapter = Math.max(1, parseInt(document.getElementById('pvChapter').value, 10) || 1);
+    const tags = document.getElementById('pvTags').value
+      .split(/[,，、\s#]+/)
+      .map(s => s.trim())
+      .filter(Boolean);
+    const bio = document.getElementById('pvBio').value.trim();
+
+    // 写入或更新角色
+    let char = book.characters.find(c => c.id === name);
+    if (char) {
+      char.group = group;
+      char.firstChapter = firstChapter;
+      char.tags = tags;
+      char.bio = bio;
+      if (previewState.avatar !== undefined) char.avatar = previewState.avatar;
+    } else {
+      char = { id: name, label: name, group, firstChapter, tags, bio, avatar: previewState.avatar || null, x: null, y: null };
+      book.characters.push(char);
+    }
+
+    // 同步移除在编辑预览中手动点 ✕ 删掉的旧关系
+    if (previewState.removedRelIds && previewState.removedRelIds.length > 0) {
+      const removedSet = new Set(previewState.removedRelIds);
+      book.relations = book.relations.filter(r => !removedSet.has(r.id));
+    }
+
+    // 如果出场章大于当前上限或进度，自动拓宽方便立刻看到
+    let highestChap = firstChapter;
+    previewState.relations.forEach(r => {
+      if (r.chapter > highestChap) highestChap = r.chapter;
+      if (!book.characters.find(c => c.id === r.target)) {
+        book.characters.push({
+          id: r.target,
+          label: r.target,
+          group: 'neutral',
+          firstChapter: Math.min(firstChapter, r.chapter),
+          tags: [],
+          bio: `由【${name}】的设定自动关联创建，待补充详细小传。`,
+          avatar: null,
+          x: null,
+          y: null
+        });
+      }
+      const from = r.direction === 'in' ? r.target : name;
+      const to = r.direction === 'in' ? name : r.target;
+      // 若是编辑已有关系或同对人物同章节关系，则原地更新；不同章节则保留为关系演变史
+      const existingRel = (r.relId && book.relations.find(item => item.id === r.relId))
+        || book.relations.find(item => pairKey(item.from, item.to) === pairKey(from, to) && item.chapter === r.chapter);
+      if (existingRel) {
+        existingRel.from = from;
+        existingRel.to = to;
+        existingRel.label = r.label;
+        existingRel.chapter = r.chapter;
+      } else {
+        book.relations.push({ id: uid('rel'), from, to, label: r.label, chapter: r.chapter });
+      }
+    });
+
+    if (highestChap > book.maxChapter) book.maxChapter = highestChap;
+    if (highestChap > book.currentChapter) book.currentChapter = highestChap;
+
+    saveStore(true);
+    closePreview();
+    document.getElementById('furnaceInput').value = '';
+    activeFilter = { type: 'all', value: '' };
+    renderAll();
+
+    if (network) {
+      setTimeout(() => {
+        network.focus(name, { scale: 1.15, animation: { duration: 450 } });
+        showCharacterCard(name);
+      }, 150);
+    }
+    showToast(`🚀 【${name}】已入库织网！`);
+  }
+
+  // =========================================================================
+  // 9. 离线随机起名 & 性格反差灵感骰子
+  // =========================================================================
+  let diceGenre = 'xuanhuan';
+  let currentDiceSeed = null;
+
+  const DICE_POOLS = {
+    xuanhuan: {
+      surnames: ['沈','顾','谢','墨','苏','萧','陆','燕','楚','秦','白','夜','洛','慕容','南宫','司徒','云','玄','冷','温'],
+      names: ['清秋','无咎','辞镜','玄冥','沧溟','扶摇','青霜','孤鸿','惊蛰','知微','归尘','星河','寒舟','玉衡','长风','半夏','听澜','霜降','问道','九歌'],
+      roles: ['拍卖会首席鉴宝师','黑市情报贩子','隐世毒医','宗门执事长老','落魄古族少主','悬赏阁金牌杀手','守塔扫地老僧','炼器坊疯癫大师','皇室密探','酒馆老板娘'],
+      traits: ['笑面虎却极度护短','表面贪财实则重诺','温文尔雅却嗜杀成性','嘴毒心软的傲娇怪','看似怯懦实为扮猪吃虎','满口仁义道德的伪君子','极度怕死却总被迫救场','冷面社恐但极其靠谱'],
+      hooks: ['暗中握有一枚失传古令','曾欠主角或反派一条命','一直在寻找失踪的同门师妹','身中奇毒活不过三年','真实身份是敌对势力的卧底']
+    },
+    modern: {
+      surnames: ['林','陈','周','陆','江','许','顾','沈','宋','程','叶','唐','纪','裴','贺','钟','温','季','傅','秦'],
+      names: ['知行','砚书','闻舟','时宜','清晏','明澈','屿白','南栀','景深','疏影','星野','晚宁','致远','朝夕','嘉禾','临风','云舒','言蹊','慕白','安然'],
+      roles: ['金牌刑辩律师','独立调查记者','私人拍卖行顾问','急诊科副主任','古董修复师','风投合伙人','退役特警保镖','网红餐厅主厨','法医助理','金融灰产操盘手'],
+      traits: ['毒舌洁癖却爱收留流浪猫','表面佛系实则掌控欲极强','极致理性但在感情上迟钝','八面玲珑的社交恐怖分子','平时散漫一进专业领域就变疯批','温柔体贴但从不讲真话'],
+      hooks: ['手里存着十年前旧案的关键录音','表面合作实则在替死去搭档复仇','是某豪门不愿公开的私生子','因一次医疗/商业事故与主角结怨']
+    },
+    fantasy: {
+      surnames: ['艾伦','塞巴斯','薇拉','卡斯帕','莉莉安','奥利弗','伊芙琳','罗兰','索菲亚','加百列','克劳德','海伦娜','马库斯','阿斯特'],
+      names: ['·冯·克莱因','·夜风','·银月','·灰烬','·晨星','·黑棘','·霜语','·赤鸦','·圣盾','·星坠','·雾刃'],
+      roles: ['流亡炼金术士','教会异端审判官','飞艇走私船长','宫廷占星师','赏金猎人公会接待员','古龙遗迹学者','地下魔药商人','失势贵族骑士'],
+      traits: ['虔诚祈祷却满嘴脏话','迷恋爆炸艺术的优雅绅士','冷漠无情却对古书毫无抵抗力','极度守财但肯为誓言赴死','健忘迷糊的顶级战略家'],
+      hooks: ['体内存有被封印的古代契约恶魔','正在暗中收集七件禁忌遗物','曾亲手放走过一名头号通缉犯','拥有能听见物体记忆的诅咒']
+    }
+  };
+
+  function pickRand(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+
+  function toggleDicePanel() {
+    const panel = document.getElementById('dicePanel');
+    panel.classList.toggle('open');
+    if (panel.classList.contains('open') && !currentDiceSeed) rollInspiration();
+  }
+
+  function setDiceGenre(g) {
+    diceGenre = g;
+    document.querySelectorAll('#genrePills .genre-pill').forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.genre === g);
+    });
+    rollInspiration();
+  }
+
+  function rollInspiration() {
+    const pool = DICE_POOLS[diceGenre] || DICE_POOLS.xuanhuan;
+    const name = pickRand(pool.surnames) + pickRand(pool.names);
+    const role = pickRand(pool.roles);
+    const trait = pickRand(pool.traits);
+    const hook = pickRand(pool.hooks);
+    const chap = getActiveBook().currentChapter;
+    currentDiceSeed = { name, role, trait, hook, chap };
+
+    document.getElementById('diceResult').innerHTML = `
+      <b>${escapeHtml(name)}</b> · ${escapeHtml(role)}<br>
+      <span style="color:var(--text-secondary);">性格反差：${escapeHtml(trait)}｜伏笔：${escapeHtml(hook)}</span>
+    `;
+  }
+
+  function applyDiceToFurnace() {
+    if (!currentDiceSeed) rollInspiration();
+    const s = currentDiceSeed;
+    const book = getActiveBook();
+    const randomExisting = book.characters.length > 0 ? pickRand(book.characters).id : '';
+    const relHint = randomExisting ? `，与 ${randomExisting} 存在潜在瓜葛` : '';
+    document.getElementById('furnaceInput').value =
+      `第${s.chap}章新出场一个角色叫${s.name}，身份是${s.role}，性格${s.trait}，${s.hook}${relHint}。`;
+    showToast('已填入灵感熔炉，点按钮即可生成设定卡');
+  }
+
+  // =========================================================================
+  // 10. 人物详情抽屉 & 关系演变时间线抽屉
+  // =========================================================================
+  function closeDetailDrawers() {
+    document.getElementById('charDetailCard').classList.remove('open');
+    document.getElementById('edgeDetailCard').classList.remove('open');
+    selectedCharId = null;
+    selectedEdgePair = null;
+  }
+
+  function showCharacterCard(charId, closeOthers = true) {
+    const book = getActiveBook();
+    const char = book.characters.find(c => c.id === charId);
+    if (!char) return;
+    if (closeOthers) document.getElementById('edgeDetailCard').classList.remove('open');
+    selectedCharId = charId;
+    selectedEdgePair = null;
+
+    const meta = GROUP_META[char.group] || GROUP_META.neutral;
+    document.getElementById('cardAvatarImg').src = getCharAvatarSrc(char);
+    document.getElementById('cardTitle').textContent = char.label;
+    document.getElementById('cardMeta').innerHTML = `
+      <span>${meta.icon} ${meta.name}</span>
+      <span>·</span>
+      <span>第 ${char.firstChapter} 章登场</span>
+    `;
+
+    const tagsEl = document.getElementById('cardTags');
+    tagsEl.innerHTML = (char.tags || []).map(t => `<span class="tag-chip">#${escapeHtml(t)}</span>`).join('');
+    tagsEl.style.display = (char.tags && char.tags.length) ? 'flex' : 'none';
+
+    document.getElementById('cardBio').textContent = char.bio || '暂无详细设定记录';
+
+    // 汇总该人物截至当前章节的最新关系
+    const curChap = book.currentChapter;
+    const relMap = new Map();
+    book.relations.forEach((r, idx) => {
+      if ((r.from === charId || r.to === charId) && r.chapter <= curChap) {
+        const other = r.from === charId ? r.to : r.from;
+        const prev = relMap.get(other);
+        if (!prev || r.chapter > prev.r.chapter || (r.chapter === prev.r.chapter && idx > prev.idx)) {
+          relMap.set(other, { r, idx });
+        }
+      }
+    });
+
+    const relContainer = document.getElementById('cardRelations');
+    if (relMap.size === 0) {
+      relContainer.innerHTML = '<span style="font-size:12px;color:var(--text-muted);">当前章节暂无已建立关系</span>';
+    } else {
+      relContainer.innerHTML = Array.from(relMap.entries()).map(([other, { r }]) => {
+        const style = classifyRelation(r.label);
+        return `
+          <button class="rel-pill ${style.type}" onclick="focusCharacter('${escapeHtml(other)}')">
+            <span>${escapeHtml(other)}</span>
+            <span style="opacity:0.82;">(${escapeHtml(style.displayLabel)})</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    document.getElementById('charDetailCard').classList.add('open');
+  }
+
+  function focusCharacter(charId) {
+    const book = getActiveBook();
+    const char = book.characters.find(c => c.id === charId);
+    if (!char) return;
+    if (char.firstChapter > book.currentChapter) {
+      book.currentChapter = char.firstChapter;
+      renderTimelineBar();
+      syncGraphToVis();
+      renderQuickList();
+      showToast(`已自动推进时间轴至第 ${char.firstChapter} 章以查看【${char.label}】`);
+    }
+    if (network) network.focus(charId, { scale: 1.18, animation: { duration: 400 } });
+    showCharacterCard(charId);
+  }
+
+  function editCurrentChar() {
+    const book = getActiveBook();
+    const char = book.characters.find(c => c.id === selectedCharId);
+    if (!char) return;
+
+    // 展开侧边栏（若折叠中）
+    const sidebar = document.getElementById('sidebar');
+    if (sidebar.classList.contains('collapsed')) toggleSidebar();
+
+    // 找出该人物关联的所有关系放入预览卡编辑
+    const existingRels = book.relations
+      .filter(r => r.from === char.id || r.to === char.id)
+      .map(r => ({
+        relId: r.id,
+        target: r.from === char.id ? r.to : r.from,
+        label: r.label,
+        chapter: r.chapter,
+        direction: r.from === char.id ? 'out' : 'in'
+      }));
+
+    openPreviewCard({
+      name: char.id,
+      group: char.group,
+      firstChapter: char.firstChapter,
+      tags: [...(char.tags || [])],
+      bio: char.bio,
+      avatar: char.avatar,
+      relations: existingRels
+    });
+  }
+
+  function deleteCurrentChar() {
+    const book = getActiveBook();
+    if (!selectedCharId || !confirm(`确定删除【${selectedCharId}】及其所有关系连线吗？`)) return;
+    book.characters = book.characters.filter(c => c.id !== selectedCharId);
+    book.relations = book.relations.filter(r => r.from !== selectedCharId && r.to !== selectedCharId);
+    closeDetailDrawers();
+    saveStore(true);
+    renderAll();
+    showToast('已删除该人物');
+  }
+
+  function openQuickConnectFromDetail() {
+    if (!selectedCharId) return;
+    const book = getActiveBook();
+    const target = prompt(`想把【${selectedCharId}】连向哪位人物？请输入对方姓名：`);
+    if (!target || !target.trim()) return;
+    const cleanTarget = target.trim();
+    if (cleanTarget === selectedCharId) { showToast('不能连向自己'); return; }
+    if (!book.characters.find(c => c.id === cleanTarget)) {
+      book.characters.push({
+        id: cleanTarget, label: cleanTarget, group: 'neutral',
+        firstChapter: book.currentChapter, tags: [],
+        bio: `由【${selectedCharId}】手动连线创建，待补充设定。`,
+        avatar: null, x: null, y: null
+      });
+    }
+    openConnectBubble(selectedCharId, cleanTarget, window.innerWidth / 2, window.innerHeight / 2);
+  }
+
+  // 点击连线：查看与编辑两人关系演变时间线
+  function showEdgeDetailCard(idA, idB) {
+    const book = getActiveBook();
+    document.getElementById('charDetailCard').classList.remove('open');
+    selectedCharId = null;
+    selectedEdgePair = [idA, idB];
+
+    document.getElementById('edgeCardTitle').textContent = `${idA} ⇄ ${idB}`;
+    const key = pairKey(idA, idB);
+    const stages = book.relations
+      .filter(r => pairKey(r.from, r.to) === key)
+      .sort((a, b) => a.chapter - b.chapter);
+
+    // 找出当前章节下生效的那一段
+    let activeStageId = null;
+    stages.forEach(s => { if (s.chapter <= book.currentChapter) activeStageId = s.id; });
+
+    const listEl = document.getElementById('edgeTimelineList');
+    if (stages.length === 0) {
+      listEl.innerHTML = '<div style="font-size:12px;color:var(--text-muted);">暂无关系记录</div>';
+    } else {
+      listEl.innerHTML = stages.map(s => {
+        const style = classifyRelation(s.label);
+        const isCurrent = s.id === activeStageId;
+        const isFuture = s.chapter > book.currentChapter;
+        return `
+          <div class="edge-stage ${isCurrent ? 'active-stage' : ''}" style="${isFuture ? 'opacity:0.55;' : ''}">
+            <div class="edge-stage-main">
+              <div class="edge-stage-chap">
+                第 ${s.chapter} 章 ${isCurrent ? '· 当前生效' : (isFuture ? '· 尚未发生' : '· 历史阶段')}
+              </div>
+              <div class="edge-stage-dir">
+                <span>${escapeHtml(s.from)} → ${escapeHtml(s.to)}</span>
+                <span class="rel-pill ${style.type}" style="padding:2px 7px;font-size:11px;">${escapeHtml(style.displayLabel)}</span>
+              </div>
+            </div>
+            <div style="display:flex;gap:4px;flex-shrink:0;">
+              <button class="mini-btn" onclick="editEdgeStage('${s.id}')">改</button>
+              <button class="mini-btn" style="color:var(--danger);" onclick="deleteEdgeStage('${s.id}')">删</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    const dirSelect = document.getElementById('newStageDir');
+    dirSelect.innerHTML = `
+      <option value="ab">${escapeHtml(idA)} → ${escapeHtml(idB)}</option>
+      <option value="ba">${escapeHtml(idB)} → ${escapeHtml(idA)}</option>
+    `;
+    document.getElementById('newStageChap').value = book.currentChapter;
+    document.getElementById('newStageLabel').value = '';
+    document.getElementById('edgeDetailCard').classList.add('open');
+  }
+
+  function addNewEdgeStage() {
+    if (!selectedEdgePair) return;
+    const book = getActiveBook();
+    const [idA, idB] = selectedEdgePair;
+    const dir = document.getElementById('newStageDir').value;
+    const chapter = Math.max(1, parseInt(document.getElementById('newStageChap').value, 10) || book.currentChapter);
+    const label = document.getElementById('newStageLabel').value.trim();
+    if (!label) { showToast('请输入关系名称'); return; }
+
+    book.relations.push({
+      id: uid('rel'),
+      from: dir === 'ab' ? idA : idB,
+      to: dir === 'ab' ? idB : idA,
+      label,
+      chapter
+    });
+    if (chapter > book.maxChapter) book.maxChapter = chapter;
+    saveStore(true);
+    renderTimelineBar();
+    syncGraphToVis();
+    showEdgeDetailCard(idA, idB);
+    showToast(`已记录第 ${chapter} 章关系变化：${label}`);
+  }
+
+  function editEdgeStage(relId) {
+    const book = getActiveBook();
+    const rel = book.relations.find(r => r.id === relId);
+    if (!rel) return;
+    const newLabel = prompt('修改关系名称：', rel.label);
+    if (newLabel === null) return;
+    const newChap = prompt('修改发生章节：', String(rel.chapter));
+    if (newChap === null) return;
+    if (newLabel.trim()) rel.label = newLabel.trim();
+    const chapNum = parseInt(newChap, 10);
+    if (!isNaN(chapNum) && chapNum >= 1) {
+      rel.chapter = chapNum;
+      if (chapNum > book.maxChapter) book.maxChapter = chapNum;
+    }
+    saveStore(true);
+    renderTimelineBar();
+    syncGraphToVis();
+    if (selectedEdgePair) showEdgeDetailCard(selectedEdgePair[0], selectedEdgePair[1]);
+  }
+
+  function deleteEdgeStage(relId) {
+    const book = getActiveBook();
+    book.relations = book.relations.filter(r => r.id !== relId);
+    saveStore(true);
+    syncGraphToVis();
+    if (selectedEdgePair) {
+      const remaining = book.relations.some(r => pairKey(r.from, r.to) === pairKey(selectedEdgePair[0], selectedEdgePair[1]));
+      if (remaining) showEdgeDetailCard(selectedEdgePair[0], selectedEdgePair[1]);
+      else closeDetailDrawers();
+    }
+    showToast('已删除该段关系');
+  }
+
+  // =========================================================================
+  // 11. iPad / 触屏“手动拖拽连线模式”
+  // =========================================================================
+  function toggleConnectMode(forceState) {
+    connectMode = typeof forceState === 'boolean' ? forceState : !connectMode;
+    const btn = document.getElementById('connectModeBtn');
+    const overlay = document.getElementById('connect-overlay');
+    const banner = document.getElementById('connectBanner');
+
+    btn.classList.toggle('connect-on', connectMode);
+    btn.textContent = connectMode ? '🔗 退出连线' : '🔗 手动连线';
+    overlay.classList.toggle('active', connectMode);
+    banner.classList.toggle('open', connectMode);
+
+    if (network) {
+      network.setOptions({
+        interaction: {
+          dragNodes: !connectMode,
+          dragView: !connectMode
+        }
+      });
+    }
+    if (!connectMode) {
+      dragLinkState = null;
+      clearConnectOverlay();
+      closeConnectBubble();
+    } else {
+      closeDetailDrawers();
+      resizeConnectOverlay();
+    }
+  }
+
+  function resizeConnectOverlay() {
+    const canvas = document.getElementById('connect-overlay');
+    const rect = canvas.parentElement.getBoundingClientRect();
+    const dpr = window.devicePixelRatio || 1;
+    canvas.width = rect.width * dpr;
+    canvas.height = rect.height * dpr;
+    const ctx = canvas.getContext('2d');
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+
+  function clearConnectOverlay() {
+    const canvas = document.getElementById('connect-overlay');
+    const ctx = canvas.getContext('2d');
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+  }
+
+  function drawConnectOverlay() {
+    clearConnectOverlay();
+    if (!dragLinkState || !network) return;
+    const canvas = document.getElementById('connect-overlay');
+    const ctx = canvas.getContext('2d');
+
+    const { startX, startY, curX, curY, hoverTargetId } = dragLinkState;
+    let endX = curX, endY = curY;
+    if (hoverTargetId) {
+      const targetPos = network.canvasToDOM(network.getPositions([hoverTargetId])[hoverTargetId]);
+      endX = targetPos.x;
+      endY = targetPos.y;
+    }
+
+    // 绘制起点光环
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(startX, startY, 32, 0, Math.PI * 2);
+    ctx.strokeStyle = '#C26D2D';
+    ctx.lineWidth = 3;
+    ctx.stroke();
+
+    // 绘制目标吸附光环
+    if (hoverTargetId) {
+      ctx.beginPath();
+      ctx.arc(endX, endY, 34, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(15, 118, 110, 0.16)';
+      ctx.fill();
+      ctx.strokeStyle = '#0F766E';
+      ctx.lineWidth = 3;
+      ctx.stroke();
+    }
+
+    // 绘制顺滑虚线贝塞尔连线
+    const midX = (startX + endX) / 2;
+    const midY = (startY + endY) / 2 - 24;
+    ctx.beginPath();
+    ctx.moveTo(startX, startY);
+    ctx.quadraticCurveTo(midX, midY, endX, endY);
+    ctx.strokeStyle = hoverTargetId ? '#0F766E' : '#C26D2D';
+    ctx.lineWidth = 3.2;
+    ctx.setLineDash([8, 6]);
+    ctx.stroke();
+
+    // 绘制终点圆点
+    ctx.setLineDash([]);
+    ctx.beginPath();
+    ctx.arc(endX, endY, 6, 0, Math.PI * 2);
+    ctx.fillStyle = hoverTargetId ? '#0F766E' : '#C26D2D';
+    ctx.fill();
+    ctx.restore();
+  }
+
+  function setupConnectOverlay() {
+    const overlay = document.getElementById('connect-overlay');
+    window.addEventListener('resize', resizeConnectOverlay);
+    resizeConnectOverlay();
+
+    const getLocalCoords = e => {
+      const rect = overlay.getBoundingClientRect();
+      return { x: e.clientX - rect.left, y: e.clientY - rect.top };
+    };
+
+    overlay.addEventListener('pointerdown', e => {
+      if (!connectMode || !network) return;
+      e.preventDefault();
+      overlay.setPointerCapture(e.pointerId);
+      const pt = getLocalCoords(e);
+      const hitNode = network.getNodeAt(pt);
+      if (!hitNode) {
+        showToast('请直接按住一个人物圆球开始拖拽');
+        return;
+      }
+      const pos = network.canvasToDOM(network.getPositions([hitNode])[hitNode]);
+      dragLinkState = {
+        sourceId: hitNode,
+        startX: pos.x,
+        startY: pos.y,
+        curX: pt.x,
+        curY: pt.y,
+        hoverTargetId: null
+      };
+      drawConnectOverlay();
+    });
+
+    overlay.addEventListener('pointermove', e => {
+      if (!dragLinkState || !network) return;
+      e.preventDefault();
+      const pt = getLocalCoords(e);
+      dragLinkState.curX = pt.x;
+      dragLinkState.curY = pt.y;
+      const hit = network.getNodeAt(pt);
+      dragLinkState.hoverTargetId = (hit && hit !== dragLinkState.sourceId) ? hit : null;
+      drawConnectOverlay();
+    });
+
+    const finishDrag = e => {
+      if (!dragLinkState) return;
+      const { sourceId, hoverTargetId } = dragLinkState;
+      dragLinkState = null;
+      clearConnectOverlay();
+      if (hoverTargetId && hoverTargetId !== sourceId) {
+        openConnectBubble(sourceId, hoverTargetId, e.clientX, e.clientY);
+      }
+    };
+
+    overlay.addEventListener('pointerup', finishDrag);
+    overlay.addEventListener('pointercancel', finishDrag);
+  }
+
+  function openConnectBubble(from, to, clientX, clientY) {
+    pendingBubble = { from, to };
+    const bubble = document.getElementById('connectBubble');
+    document.getElementById('bubblePairTitle').textContent = `${from} ──> ${to}`;
+    document.getElementById('bubbleLabelInput').value = '';
+    document.getElementById('bubbleChapInput').value = getActiveBook().currentChapter;
+
+    bubble.classList.add('open');
+    const bw = bubble.offsetWidth || 300;
+    const bh = bubble.offsetHeight || 220;
+    const left = Math.max(12, Math.min(window.innerWidth - bw - 12, clientX - bw / 2));
+    const top = Math.max(12, Math.min(window.innerHeight - bh - 12, clientY - bh / 2));
+    bubble.style.left = `${left}px`;
+    bubble.style.top = `${top}px`;
+    document.getElementById('bubbleLabelInput').focus();
+  }
+
+  function closeConnectBubble() {
+    pendingBubble = null;
+    document.getElementById('connectBubble').classList.remove('open');
+  }
+
+  function fillBubblePreset(text) {
+    document.getElementById('bubbleLabelInput').value = text;
+  }
+
+  function swapBubbleDirection() {
+    if (!pendingBubble) return;
+    pendingBubble = { from: pendingBubble.to, to: pendingBubble.from };
+    document.getElementById('bubblePairTitle').textContent = `${pendingBubble.from} ──> ${pendingBubble.to}`;
+  }
+
+  function confirmConnectBubble() {
+    if (!pendingBubble) return;
+    const { from, to } = pendingBubble;
+    const label = document.getElementById('bubbleLabelInput').value.trim();
+    if (!label) { showToast('请填写关系名称'); return; }
+    const book = getActiveBook();
+    const chapter = Math.max(1, parseInt(document.getElementById('bubbleChapInput').value, 10) || book.currentChapter);
+
+    book.relations.push({
+      id: uid('rel'),
+      from,
+      to,
+      label,
+      chapter
+    });
+    if (chapter > book.maxChapter) book.maxChapter = chapter;
+    if (chapter > book.currentChapter) book.currentChapter = chapter;
+
+    saveStore(true);
+    closeConnectBubble();
+    renderAll();
+    showToast(`已连线：${from} → ${to}（${label}，第${chapter}章）`);
+  }
+
+  // =========================================================================
+  // 12. 头像上传与自动裁剪压缩（省空间防爆 localStorage）
+  // =========================================================================
+  function triggerAvatarUpload(target) {
+    avatarUploadTarget = target;
+    const input = document.getElementById('avatarFileInput');
+    input.value = '';
+    input.click();
+  }
+
+  function handleAvatarFileChange(e) {
+    const file = e.target.files && e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      const img = new Image();
+      img.onload = () => {
+        const size = 160;
+        const canvas = document.createElement('canvas');
+        canvas.width = size;
+        canvas.height = size;
+        const ctx = canvas.getContext('2d');
+        const side = Math.min(img.width, img.height);
+        const sx = (img.width - side) / 2;
+        const sy = (img.height - side) / 2;
+        ctx.drawImage(img, sx, sy, side, side, 0, 0, size, size);
+        const dataUrl = canvas.toDataURL('image/jpeg', 0.82);
+
+        if (avatarUploadTarget === 'preview' && previewState) {
+          previewState.avatar = dataUrl;
+          refreshPreviewAvatar();
+          showToast('预览头像已更新');
+        } else if (avatarUploadTarget === 'detail' && selectedCharId) {
+          const char = getActiveBook().characters.find(c => c.id === selectedCharId);
+          if (char) {
+            char.avatar = dataUrl;
+            saveStore(true);
+            syncGraphToVis();
+            showCharacterCard(selectedCharId);
+            showToast(`【${char.label}】头像已更新`);
+          }
+        }
+      };
+      img.src = reader.result;
+    };
+    reader.readAsDataURL(file);
+  }
+
+  // =========================================================================
+  // 13. 护眼暗黑模式 + 侧栏折叠 + 布局锁定
+  // =========================================================================
+  function applyTheme(theme) {
+    document.documentElement.setAttribute('data-theme', theme);
+    document.getElementById('themeToggleBtn').textContent = theme === 'dark' ? '☀️' : '🌙';
+    if (network) {
+      network.setOptions(getNetworkOptions());
+      syncGraphToVis();
+    }
+  }
+
+  function toggleTheme() {
+    store.theme = store.theme === 'dark' ? 'light' : 'dark';
+    applyTheme(store.theme);
+    saveStore(false);
+  }
+
+  function toggleSidebar() {
+    const sb = document.getElementById('sidebar');
+    const collapsed = sb.classList.toggle('collapsed');
+    document.getElementById('expandSidebarBtn').style.display = collapsed ? 'inline-flex' : 'none';
+    setTimeout(() => {
+      resizeConnectOverlay();
+      if (network) network.redraw();
+    }, 300);
+  }
+
+  function updateLockButtonUI() {
+    const book = getActiveBook();
+    const btn = document.getElementById('lockLayoutBtn');
+    btn.classList.toggle('active', book.physicsLocked);
+    btn.textContent = book.physicsLocked ? '🔒 布局已锁' : '🔓 自动排版';
+  }
+
+  function toggleLayoutLock() {
+    const book = getActiveBook();
+    book.physicsLocked = !book.physicsLocked;
+    if (book.physicsLocked && network) {
+      const positions = network.getPositions();
+      book.characters.forEach(c => {
+        if (positions[c.id]) {
+          c.x = Math.round(positions[c.id].x);
+          c.y = Math.round(positions[c.id].y);
+        }
+      });
+    }
+    if (network) network.setOptions({ physics: { enabled: !book.physicsLocked } });
+    updateLockButtonUI();
+    saveStore(true);
+    showToast(book.physicsLocked ? '🔒 已锁定布局并保存当前人物坐标' : '🔓 已开启物理自动排版');
+  }
+
+  function fitGraph() {
+    if (network) network.fit({ animation: { duration: 400 } });
+  }
+
+  // =========================================================================
+  // 14. 快速名录与搜索
+  // =========================================================================
+  function renderQuickList() {
+    const book = getActiveBook();
+    const q = (document.getElementById('searchInput').value || '').trim().toLowerCase();
+    const host = document.getElementById('charList');
+
+    const filtered = book.characters.filter(c => {
+      if (!q) return true;
+      return c.label.toLowerCase().includes(q)
+        || (c.bio && c.bio.toLowerCase().includes(q))
+        || (c.tags || []).some(t => t.toLowerCase().includes(q));
+    });
+
+    if (filtered.length === 0) {
+      host.innerHTML = '<span style="font-size:12px;color:var(--text-muted);">未找到匹配角色</span>';
+      return;
+    }
+
+    host.innerHTML = filtered.map(c => {
+      const meta = GROUP_META[c.group] || GROUP_META.neutral;
+      const isFuture = c.firstChapter > book.currentChapter;
+      return `
+        <button class="char-chip ${isFuture ? 'future' : ''}" onclick="focusCharacter('${escapeHtml(c.id)}')" title="第${c.firstChapter}章出场">
+          <span class="group-dot" style="background:${meta.color};"></span>
+          <span>${escapeHtml(c.label)}</span>
+          <span style="font-size:10px;color:var(--text-muted);">${c.firstChapter}章</span>
+        </button>
+      `;
+    }).join('');
+  }
+
+  function renderDatalist() {
+    const book = getActiveBook();
+    document.getElementById('existingCharDatalist').innerHTML =
+      book.characters.map(c => `<option value="${escapeHtml(c.id)}"></option>`).join('');
+  }
+
+  // =========================================================================
+  // 15. 备份恢复（JSON 文件）+ 高清 PNG 导出 + Markdown 大纲导出
+  // =========================================================================
+  function triggerDownload(blob, filename) {
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(() => {
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }, 100);
+  }
+
+  function dateStamp() {
+    const d = new Date();
+    return `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, '0')}${String(d.getDate()).padStart(2, '0')}`;
+  }
+
+  function downloadJsonBackup(allBooks) {
+    const book = getActiveBook();
+    const payload = allBooks
+      ? { exportedAt: new Date().toISOString(), app: 'zhiwang_pro', version: 1, books: store.books }
+      : { exportedAt: new Date().toISOString(), app: 'zhiwang_pro', version: 1, books: [book] };
+
+    const fname = allBooks
+      ? `织网全库备份_${dateStamp()}.json`
+      : `${book.title}_设定集_${dateStamp()}.json`;
+
+    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json;charset=utf-8' });
+    triggerDownload(blob, fname);
+    showToast(`已下载 ${fname}`);
+  }
+
+  function triggerJsonImport(mode) {
+    jsonImportMode = mode;
+    const input = document.getElementById('jsonFileInput');
+    input.value = '';
+    input.click();
+  }
+
+  function handleJsonFileChange(e) {
+    const file = e.target.files && e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        const parsed = JSON.parse(reader.result);
+        let importedBooks = [];
+
+        if (Array.isArray(parsed.books)) {
+          importedBooks = parsed.books.map(normalizeSingleBook);
+        } else if (Array.isArray(parsed.characters)) {
+          // 兼容单本书或旧版 ai_studio_code.html JSON
+          importedBooks = [normalizeSingleBook({
+            title: file.name.replace(/\.json$/i, '') || '导入设定集',
+            characters: parsed.characters,
+            relations: parsed.relations || []
+          })];
+        } else {
+          throw new Error('无法识别的备份文件结构');
+        }
+
+        if (importedBooks.length === 0) throw new Error('备份文件中没有有效小说数据');
+
+        if (jsonImportMode === 'replace') {
+          if (!confirm(`即将用导入的 ${importedBooks.length} 本小说覆盖当前全部数据，确认继续吗？`)) return;
+          store.books = importedBooks;
+          store.activeBookId = importedBooks[0].id;
+        } else {
+          importedBooks.forEach(nb => {
+            if (store.books.some(b => b.id === nb.id)) nb.id = uid('book');
+            store.books.unshift(nb);
+          });
+          store.activeBookId = importedBooks[0].id;
+        }
+
+        saveStore(true);
+        closeModal('exportModal');
+        renderAll(true);
+        showToast(`成功导入 ${importedBooks.length} 本小说设定集！`);
+      } catch (err) {
+        showToast('导入失败：' + err.message);
+      }
+    };
+    reader.readAsText(file, 'utf-8');
+  }
+
+  function exportGraphPng() {
+    const srcCanvas = document.querySelector('#network-canvas canvas');
+    if (!srcCanvas) { showToast('画布尚未初始化'); return; }
+
+    const book = getActiveBook();
+    const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+    const out = document.createElement('canvas');
+    out.width = srcCanvas.width;
+    out.height = srcCanvas.height;
+    const ctx = out.getContext('2d');
+
+    // 填充柔和背景底色
+    ctx.fillStyle = isDark ? '#121417' : '#F5F3EE';
+    ctx.fillRect(0, 0, out.width, out.height);
+    ctx.drawImage(srcCanvas, 0, 0);
+
+    // 绘制精致角标水印
+    const dpr = window.devicePixelRatio || 1;
+    ctx.save();
+    ctx.font = `700 ${16 * dpr}px -apple-system, "PingFang SC", sans-serif`;
+    ctx.fillStyle = isDark ? 'rgba(236,234,228,0.82)' : 'rgba(28,27,24,0.78)';
+    ctx.fillText(`《${book.title}》 · 第 ${book.currentChapter} 章人物关系图`, 22 * dpr, 34 * dpr);
+    ctx.font = `500 ${11 * dpr}px -apple-system, "PingFang SC", sans-serif`;
+    ctx.fillStyle = isDark ? 'rgba(169,173,183,0.65)' : 'rgba(91,87,78,0.65)';
+    ctx.fillText(`织网 Pro 导出 · ${new Date().toLocaleDateString()}`, 22 * dpr, 54 * dpr);
+    ctx.restore();
+
+    out.toBlob(blob => {
+      if (!blob) { showToast('导出图片失败'); return; }
+      const fname = `${book.title}_第${book.currentChapter}章_关系图.png`;
+      triggerDownload(blob, fname);
+      showToast(`高清关系图已保存：${fname}`);
+    }, 'image/png');
+  }
+
+  function buildMarkdownOutline() {
+    const book = getActiveBook();
+    const lines = [
+      `# 《${book.title}》人物设定与关系大纲`,
+      ``,
+      `> 导出时间：${new Date().toLocaleString()} ｜ 角色总数：${book.characters.length} ｜ 关系记录：${book.relations.length} ｜ 当前进度：第 ${book.currentChapter} 章`,
+      ``
+    ];
+
+    ['protagonist', 'ally', 'villain', 'neutral'].forEach(groupKey => {
+      const chars = book.characters
+        .filter(c => c.group === groupKey)
+        .sort((a, b) => a.firstChapter - b.firstChapter);
+      if (chars.length === 0) return;
+
+      const meta = GROUP_META[groupKey];
+      lines.push(`## ${meta.icon} ${meta.name}（${chars.length}人）`, ``);
+
+      chars.forEach(c => {
+        const tagStr = (c.tags && c.tags.length) ? ` · 标签：${c.tags.map(t => '#' + t).join(' ')}` : '';
+        lines.push(`### ${c.label}（第 ${c.firstChapter} 章登场${tagStr}）`);
+        lines.push(``);
+        if (c.bio) lines.push(c.bio, ``);
+
+        const rels = book.relations
+          .filter(r => r.from === c.id || r.to === c.id)
+          .sort((a, b) => a.chapter - b.chapter);
+        if (rels.length > 0) {
+          lines.push(`**人物关系时间线：**`);
+          rels.forEach(r => {
+            lines.push(`- 第 ${r.chapter} 章：${r.from} → ${r.to}（${r.label}）`);
+          });
+          lines.push(``);
+        }
+      });
+    });
+
+    return lines.join('\n');
+  }
+
+  function exportMarkdownOutline() {
+    const book = getActiveBook();
+    const md = buildMarkdownOutline();
+    const fname = `${book.title}_人物设定大纲_${dateStamp()}.md`;
+    triggerDownload(new Blob([md], { type: 'text/markdown;charset=utf-8' }), fname);
+    showToast(`Markdown 大纲已下载：${fname}`);
+  }
+
+  async function copyMarkdownToClipboard() {
+    try {
+      await navigator.clipboard.writeText(buildMarkdownOutline());
+      showToast('已复制整本书 Markdown 设定大纲到剪贴板');
+    } catch (e) {
+      showToast('剪贴板受限，请直接点「导出设定大纲 (.md)」');
+    }
+  }
+
+  function resetDemoBook() {
+    if (!confirm('将新增一份全新演示书《斗破示例 · 织网演示》，不会删除你现有的书，继续吗？')) return;
+    const demo = createDemoBook();
+    store.books.unshift(demo);
+    store.activeBookId = demo.id;
+    saveStore(true);
+    closeModal('exportModal');
+    renderAll(true);
+    showToast('已载入全新演示书');
+  }
+
+  // =========================================================================
+  // 16. 弹窗控制与 AI 配置保存
+  // =========================================================================
+  function openModal(id) {
+    if (id === 'aiModal') {
+      document.getElementById('aiUrlInput').value = store.aiConfig?.url || 'https://api.deepseek.com/v1';
+      document.getElementById('aiKeyInput').value = store.aiConfig?.key || '';
+      document.getElementById('aiModelInput').value = store.aiConfig?.model || 'deepseek-chat';
+    } else if (id === 'bookModal') {
+      renderBookManageList();
+    }
+    document.getElementById(id).classList.add('open');
+  }
+
+  function closeModal(id) {
+    document.getElementById(id).classList.remove('open');
+  }
+
+  function backdropClose(e, id) {
+    if (e.target.id === id) closeModal(id);
+  }
+
+  function saveAiConfig() {
+    store.aiConfig = {
+      url: document.getElementById('aiUrlInput').value.trim() || 'https://api.deepseek.com/v1',
+      key: document.getElementById('aiKeyInput').value.trim(),
+      model: document.getElementById('aiModelInput').value.trim() || 'deepseek-chat'
+    };
+    saveStore(true);
+    closeModal('aiModal');
+    showToast('AI 配置已保存到本地');
+  }
+
+  // 键盘快捷键：Esc 关闭弹窗/气泡/退出连线模式
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') {
+      if (connectMode) toggleConnectMode(false);
+      closeConnectBubble();
+      closeModal('aiModal');
+      closeModal('bookModal');
+      closeModal('exportModal');
+    }
+  });
+
+  // 启动应用
+  window.addEventListener('DOMContentLoaded', () => {
+    loadStore();
+    applyTheme(store.theme || 'light');
+    initNetwork();
+  });
+</script>
+</body>
+</html>
