@@ -1,0 +1,2014 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>小说世界观设定工作台 V1.0</title>
+<style>
+  :root {
+    --bg-dark: #090d16;
+    --bg-panel: #111827;
+    --bg-card: rgba(30, 41, 59, 0.7);
+    --bg-glass: rgba(17, 24, 39, 0.85);
+    --border: rgba(255, 255, 255, 0.1);
+    --border-highlight: rgba(56, 189, 248, 0.5);
+    --text-main: #f1f5f9;
+    --text-muted: #94a3b8;
+    --accent: #38bdf8;
+    --accent-glow: rgba(56, 189, 248, 0.25);
+    --rose: #f43f5e;
+    --emerald: #10b981;
+    --amber: #f59e0b;
+    --violet: #a855f7;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Microsoft YaHei", sans-serif;
+    background-color: var(--bg-dark);
+    color: var(--text-main);
+    height: 100vh;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    user-select: none;
+  }
+
+  /* 顶部总控栏 */
+  .topbar {
+    height: 58px;
+    background: var(--bg-panel);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 18px;
+    z-index: 20;
+    gap: 12px;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 700;
+    font-size: 16px;
+    letter-spacing: 0.5px;
+    color: #fff;
+    white-space: nowrap;
+  }
+  .brand-badge {
+    background: linear-gradient(135deg, #38bdf8, #818cf8);
+    color: #090d16;
+    font-size: 11px;
+    padding: 2px 7px;
+    border-radius: 6px;
+    font-weight: 800;
+  }
+
+  /* 顶部时间轴滑块区 */
+  .timeline-bar {
+    display: flex;
+    align-items: center;
+    background: rgba(15, 23, 42, 0.9);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    padding: 4px 6px;
+    gap: 4px;
+  }
+  .timeline-label {
+    font-size: 12px;
+    color: var(--text-muted);
+    padding: 0 10px 0 8px;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .stage-btn {
+    background: transparent;
+    border: none;
+    color: var(--text-muted);
+    padding: 6px 14px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.25s ease;
+    white-space: nowrap;
+  }
+  .stage-btn:hover { color: #fff; }
+  .stage-btn.active {
+    background: linear-gradient(135deg, #0284c7, #38bdf8);
+    color: #fff;
+    box-shadow: 0 0 15px var(--accent-glow);
+  }
+
+  /* 右上角系统工具组 */
+  .sys-tools {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .btn {
+    background: rgba(30, 41, 59, 0.8);
+    border: 1px solid var(--border);
+    color: var(--text-main);
+    padding: 7px 12px;
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: all 0.2s;
+    white-space: nowrap;
+  }
+  .btn:hover {
+    border-color: var(--accent);
+    background: rgba(56, 189, 248, 0.12);
+  }
+  .btn-primary {
+    background: linear-gradient(135deg, #0284c7, #2563eb);
+    border-color: #38bdf8;
+    color: #fff;
+  }
+  .btn-primary:hover {
+    filter: brightness(1.15);
+  }
+  .btn-ai {
+    background: linear-gradient(135deg, rgba(168, 85, 247, 0.2), rgba(236, 72, 153, 0.2));
+    border-color: rgba(168, 85, 247, 0.5);
+    color: #e9d5ff;
+  }
+  .btn-ai:hover {
+    background: linear-gradient(135deg, rgba(168, 85, 247, 0.35), rgba(236, 72, 153, 0.35));
+    border-color: #c084fc;
+  }
+
+  /* 第二层：纯功能按钮导航栏 */
+  .func-nav {
+    height: 48px;
+    background: rgba(17, 24, 39, 0.7);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    padding: 0 18px;
+    gap: 8px;
+    overflow-x: auto;
+    z-index: 15;
+  }
+  .func-btn {
+    background: rgba(30, 41, 59, 0.5);
+    border: 1px solid transparent;
+    color: var(--text-muted);
+    padding: 7px 15px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    transition: all 0.2s;
+    white-space: nowrap;
+  }
+  .func-btn:hover {
+    color: var(--text-main);
+    background: rgba(30, 41, 59, 0.9);
+  }
+  .func-btn.active {
+    background: rgba(56, 189, 248, 0.15);
+    border-color: var(--accent);
+    color: var(--accent);
+    box-shadow: inset 0 0 12px rgba(56, 189, 248, 0.15);
+  }
+
+  /* 主体工作区 */
+  .workspace {
+    flex: 1;
+    position: relative;
+    overflow: hidden;
+    display: flex;
+  }
+  .view-panel {
+    flex: 1;
+    height: 100%;
+    overflow-y: auto;
+    display: none;
+    position: relative;
+  }
+  .view-panel.active {
+    display: block;
+  }
+
+  /* ================= 1. 高颜值人物关系网视图 ================= */
+  .graph-container {
+    width: 100%;
+    height: 100%;
+    position: relative;
+    background: radial-gradient(circle at 50% 50%, #111c33 0%, #070a12 85%);
+    overflow: hidden;
+  }
+  #relCanvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+    cursor: grab;
+  }
+  #relCanvas:active { cursor: grabbing; }
+
+  /* 关系网悬浮控制面板 */
+  .graph-hud-top {
+    position: absolute;
+    top: 16px;
+    left: 16px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    z-index: 5;
+  }
+  .hud-group {
+    background: var(--bg-glass);
+    backdrop-filter: blur(12px);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 5px;
+    display: flex;
+    gap: 4px;
+    align-items: center;
+  }
+  .hud-btn {
+    background: transparent;
+    border: none;
+    color: var(--text-muted);
+    padding: 6px 11px;
+    border-radius: 7px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .hud-btn:hover { color: #fff; background: rgba(255,255,255,0.06); }
+  .hud-btn.active {
+    background: rgba(56, 189, 248, 0.2);
+    color: var(--accent);
+  }
+
+  /* 关系图左下角图例 */
+  .graph-legend {
+    position: absolute;
+    bottom: 18px;
+    left: 18px;
+    background: var(--bg-glass);
+    backdrop-filter: blur(12px);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 14px;
+    display: flex;
+    gap: 14px;
+    font-size: 12px;
+    color: var(--text-muted);
+    z-index: 5;
+  }
+  .legend-item { display: flex; align-items: center; gap: 6px; }
+  .legend-dot { width: 10px; height: 10px; border-radius: 50%; }
+
+  /* ================= 2. 2D/3D 沙盘地图视图 ================= */
+  .map-viewport {
+    width: 100%;
+    height: 100%;
+    background: radial-gradient(circle at center, #0f172a 0%, #060911 100%);
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    perspective: 1200px;
+  }
+  .map-board {
+    width: 860px;
+    height: 540px;
+    background-color: #162238;
+    background-image: 
+      linear-gradient(rgba(56, 189, 248, 0.08) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(56, 189, 248, 0.08) 1px, transparent 1px),
+      radial-gradient(circle at 30% 40%, rgba(16, 185, 129, 0.18), transparent 45%),
+      radial-gradient(circle at 75% 65%, rgba(244, 63, 94, 0.15), transparent 40%);
+    background-size: 40px 40px, 40px 40px, 100% 100%, 100% 100%;
+    background-position: center;
+    border: 2px solid rgba(56, 189, 248, 0.35);
+    border-radius: 16px;
+    position: relative;
+    box-shadow: 0 25px 60px rgba(0, 0, 0, 0.7), inset 0 0 40px rgba(56, 189, 248, 0.1);
+    transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.6s;
+    transform-style: preserve-3d;
+    cursor: crosshair;
+  }
+  .map-board.is-3d {
+    transform: rotateX(48deg) rotateZ(-12deg) scale(0.92);
+    box-shadow: -25px 45px 80px rgba(0, 0, 0, 0.85), 0 0 35px rgba(56, 189, 248, 0.25);
+  }
+  .map-pin {
+    position: absolute;
+    transform: translate(-50%, -100%);
+    cursor: pointer;
+    transition: transform 0.35s ease;
+    transform-style: preserve-3d;
+    z-index: 10;
+  }
+  .map-board.is-3d .map-pin {
+    transform: translate(-50%, -100%) rotateX(-48deg) rotateZ(12deg) translateY(-8px);
+  }
+  .pin-bubble {
+    background: rgba(15, 23, 42, 0.92);
+    border: 1.5px solid var(--accent);
+    padding: 6px 12px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 700;
+    color: #fff;
+    white-space: nowrap;
+    box-shadow: 0 6px 20px rgba(0,0,0,0.6), 0 0 12px var(--accent-glow);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .map-pin:hover .pin-bubble {
+    background: var(--accent);
+    color: #090d16;
+    transform: scale(1.08);
+  }
+  .pin-stem {
+    width: 2px;
+    height: 16px;
+    background: var(--accent);
+    margin: 0 auto;
+  }
+  .pin-pulse {
+    width: 12px;
+    height: 12px;
+    background: var(--accent);
+    border-radius: 50%;
+    margin: -4px auto 0;
+    box-shadow: 0 0 12px var(--accent);
+  }
+  .pin-chars {
+    display: flex;
+    justify-content: center;
+    gap: 4px;
+    margin-top: 4px;
+  }
+  .pin-char-tag {
+    font-size: 10px;
+    background: rgba(244, 63, 94, 0.9);
+    color: #fff;
+    padding: 1px 6px;
+    border-radius: 4px;
+    font-weight: 600;
+  }
+
+  /* 通用网格内容容器 */
+  .content-wrap {
+    max-width: 1260px;
+    margin: 0 auto;
+    padding: 24px;
+  }
+  .section-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+  }
+  .section-title {
+    font-size: 18px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .section-desc {
+    font-size: 13px;
+    color: var(--text-muted);
+    margin-top: 4px;
+  }
+  .card-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+    gap: 16px;
+  }
+  .card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 18px;
+    transition: all 0.2s;
+  }
+  .card:hover {
+    border-color: rgba(56, 189, 248, 0.4);
+    transform: translateY(-2px);
+  }
+
+  /* 战力/梯队天梯视图 */
+  .tier-row {
+    display: flex;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    margin-bottom: 12px;
+    overflow: hidden;
+    min-height: 84px;
+  }
+  .tier-badge {
+    width: 120px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    font-weight: 800;
+    font-size: 20px;
+    color: #090d16;
+    padding: 10px;
+    text-align: center;
+    flex-shrink: 0;
+  }
+  .tier-badge span {
+    font-size: 11px;
+    font-weight: 600;
+    opacity: 0.85;
+    margin-top: 2px;
+  }
+  .tier-members {
+    flex: 1;
+    padding: 14px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    align-items: center;
+  }
+  .char-pill {
+    background: rgba(15, 23, 42, 0.85);
+    border: 1px solid var(--border);
+    padding: 8px 14px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .char-pill:hover {
+    border-color: var(--accent);
+    background: rgba(56, 189, 248, 0.12);
+  }
+
+  /* 伏笔三列看板 */
+  .kanban-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 18px;
+  }
+  .kanban-col {
+    background: rgba(17, 24, 39, 0.6);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px;
+  }
+  .kanban-col-header {
+    font-size: 14px;
+    font-weight: 700;
+    margin-bottom: 14px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  /* 大事记时间轴 */
+  .chronicle-list {
+    position: relative;
+    padding-left: 28px;
+    border-left: 2px solid rgba(56, 189, 248, 0.35);
+    margin-left: 16px;
+  }
+  .chronicle-item {
+    position: relative;
+    margin-bottom: 22px;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px 20px;
+  }
+  .chronicle-dot {
+    position: absolute;
+    left: -36px;
+    top: 20px;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: var(--accent);
+    box-shadow: 0 0 10px var(--accent);
+  }
+  .age-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    background: rgba(56, 189, 248, 0.14);
+    border: 1px solid rgba(56, 189, 248, 0.35);
+    color: var(--accent);
+    padding: 2px 8px;
+    border-radius: 6px;
+    font-size: 12px;
+    margin-right: 6px;
+    cursor: pointer;
+  }
+
+  /* 双向链接高亮样式 */
+  .bi-link {
+    color: var(--accent);
+    background: rgba(56, 189, 248, 0.12);
+    padding: 1px 6px;
+    border-radius: 5px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .bi-link:hover {
+    background: var(--accent);
+    color: #090d16;
+  }
+
+  /* 右侧滑出式详情抽屉 */
+  .detail-drawer {
+    width: 390px;
+    background: rgba(15, 23, 42, 0.96);
+    backdrop-filter: blur(18px);
+    border-left: 1px solid var(--border);
+    height: 100%;
+    position: absolute;
+    right: 0;
+    top: 0;
+    z-index: 30;
+    transform: translateX(100%);
+    transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    display: flex;
+    flex-direction: column;
+    box-shadow: -15px 0 40px rgba(0, 0, 0, 0.6);
+  }
+  .detail-drawer.open {
+    transform: translateX(0);
+  }
+  .drawer-header {
+    padding: 18px 20px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .drawer-body {
+    padding: 20px;
+    overflow-y: auto;
+    flex: 1;
+  }
+  .tag {
+    display: inline-block;
+    font-size: 11px;
+    padding: 3px 8px;
+    border-radius: 6px;
+    font-weight: 600;
+    margin-right: 6px;
+    margin-bottom: 6px;
+  }
+
+  /* 弹窗 Modal */
+  .modal-mask {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.7);
+    backdrop-filter: blur(6px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 100;
+  }
+  .modal-mask.open { display: flex; }
+  .modal-box {
+    background: #111827;
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    width: 540px;
+    max-width: 92vw;
+    max-height: 86vh;
+    overflow-y: auto;
+    padding: 22px;
+    box-shadow: 0 25px 70px rgba(0,0,0,0.8);
+  }
+  .form-group { margin-bottom: 14px; }
+  .form-group label { display: block; font-size: 12px; color: var(--text-muted); margin-bottom: 6px; }
+  .form-control {
+    width: 100%;
+    background: #090d16;
+    border: 1px solid var(--border);
+    color: #fff;
+    padding: 9px 12px;
+    border-radius: 8px;
+    font-size: 13px;
+  }
+  .form-control:focus { outline: none; border-color: var(--accent); }
+</style>
+</head>
+<body>
+
+<!-- 1. 顶部总控栏 -->
+<header class="topbar">
+  <div class="brand">
+    <span>🌌 小说设定工作台</span>
+    <span class="brand-badge">V1.0 自由版</span>
+  </div>
+
+  <!-- 动态剧情时间轴滑块 -->
+  <div class="timeline-bar">
+    <div class="timeline-label">⏱️ 剧情时间轴：</div>
+    <div id="stageButtons"></div>
+  </div>
+
+  <!-- 右上角辅助工具 -->
+  <div class="sys-tools">
+    <button class="btn" onclick="openRandomModal()">🎲 随机起名/灵感</button>
+    <button class="btn btn-ai" onclick="openAiPromptModal()">🤖 生成 AI 设定喂饭包</button>
+    <button class="btn" onclick="exportData()">💾 导出备份</button>
+  </div>
+</header>
+
+<!-- 2. 纯功能按钮导航栏（不限题材，点哪个用哪个） -->
+<nav class="func-nav">
+  <button class="func-btn active" onclick="switchView('graph', this)">🕸️ 人物与关系网</button>
+  <button class="func-btn" onclick="switchView('map', this)">🗺️ 2D/3D 沙盘地图</button>
+  <button class="func-btn" onclick="switchView('factions', this)">🏢 组织与阵营</button>
+  <button class="func-btn" onclick="switchView('tiers', this)">📊 战力 / 梯队榜</button>
+  <button class="func-btn" onclick="switchView('items', this)">🎒 万物图鉴库</button>
+  <button class="func-btn" onclick="switchView('foreshadow', this)">🕳️ 伏笔挖坑看板</button>
+  <button class="func-btn" onclick="switchView('chronicle', this)">📅 大事记 (自动算年龄)</button>
+  <button class="func-btn" onclick="switchView('scenes', this)">💡 灵感便签 / 名场面</button>
+</nav>
+
+<!-- 3. 主工作区 -->
+<main class="workspace">
+
+  <!-- 视图 1：高颜值流光人物关系网 -->
+  <section id="view-graph" class="view-panel active">
+    <div class="graph-container">
+      <!-- 顶部悬浮工具栏 -->
+      <div class="graph-hud-top">
+        <div class="hud-group">
+          <span style="font-size:11px;color:var(--text-muted);padding:0 8px;">阵型布局:</span>
+          <button class="hud-btn active" onclick="setGraphLayout('free', this)">🌌 自由力导向星图</button>
+          <button class="hud-btn" onclick="setGraphLayout('radial', this)">🎯 主角同心圆</button>
+          <button class="hud-btn" onclick="setGraphLayout('cluster', this)">🏛️ 阵营聚落</button>
+        </div>
+        <div class="hud-group">
+          <button class="btn btn-primary" style="padding:5px 11px;" onclick="openAddCharModal()">+ 新增人物</button>
+          <button class="btn" style="padding:5px 11px;" onclick="openAddRelModal()">+ 连线建关系</button>
+        </div>
+        <div class="hud-group" style="padding: 6px 12px; font-size: 12px; color: var(--text-muted);">
+          💡 提示：悬停/点击人物开启<strong>「聚光灯高亮」</strong>，滚轮缩放，拖拽节点或画布，切换顶部时间轴可看关系演变！
+        </div>
+      </div>
+
+      <!-- 核心流光关系网画布 -->
+      <canvas id="relCanvas"></canvas>
+
+      <!-- 左下角情感色彩图例 -->
+      <div class="graph-legend">
+        <div class="legend-item"><span class="legend-dot" style="background:#f43f5e;box-shadow:0 0 8px #f43f5e"></span> 爱慕/羁绊</div>
+        <div class="legend-item"><span class="legend-dot" style="background:#ef4444;box-shadow:0 0 8px #ef4444"></span> 仇敌/死对头</div>
+        <div class="legend-item"><span class="legend-dot" style="background:#10b981;box-shadow:0 0 8px #10b981"></span> 挚友/同盟</div>
+        <div class="legend-item"><span class="legend-dot" style="background:#f59e0b;box-shadow:0 0 8px #f59e0b"></span> 师徒/血缘/上下级</div>
+        <div class="legend-item"><span class="legend-dot" style="background:#a855f7;box-shadow:0 0 8px #a855f7"></span> 隐秘/利用/卧底</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 视图 2：2D/3D 沙盘地图 -->
+  <section id="view-map" class="view-panel">
+    <div class="map-viewport">
+      <div class="graph-hud-top">
+        <div class="hud-group">
+          <button class="btn btn-primary" onclick="toggleMap3D()" id="btnMap3D">📐 切换 3D 立体沙盘视角</button>
+          <label class="btn" style="margin:0;">
+            🖼️ 换自定义地图底图
+            <input type="file" accept="image/*" style="display:none" onchange="uploadMapBg(event)">
+          </label>
+        </div>
+        <div class="hud-group" style="padding:6px 12px;font-size:12px;color:var(--text-muted);">
+          📍 直接点击沙盘任意位置即可插旗新增地标；随顶部【时间轴】切换，人物会自动在地图上移动位置！
+        </div>
+      </div>
+
+      <div id="mapBoard" class="map-board" onclick="handleMapClick(event)"></div>
+    </div>
+  </section>
+
+  <!-- 视图 3：组织与阵营 -->
+  <section id="view-factions" class="view-panel">
+    <div class="content-wrap">
+      <div class="section-header">
+        <div>
+          <div class="section-title">🏢 组织与阵营架构</div>
+          <div class="section-desc">管理门派、公司、家族或小团体，一眼看清谁是核心高层、谁是潜伏卧底。</div>
+        </div>
+      </div>
+      <div id="factionsContainer" class="card-grid"></div>
+    </div>
+  </section>
+
+  <!-- 视图 4：战力 / 梯队榜 -->
+  <section id="view-tiers" class="view-panel">
+    <div class="content-wrap">
+      <div class="section-header">
+        <div>
+          <div class="section-title">📊 战力 / 社会阶层天梯榜</div>
+          <div class="section-desc">不限题材！可以是修真境界、异能等级，也可以是都市财阀职级、家族话语权梯队（随顶部时间轴动态变化）。</div>
+        </div>
+      </div>
+      <div id="tiersContainer"></div>
+    </div>
+  </section>
+
+  <!-- 视图 5：万物图鉴库 -->
+  <section id="view-items" class="view-panel">
+    <div class="content-wrap">
+      <div class="section-header">
+        <div>
+          <div class="section-title">🎒 万物图鉴与归属流转</div>
+          <div class="section-desc">记录法宝、功法、定情信物、核心资产或关键证物，随时追踪它当前在谁手里。</div>
+        </div>
+        <button class="btn btn-primary" onclick="promptAddItem()">+ 新增图鉴物品</button>
+      </div>
+      <div id="itemsContainer" class="card-grid"></div>
+    </div>
+  </section>
+
+  <!-- 视图 6：伏笔挖坑看板 -->
+  <section id="view-foreshadow" class="view-panel">
+    <div class="content-wrap">
+      <div class="section-header">
+        <div>
+          <div class="section-title">🕳️ 伏笔与悬念追踪看板</div>
+          <div class="section-desc">专治写长篇忘填坑！点击卡片上的按钮即可将伏笔从「已挖坑」推进到「已填完」。</div>
+        </div>
+        <button class="btn btn-primary" onclick="promptAddForeshadow()">+ 挖个新坑</button>
+      </div>
+      <div id="foreshadowContainer" class="kanban-grid"></div>
+    </div>
+  </section>
+
+  <!-- 视图 7：大事记（自动算年龄） -->
+  <section id="view-chronicle" class="view-panel">
+    <div class="content-wrap">
+      <div class="section-header">
+        <div>
+          <div class="section-title">📅 编年史大事记（自动算年龄防Bug）</div>
+          <div class="section-desc">只要给人物设定了出生年，关联事件时会自动计算全员当时的真实年龄，再也不怕时间线算错！</div>
+        </div>
+        <button class="btn btn-primary" onclick="promptAddChronicle()">+ 记录大事件</button>
+      </div>
+      <div id="chronicleContainer" class="chronicle-list"></div>
+    </div>
+  </section>
+
+  <!-- 视图 8：灵感便签 / 名场面 -->
+  <section id="view-scenes" class="view-panel">
+    <div class="content-wrap">
+      <div class="section-header">
+        <div>
+          <div class="section-title">💡 灵感碎片 & 名场面收集墙</div>
+          <div class="section-desc">随手记下洗澡或散步时想到的绝妙台词、高潮名场面，写进正文后打个勾！</div>
+        </div>
+        <button class="btn btn-primary" onclick="promptAddScene()">+ 贴一张灵感便签</button>
+      </div>
+      <div id="scenesContainer" class="card-grid"></div>
+    </div>
+  </section>
+
+  <!-- 右侧全局联动详情抽屉 -->
+  <aside id="detailDrawer" class="detail-drawer">
+    <div class="drawer-header">
+      <div style="font-weight:700;font-size:15px;" id="drawerTitle">档案详情</div>
+      <button class="btn" style="padding:4px 9px;" onclick="closeDrawer()">✕</button>
+    </div>
+    <div class="drawer-body" id="drawerContent"></div>
+  </aside>
+
+</main>
+
+<!-- 弹窗 1：随机起名与灵感生成器 -->
+<div id="randomModal" class="modal-mask">
+  <div class="modal-box">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;">
+      <h3 style="font-size:16px;">🎲 随机起名与人物怪癖灵感器</h3>
+      <button class="btn" onclick="closeModal('randomModal')">✕</button>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px;">
+      <button class="btn btn-primary" onclick="rollInspiration('ancient')">🗡️ 摇古风/奇幻名</button>
+      <button class="btn btn-primary" onclick="rollInspiration('modern')">🏙️ 摇现代/言情名</button>
+      <button class="btn" onclick="rollInspiration('place')">🗺️ 摇地名/组织名</button>
+      <button class="btn" onclick="rollInspiration('quirk')">🎭 摇人物细节怪癖</button>
+    </div>
+    <div id="randomResultBox" style="background:#090d16;border:1px solid var(--border);border-radius:10px;padding:16px;min-height:110px;font-size:14px;line-height:1.7;">
+      点击上方任意按钮，立即摇出灵感！
+    </div>
+  </div>
+</div>
+
+<!-- 弹窗 2：一键生成 AI 设定喂饭包 -->
+<div id="aiModal" class="modal-mask">
+  <div class="modal-box">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+      <h3 style="font-size:16px;">🤖 一键生成 AI 设定提示词 (Prompt)</h3>
+      <button class="btn" onclick="closeModal('aiModal')">✕</button>
+    </div>
+    <p style="font-size:12px;color:var(--text-muted);margin-bottom:12px;">
+      已自动提取当前时间轴【<span id="aiStageName" style="color:var(--accent)"></span>】下的核心人物状态、马甲、关系网与未填伏笔，可直接复制发给 AI 帮你构思剧情：
+    </p>
+    <textarea id="aiPromptText" class="form-control" rows="12" style="font-family:monospace;line-height:1.5;margin-bottom:14px;"></textarea>
+    <div style="display:flex;justify-content:flex-end;gap:10px;">
+      <button class="btn btn-primary" onclick="copyAiPrompt()">📋 一键复制到剪贴板</button>
+    </div>
+  </div>
+</div>
+
+<!-- 弹窗 3：新增人物 -->
+<div id="addCharModal" class="modal-mask">
+  <div class="modal-box">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+      <h3 style="font-size:16px;">👤 新增人物角色</h3>
+      <button class="btn" onclick="closeModal('addCharModal')">✕</button>
+    </div>
+    <div class="form-group">
+      <label>姓名</label>
+      <input id="newCharName" class="form-control" placeholder="例如：林夜 / 沈知意">
+    </div>
+    <div class="form-group">
+      <label>身份定位 / 头衔</label>
+      <input id="newCharTitle" class="form-control" placeholder="例如：破晓组织首领 / 集团继承人">
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+      <div class="form-group">
+        <label>所属阵营</label>
+        <input id="newCharFaction" class="form-control" placeholder="例如：破晓 / 审判庭">
+      </div>
+      <div class="form-group">
+        <label>当前梯队 (S/A/B/C)</label>
+        <select id="newCharTier" class="form-control">
+          <option value="S">S级 (天花板/核心高层)</option>
+          <option value="A">A级 (主力/中流砥柱)</option>
+          <option value="B">B级 (精英/重要配角)</option>
+          <option value="C">C级 (潜力/新人)</option>
+        </select>
+      </div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+      <div class="form-group">
+        <label>🎭 隐藏马甲 (选填)</label>
+        <input id="newCharVest" class="form-control" placeholder="例如：神秘黑客Zero">
+      </div>
+      <div class="form-group">
+        <label>出生年份 (用于大事记算年龄)</label>
+        <input id="newCharBirth" type="number" class="form-control" value="1998">
+      </div>
+    </div>
+    <div class="form-group">
+      <label>人物生平与设定 (支持输入 @人名 或 #地名 自动生成双向链接)</label>
+      <textarea id="newCharBio" class="form-control" rows="3" placeholder="例如：曾与 @苏晚 在 #中央星塔 并肩作战..."></textarea>
+    </div>
+    <div style="display:flex;justify-content:flex-end;gap:10px;">
+      <button class="btn" onclick="closeModal('addCharModal')">取消</button>
+      <button class="btn btn-primary" onclick="saveNewCharacter()">保存并加入星图</button>
+    </div>
+  </div>
+</div>
+
+<!-- 弹窗 4：连线建立关系 -->
+<div id="addRelModal" class="modal-mask">
+  <div class="modal-box">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+      <h3 style="font-size:16px;">🔗 建立/修改当前时期的人物关系</h3>
+      <button class="btn" onclick="closeModal('addRelModal')">✕</button>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+      <div class="form-group">
+        <label>发起人物 (A)</label>
+        <select id="relFrom" class="form-control"></select>
+      </div>
+      <div class="form-group">
+        <label>目标人物 (B)</label>
+        <select id="relTo" class="form-control"></select>
+      </div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+      <div class="form-group">
+        <label>关系名称 (将显示在流光弧线上)</label>
+        <input id="relLabel" class="form-control" placeholder="例如：暗恋 / 宿敌 / 师徒 / 背刺">
+      </div>
+      <div class="form-group">
+        <label>情感色彩类型</label>
+        <select id="relType" class="form-control">
+          <option value="love">💖 爱慕/情感羁绊 (霓虹粉)</option>
+          <option value="enemy">⚔️ 仇敌/死对头 (猩红)</option>
+          <option value="ally">🤝 挚友/同盟 (青翠绿)</option>
+          <option value="kin">👑 师徒/血缘/上下级 (鎏金)</option>
+          <option value="secret">🎭 利用/隐秘/卧底 (暗紫)</option>
+        </select>
+      </div>
+    </div>
+    <div style="display:flex;justify-content:flex-end;gap:10px;">
+      <button class="btn" onclick="closeModal('addRelModal')">取消</button>
+      <button class="btn btn-primary" onclick="saveNewRelation()">建立流光连线</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* =========================================================================
+   一、 全能世界观底层数据库 (支持跨时间轴动态演进)
+   ========================================================================= */
+const defaultDB = {
+  currentStage: 0,
+  stages: [
+    { id: 0, name: "第一阶段：微光潜伏" },
+    { id: 1, name: "第二阶段：掉马与决裂" },
+    { id: 2, name: "第三阶段：终局破晓" }
+  ],
+  radarLabels: ["武力/执行", "智谋/手腕", "财力/资源", "魅力/情商", "情报/人脉", "心理防线"],
+  characters: [
+    {
+      id: "c1", name: "林夜", isProtagonist: true, faction: "破晓事务所", color: "#38bdf8",
+      birthYear: 1998, vest: "幽灵代号「零」", vestKnownBy: ["苏晚"],
+      stats: [92, 96, 75, 88, 95, 90],
+      bio: "表面是 #旧城街区 落魄的古董店老板，实则是神秘传奇「零」。在 #中央星塔 事故后一直暗中调查 @楚天河 的阴谋，与 @苏晚 有着生死相托的羁绊。",
+      stageData: {
+        0: { title: "古董店老板", tier: "A", location: "loc2", dead: false },
+        1: { title: "觉醒的「零」", tier: "S", location: "loc1", dead: false },
+        2: { title: "破晓执剑人", tier: "S", location: "loc4", dead: false }
+      }
+    },
+    {
+      id: "c2", name: "苏晚", isProtagonist: true, faction: "天枢审判庭", color: "#f43f5e",
+      birthYear: 2000, vest: "夜莺线人", vestKnownBy: ["林夜"],
+      stats: [86, 88, 85, 95, 84, 82],
+      bio: "天枢审判庭最年轻的首席执行官。奉命追查「零」的下落，却在 #旧城街区 与 @林夜 多次交锋中产生情愫，发现恩师 @楚天河 隐藏的惊天秘密。",
+      stageData: {
+        0: { title: "审判庭执行官", tier: "A", location: "loc1", dead: false },
+        1: { title: "叛逃调查官", tier: "A", location: "loc3", dead: false },
+        2: { title: "新任审判长", tier: "S", location: "loc4", dead: false }
+      }
+    },
+    {
+      id: "c3", name: "陆沉", isProtagonist: false, faction: "破晓事务所", color: "#10b981",
+      birthYear: 1997, vest: "黑市军火商", vestKnownBy: ["林夜", "楚天河"],
+      stats: [88, 82, 92, 78, 90, 75],
+      bio: "@林夜 昔日最信任的过命挚友，掌控 #暗巷黑市 的情报网。因妹妹被 @楚天河 要挟，在第二阶段被迫背叛破晓。",
+      stageData: {
+        0: { title: "破晓情报官", tier: "B", location: "loc2", dead: false },
+        1: { title: "双面间谍", tier: "A", location: "loc3", dead: false },
+        2: { title: "赎罪者", tier: "A", location: "loc4", dead: true }
+      }
+    },
+    {
+      id: "c4", name: "楚天河", isProtagonist: false, faction: "天枢审判庭", color: "#f59e0b",
+      birthYear: 1972, vest: "永夜议会幕后首脑", vestKnownBy: [],
+      stats: [98, 95, 99, 85, 96, 94],
+      bio: "坐镇 #中央星塔 的最高议长，也是 @苏晚 的授业恩师。外表威严公正，实则是十年前惨案的真凶。",
+      stageData: {
+        0: { title: "最高议长", tier: "S", location: "loc1", dead: false },
+        1: { title: "最高议长", tier: "S", location: "loc1", dead: false },
+        2: { title: "陨落野心家", tier: "S", location: "loc4", dead: true }
+      }
+    },
+    {
+      id: "c5", name: "白薇", isProtagonist: false, faction: "破晓事务所", color: "#a855f7",
+      birthYear: 2003, vest: "天才机械师", vestKnownBy: ["林夜", "陆沉"],
+      stats: [60, 94, 80, 86, 85, 78],
+      bio: "驻扎在 #旧城街区 地下工坊的天才少女，负责为 @林夜 打造核心装备，一直崇拜并暗中照顾着团队里的每个人。",
+      stageData: {
+        0: { title: "后勤机械师", tier: "C", location: "loc2", dead: false },
+        1: { title: "首席武器大师", tier: "B", location: "loc2", dead: false },
+        2: { title: "星塔总工程师", tier: "A", location: "loc1", dead: false }
+      }
+    },
+    {
+      id: "c6", name: "秦烈", isProtagonist: false, faction: "天枢审判庭", color: "#ef4444",
+      birthYear: 1995, vest: "", vestKnownBy: [],
+      stats: [91, 70, 75, 68, 72, 88],
+      bio: "审判庭重装行动队队长，嫉恶如仇，视 @林夜 为最大宿敌，对 @苏晚 颇有微词却又在危急关头守住底线。",
+      stageData: {
+        0: { title: "重装队长", tier: "B", location: "loc1", dead: false },
+        1: { title: "追缉统领", tier: "A", location: "loc3", dead: false },
+        2: { title: "防卫总指挥", tier: "A", location: "loc1", dead: false }
+      }
+    }
+  ],
+  // 不同时间轴阶段的人物关系（支持双向不同关系！）
+  relationsByStage: {
+    0: [
+      { from: "c1", to: "c2", label: "试探与暧昧", type: "love" },
+      { from: "c2", to: "c1", label: "怀疑其马甲", type: "secret" },
+      { from: "c1", to: "c3", label: "过命挚友", type: "ally" },
+      { from: "c2", to: "c4", label: "敬若神明(师徒)", type: "kin" },
+      { from: "c4", to: "c2", label: "当作完美棋子", type: "secret" },
+      { from: "c5", to: "c1", label: "崇拜依赖", type: "ally" },
+      { from: "c6", to: "c1", label: "紧盯不放", type: "enemy" }
+    ],
+    1: [
+      { from: "c1", to: "c2", label: "生死相随", type: "love" },
+      { from: "c2", to: "c1", label: "知晓马甲·深爱", type: "love" },
+      { from: "c3", to: "c1", label: "被迫背刺", type: "secret" },
+      { from: "c1", to: "c3", label: "痛心决裂", type: "enemy" },
+      { from: "c2", to: "c4", label: "信仰崩塌·反目", type: "enemy" },
+      { from: "c4", to: "c1", label: "下令抹杀", type: "enemy" },
+      { from: "c5", to: "c1", label: "誓死追随", type: "ally" },
+      { from: "c6", to: "c2", label: "奉命追捕", type: "enemy" }
+    ],
+    2: [
+      { from: "c1", to: "c2", label: "灵魂伴侣", type: "love" },
+      { from: "c2", to: "c1", label: "并肩执剑", type: "love" },
+      { from: "c3", to: "c1", label: "替其挡刀而死", type: "ally" },
+      { from: "c1", to: "c4", label: "终局清算", type: "enemy" },
+      { from: "c2", to: "c4", label: "亲手审判", type: "enemy" },
+      { from: "c6", to: "c1", label: "冰释前嫌·联手", type: "ally" },
+      { from: "c5", to: "c1", label: "左膀右臂", type: "ally" }
+    ]
+  },
+  locations: [
+    { id: "loc1", name: "中央星塔", x: 52, y: 28, desc: "城市权力中枢与最高审判庭所在地，高耸入云。" },
+    { id: "loc2", name: "旧城街区", x: 24, y: 65, desc: "鱼龙混杂的霓虹老街，@林夜 的古董店与破晓秘密基地藏于此处。" },
+    { id: "loc3", name: "暗巷黑市", x: 74, y: 70, desc: "地下情报与违禁品交易中心，由 @陆沉 暗中把控。" },
+    { id: "loc4", name: "沉没遗迹", x: 80, y: 30, desc: "十年前大灾变留下的禁区，埋藏着终局真相。" }
+  ],
+  items: [
+    { id: "i1", name: "黑曜石怀表", type: "核心信物 / 密钥", owner: "林夜", desc: "林夜随身携带的旧怀表，内部藏有开启 #沉没遗迹 的密钥芯片。" },
+    { id: "i2", name: "裁决之刃「白昼」", type: "专属武器", owner: "苏晚", desc: "审判庭首席佩剑，原本由 @楚天河 赐予 @苏晚 ，后斩断师徒恩义。" },
+    { id: "i3", name: "零号加密档案袋", type: "关键证物", owner: "陆沉", desc: "记录了十年前星塔惨案真相的绝密档案。" }
+  ],
+  foreshadows: [
+    { id: "f1", title: "怀表停留在 11:45 的秘密", desc: "第3章提到 @林夜 的怀表永远停在11:45，实则是灾变发生的那一秒。", status: "todo", link: "@林夜" },
+    { id: "f2", title: "陆沉频繁汇款的神秘账户", desc: "第18章 @陆沉 向医院秘密账户汇款，暗示他妹妹被 @楚天河 控制。", status: "doing", link: "@陆沉" },
+    { id: "f3", title: "苏晚耳后的旧疤来历", desc: "幼年时在 #旧城街区 被少年林夜救下时留下的印记。", status: "done", link: "@苏晚" }
+  ],
+  chronicles: [
+    { year: 2016, title: "星塔十年前大灾变", desc: "发生在 #沉没遗迹 的惊天爆炸，@楚天河 借机上位，少年 @林夜 侥幸生还。", chars: ["c1", "c2", "c4"] },
+    { year: 2024, title: "古董店雨夜初遇", desc: "@苏晚 追查线索来到 #旧城街区 ，与伪装成店老板的 @林夜 第一次交锋。", chars: ["c1", "c2", "c3"] },
+    { year: 2026, title: "破晓终局之战", desc: "全员集结于 #中央星塔 ，揭开所有伏笔。", chars: ["c1", "c2", "c4", "c5", "c6"] }
+  ],
+  scenes: [
+    { id: "s1", title: "雨夜掉马名场面", content: "“你追捕了三年的‘零’，远在天边，近在眼前。” @林夜 摘下金丝眼镜，将黑曜石怀表推到 @苏晚 面前。", done: true },
+    { id: "s2", title: "陆沉天台诀别台词", content: "“我背叛了破晓，但从未背叛过你。” @陆沉 在 #暗巷黑市 天台点燃最后一根烟，转身挡住追兵。", done: false }
+  ]
+};
+
+let db = JSON.parse(localStorage.getItem("NOVEL_WORKBENCH_V1")) || defaultDB;
+function saveDB() {
+  localStorage.setItem("NOVEL_WORKBENCH_V1", JSON.stringify(db));
+}
+
+/* =========================================================================
+   二、 顶部时间轴与视图切换逻辑
+   ========================================================================= */
+function renderTimelineBar() {
+  const container = document.getElementById("stageButtons");
+  container.innerHTML = db.stages.map((st, idx) => `
+    <button class="stage-btn ${db.currentStage === idx ? 'active' : ''}" onclick="switchStage(${idx})">
+      ${st.name}
+    </button>
+  `).join("");
+}
+
+function switchStage(stageIdx) {
+  db.currentStage = stageIdx;
+  saveDB();
+  renderTimelineBar();
+  refreshAllViews();
+}
+
+function switchView(viewId, btnEl) {
+  document.querySelectorAll(".func-btn").forEach(b => b.classList.remove("active"));
+  btnEl.classList.add("active");
+  document.querySelectorAll(".view-panel").forEach(p => p.classList.remove("active"));
+  document.getElementById("view-" + viewId).classList.add("active");
+  if (viewId === "graph") resizeCanvas();
+  refreshAllViews();
+}
+
+function refreshAllViews() {
+  renderMap();
+  renderFactions();
+  renderTiers();
+  renderItems();
+  renderForeshadow();
+  renderChronicle();
+  renderScenes();
+}
+
+/* =========================================================================
+   三、 全局 @双向链接 解析器 + 右侧详情抽屉
+   ========================================================================= */
+function parseBiLinks(text) {
+  if (!text) return "";
+  // 匹配 @人名 或 #地名
+  return text
+    .replace(/@([\u4e00-\u9fa5a-zA-Z0-9_]+)/g, (m, name) => `<span class="bi-link" onclick="openEntityByName('${name}')">@${name}</span>`)
+    .replace(/#([\u4e00-\u9fa5a-zA-Z0-9_]+)/g, (m, name) => `<span class="bi-link" onclick="openEntityByName('${name}')">#${name}</span>`);
+}
+
+function openEntityByName(name) {
+  const char = db.characters.find(c => c.name === name);
+  if (char) { openCharDrawer(char.id); return; }
+  const loc = db.locations.find(l => l.name === name);
+  if (loc) { openLocDrawer(loc.id); return; }
+}
+
+function openCharDrawer(charId) {
+  const c = db.characters.find(x => x.id === charId);
+  if (!c) return;
+  const st = c.stageData[db.currentStage] || c.stageData[0];
+  const loc = db.locations.find(l => l.id === st.location);
+  const ownedItems = db.items.filter(i => i.owner === c.name);
+  const rels = (db.relationsByStage[db.currentStage] || []).filter(r => r.from === c.id || r.to === c.id);
+
+  document.getElementById("drawerTitle").innerHTML = `👤 人物档案：${c.name}`;
+  document.getElementById("drawerContent").innerHTML = `
+    <div style="display:flex;align-items:center;gap:14px;margin-bottom:16px;">
+      <div style="width:56px;height:56px;border-radius:50%;background:${c.color}22;border:2px solid ${c.color};display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:800;color:${c.color};box-shadow:0 0 15px ${c.color}55;">
+        ${c.name[0]}
+      </div>
+      <div>
+        <div style="font-size:18px;font-weight:800;display:flex;align-items:center;gap:8px;">
+          ${c.name}
+          ${c.isProtagonist ? '<span class="tag" style="background:#f59e0b33;color:#fbbf24;">👑 核心主角</span>' : ''}
+          ${st.dead ? '<span class="tag" style="background:#ef444433;color:#f87171;">💀 当前已故</span>' : ''}
+        </div>
+        <div style="font-size:13px;color:var(--text-muted);margin-top:3px;">
+          ${st.title} · <span style="color:${c.color}">${c.faction}</span> · 梯队 <strong>${st.tier}级</strong>
+        </div>
+      </div>
+    </div>
+
+    ${c.vest ? `
+      <div style="background:rgba(168,85,247,0.12);border:1px solid rgba(168,85,247,0.4);border-radius:10px;padding:10px 12px;margin-bottom:16px;font-size:12px;">
+        <div style="color:#d8b4fe;font-weight:700;margin-bottom:4px;">🎭 隐藏身份 / 马甲：${c.vest}</div>
+        <div style="color:var(--text-muted);">目前知情人（已掉马）：${c.vestKnownBy && c.vestKnownBy.length ? c.vestKnownBy.map(n=>`<span class="bi-link" onclick="openEntityByName('${n}')">@${n}</span>`).join(" ") : "暂无人知晓"}</div>
+      </div>
+    ` : ''}
+
+    <div style="font-size:12px;color:var(--text-muted);margin-bottom:14px;">
+      📍 当前所在位置：${loc ? `<span class="bi-link" onclick="openLocDrawer('${loc.id}')">#${loc.name}</span>` : '未知'}
+      &nbsp;|&nbsp; 🎂 出生年份：${c.birthYear}年
+    </div>
+
+    <!-- 六维雷达图 -->
+    <div style="background:#090d16;border:1px solid var(--border);border-radius:12px;padding:12px;margin-bottom:16px;text-align:center;">
+      <div style="font-size:12px;color:var(--text-muted);margin-bottom:6px;">📊 角色六维能力雷达</div>
+      ${renderRadarSVG(c.stats, c.color)}
+    </div>
+
+    <div style="margin-bottom:16px;">
+      <div style="font-size:12px;color:var(--text-muted);margin-bottom:6px;">📖 人物设定与生平（点击高亮词可跳转）：</div>
+      <div style="background:rgba(30,41,59,0.5);padding:12px;border-radius:10px;font-size:13px;line-height:1.7;">
+        ${parseBiLinks(c.bio)}
+      </div>
+    </div>
+
+    <div style="margin-bottom:16px;">
+      <div style="font-size:12px;color:var(--text-muted);margin-bottom:6px;">🎒 当前持有图鉴物品 (${ownedItems.length})：</div>
+      ${ownedItems.length ? ownedItems.map(i => `
+        <div style="background:rgba(30,41,59,0.5);padding:8px 12px;border-radius:8px;font-size:12px;margin-bottom:6px;border-left:3px solid var(--accent);">
+          <strong>${i.name}</strong> <span style="color:var(--text-muted)">(${i.type})</span>
+          <div style="color:var(--text-muted);margin-top:2px;">${parseBiLinks(i.desc)}</div>
+        </div>
+      `).join("") : '<div style="font-size:12px;color:var(--text-muted);">暂无绑定物品</div>'}
+    </div>
+
+    <div>
+      <div style="font-size:12px;color:var(--text-muted);margin-bottom:6px;">🕸️ 当前阶段人际关系 (${rels.length})：</div>
+      ${rels.map(r => {
+        const otherId = r.from === c.id ? r.to : r.from;
+        const other = db.characters.find(x => x.id === otherId);
+        const dir = r.from === c.id ? `对 @${other?.name}` : `被 @${other?.name}`;
+        return `<div style="font-size:12px;padding:6px 10px;background:rgba(30,41,59,0.4);border-radius:6px;margin-bottom:4px;">
+          ${parseBiLinks(dir)} ：<strong style="color:var(--accent)">[${r.label}]</strong>
+        </div>`;
+      }).join("")}
+    </div>
+  `;
+  document.getElementById("detailDrawer").classList.add("open");
+}
+
+function openLocDrawer(locId) {
+  const loc = db.locations.find(l => l.id === locId);
+  if (!loc) return;
+  const charsHere = db.characters.filter(c => (c.stageData[db.currentStage] || c.stageData[0]).location === loc.id);
+  document.getElementById("drawerTitle").innerHTML = `📍 地图地标：${loc.name}`;
+  document.getElementById("drawerContent").innerHTML = `
+    <div style="font-size:20px;font-weight:800;color:var(--accent);margin-bottom:10px;">#${loc.name}</div>
+    <div style="background:rgba(30,41,59,0.5);padding:14px;border-radius:10px;font-size:13px;line-height:1.7;margin-bottom:18px;">
+      ${parseBiLinks(loc.desc)}
+    </div>
+    <div style="font-size:12px;color:var(--text-muted);margin-bottom:8px;">👥 当前时间轴驻留于此的人物 (${charsHere.length})：</div>
+    ${charsHere.map(c => `
+      <div class="char-pill" style="margin-bottom:8px;" onclick="openCharDrawer('${c.id}')">
+        <span style="width:10px;height:10px;border-radius:50%;background:${c.color}"></span>
+        <strong>${c.name}</strong>
+        <span style="font-size:12px;color:var(--text-muted)">${(c.stageData[db.currentStage]||c.stageData[0]).title}</span>
+      </div>
+    `).join("") || '<div style="font-size:12px;color:var(--text-muted)">当前阶段暂无核心人物驻留</div>'}
+  `;
+  document.getElementById("detailDrawer").classList.add("open");
+}
+
+function closeDrawer() {
+  document.getElementById("detailDrawer").classList.remove("open");
+}
+
+function renderRadarSVG(stats, color) {
+  const size = 210, cx = 105, cy = 105, r = 68;
+  const angles = [0, 1, 2, 3, 4, 5].map(i => (Math.PI * 2 * i) / 6 - Math.PI / 2);
+  const gridPolys = [0.35, 0.7, 1].map(scale => {
+    const pts = angles.map(a => `${cx + Math.cos(a) * r * scale},${cy + Math.sin(a) * r * scale}`).join(" ");
+    return `<polygon points="${pts}" fill="none" stroke="rgba(255,255,255,0.1)" stroke-width="1"/>`;
+  }).join("");
+  const dataPts = angles.map((a, i) => {
+    const val = (stats[i] || 70) / 100;
+    return `${cx + Math.cos(a) * r * val},${cy + Math.sin(a) * r * val}`;
+  }).join(" ");
+  const labels = angles.map((a, i) => {
+    const lx = cx + Math.cos(a) * (r + 24);
+    const ly = cy + Math.sin(a) * (r + 18);
+    return `<text x="${lx}" y="${ly}" fill="#94a3b8" font-size="10" text-anchor="middle" dominant-baseline="middle">${db.radarLabels[i]}</text>`;
+  }).join("");
+  return `<svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}">
+    ${gridPolys}
+    <polygon points="${dataPts}" fill="${color}33" stroke="${color}" stroke-width="2"/>
+    ${labels}
+  </svg>`;
+}
+
+/* =========================================================================
+   四、 电影级高颜值流光人物关系网引擎 (HTML5 Canvas 60FPS)
+   ========================================================================= */
+const canvas = document.getElementById("relCanvas");
+const ctx = canvas.getContext("2d");
+let nodes = [];
+let graphLayout = "free";
+let hoveredNode = null;
+let selectedNode = null;
+let draggingNode = null;
+let panX = 0, panY = 0, zoom = 1;
+let isPanning = false, startPanX = 0, startPanY = 0;
+let animTick = 0;
+
+const relColors = {
+  love: "#f43f5e",
+  enemy: "#ef4444",
+  ally: "#10b981",
+  kin: "#f59e0b",
+  secret: "#a855f7"
+};
+
+function initGraphNodes() {
+  const w = canvas.width || 1100;
+  const h = canvas.height || 680;
+  nodes = db.characters.map((c, i) => {
+    const angle = (Math.PI * 2 * i) / db.characters.length;
+    const dist = c.isProtagonist ? 90 : 210;
+    return {
+      id: c.id,
+      x: w / 2 + Math.cos(angle) * dist,
+      y: h / 2 + Math.sin(angle) * dist,
+      vx: 0,
+      vy: 0,
+      radius: c.isProtagonist ? 34 : 26
+    };
+  });
+}
+
+function resizeCanvas() {
+  const rect = canvas.parentElement.getBoundingClientRect();
+  canvas.width = rect.width;
+  canvas.height = rect.height;
+  if (nodes.length !== db.characters.length) initGraphNodes();
+}
+window.addEventListener("resize", resizeCanvas);
+
+function setGraphLayout(mode, btn) {
+  graphLayout = mode;
+  document.querySelectorAll(".graph-hud-top .hud-btn").forEach(b => b.classList.remove("active"));
+  btn.classList.add("active");
+}
+
+function updateGraphPhysics() {
+  const w = canvas.width, h = canvas.height;
+  const cx = w / 2, cy = h / 2;
+  const rels = db.relationsByStage[db.currentStage] || [];
+
+  if (graphLayout === "free") {
+    // 斥力
+    for (let i = 0; i < nodes.length; i++) {
+      for (let j = i + 1; j < nodes.length; j++) {
+        let dx = nodes[j].x - nodes[i].x;
+        let dy = nodes[j].y - nodes[i].y;
+        let dist = Math.hypot(dx, dy) || 1;
+        let minDist = 210;
+        if (dist < minDist) {
+          let force = ((minDist - dist) / dist) * 0.045;
+          nodes[i].vx -= dx * force;
+          nodes[i].vy -= dy * force;
+          nodes[j].vx += dx * force;
+          nodes[j].vy += dy * force;
+        }
+      }
+    }
+    // 连线引力
+    rels.forEach(r => {
+      const n1 = nodes.find(n => n.id === r.from);
+      const n2 = nodes.find(n => n.id === r.to);
+      if (!n1 || !n2) return;
+      let dx = n2.x - n1.x, dy = n2.y - n1.y;
+      let dist = Math.hypot(dx, dy) || 1;
+      let targetDist = 230;
+      let force = ((dist - targetDist) / dist) * 0.015;
+      n1.vx += dx * force; n1.vy += dy * force;
+      n2.vx -= dx * force; n2.vy -= dy * force;
+    });
+    // 向心力
+    nodes.forEach(n => {
+      n.vx += (cx - n.x) * 0.003;
+      n.vy += (cy - n.y) * 0.003;
+    });
+  } else if (graphLayout === "radial") {
+    // 主角同心圆模式
+    const centerNode = selectedNode || nodes[0];
+    nodes.forEach((n, idx) => {
+      if (n.id === centerNode.id) {
+        n.vx += (cx - n.x) * 0.08;
+        n.vy += (cy - n.y) * 0.08;
+      } else {
+        const isDirect = rels.some(r => (r.from === centerNode.id && r.to === n.id) || (r.to === centerNode.id && r.from === n.id));
+        const ringRadius = isDirect ? 190 : 310;
+        const angle = (Math.PI * 2 * idx) / (nodes.length - 1);
+        const tx = cx + Math.cos(angle) * ringRadius;
+        const ty = cy + Math.sin(angle) * ringRadius;
+        n.vx += (tx - n.x) * 0.07;
+        n.vy += (ty - n.y) * 0.07;
+      }
+    });
+  } else if (graphLayout === "cluster") {
+    // 阵营聚落模式
+    const factions = [...new Set(db.characters.map(c => c.faction))];
+    nodes.forEach((n, idx) => {
+      const c = db.characters.find(x => x.id === n.id);
+      const fIdx = factions.indexOf(c.faction);
+      const fAngle = (Math.PI * 2 * fIdx) / factions.length;
+      const clusterX = cx + Math.cos(fAngle) * 190;
+      const clusterY = cy + Math.sin(fAngle) * 150;
+      const subAngle = (Math.PI * 2 * idx) / nodes.length;
+      const tx = clusterX + Math.cos(subAngle) * 75;
+      const ty = clusterY + Math.sin(subAngle) * 75;
+      n.vx += (tx - n.x) * 0.07;
+      n.vy += (ty - n.y) * 0.07;
+    });
+  }
+
+  nodes.forEach(n => {
+    if (n === draggingNode) return;
+    n.x += n.vx;
+    n.y += n.vy;
+    n.vx *= 0.82;
+    n.vy *= 0.82;
+  });
+}
+
+function drawRelationshipGraph() {
+  animTick += 0.012;
+  updateGraphPhysics();
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+  ctx.save();
+  ctx.translate(panX, panY);
+  ctx.scale(zoom, zoom);
+
+  const rels = db.relationsByStage[db.currentStage] || [];
+  const activeNode = hoveredNode || selectedNode;
+
+  // 如果处于阵营聚落模式，绘制阵营光圈底盘
+  if (graphLayout === "cluster") {
+    const factions = [...new Set(db.characters.map(c => c.faction))];
+    factions.forEach(fname => {
+      const fNodes = nodes.filter(n => db.characters.find(c => c.id === n.id)?.faction === fname);
+      if (!fNodes.length) return;
+      const avgX = fNodes.reduce((s, n) => s + n.x, 0) / fNodes.length;
+      const avgY = fNodes.reduce((s, n) => s + n.y, 0) / fNodes.length;
+      ctx.beginPath();
+      ctx.arc(avgX, avgY, 130, 0, Math.PI * 2);
+      ctx.fillStyle = "rgba(56, 189, 248, 0.04)";
+      ctx.fill();
+      ctx.strokeStyle = "rgba(56, 189, 248, 0.18)";
+      ctx.setLineDash([6, 6]);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.fillStyle = "rgba(148, 163, 184, 0.6)";
+      ctx.font = "bold 13px sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText(`🏛️ ${fname}`, avgX, avgY - 140);
+    });
+  }
+
+  // 1. 绘制双向贝塞尔流光弧线与粒子
+  rels.forEach((r, idx) => {
+    const n1 = nodes.find(n => n.id === r.from);
+    const n2 = nodes.find(n => n.id === r.to);
+    if (!n1 || !n2) return;
+
+    const isHighlighted = !activeNode || activeNode.id === n1.id || activeNode.id === n2.id;
+    const alpha = isHighlighted ? 0.92 : 0.12;
+    const color = relColors[r.type] || "#38bdf8";
+
+    // 检查是否存在反向连线，若存在则自动弯曲错开成优雅的双弧线
+    const hasReverse = rels.some(other => other.from === r.to && other.to === r.from);
+    const dx = n2.x - n1.x, dy = n2.y - n1.y;
+    const dist = Math.hypot(dx, dy) || 1;
+    const nx = -dy / dist, ny = dx / dist;
+    const curveOffset = hasReverse ? 42 : 18;
+    const cx = (n1.x + n2.x) / 2 + nx * curveOffset;
+    const cy = (n1.y + n2.y) / 2 + ny * curveOffset;
+
+    ctx.save();
+    ctx.globalAlpha = alpha;
+    ctx.beginPath();
+    ctx.moveTo(n1.x, n1.y);
+    ctx.quadraticCurveTo(cx, cy, n2.x, n2.y);
+    ctx.strokeStyle = color;
+    ctx.lineWidth = isHighlighted ? 2.4 : 1.2;
+    if (r.type === "secret") ctx.setLineDash([6, 5]);
+    if (isHighlighted) {
+      ctx.shadowColor = color;
+      ctx.shadowBlur = 10;
+    }
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    // 流动的能量光点粒子（沿贝塞尔曲线从 A 流向 B）
+    if (isHighlighted) {
+      for (let p = 0; p < 2; p++) {
+        const t = (animTick + p * 0.5 + idx * 0.17) % 1;
+        const px = (1 - t) * (1 - t) * n1.x + 2 * (1 - t) * t * cx + t * t * n2.x;
+        const py = (1 - t) * (1 - t) * n1.y + 2 * (1 - t) * t * cy + t * t * n2.y;
+        ctx.beginPath();
+        ctx.arc(px, py, 3.2, 0, Math.PI * 2);
+        ctx.fillStyle = "#fff";
+        ctx.shadowColor = color;
+        ctx.shadowBlur = 12;
+        ctx.fill();
+      }
+    }
+
+    // 弧线中点的毛玻璃胶囊关系标签
+    const labelX = 0.25 * n1.x + 0.5 * cx + 0.25 * n2.x;
+    const labelY = 0.25 * n1.y + 0.5 * cy + 0.25 * n2.y;
+    ctx.font = "600 11px sans-serif";
+    const textStr = r.label;
+    const textW = ctx.measureText(textStr).width + 14;
+    ctx.shadowBlur = 0;
+    ctx.fillStyle = "rgba(15, 23, 42, 0.88)";
+    ctx.beginPath();
+    ctx.roundRect(labelX - textW / 2, labelY - 10, textW, 20, 10);
+    ctx.fill();
+    ctx.strokeStyle = color;
+    ctx.lineWidth = 1;
+    ctx.stroke();
+
+    ctx.fillStyle = "#f8fafc";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText(textStr, labelX, labelY);
+    ctx.restore();
+  });
+
+  // 2. 绘制高颜值人物徽章节点
+  nodes.forEach(n => {
+    const c = db.characters.find(x => x.id === n.id);
+    if (!c) return;
+    const st = c.stageData[db.currentStage] || c.stageData[0];
+
+    const isNeighbor = !activeNode || activeNode.id === n.id || rels.some(r => (r.from === activeNode.id && r.to === n.id) || (r.to === activeNode.id && r.from === n.id));
+    const alpha = isNeighbor ? 1 : 0.18;
+
+    ctx.save();
+    ctx.globalAlpha = alpha;
+
+    // 主角呼吸双层霓虹光环
+    if (c.isProtagonist || activeNode?.id === n.id) {
+      const pulse = Math.sin(animTick * 4) * 4;
+      ctx.beginPath();
+      ctx.arc(n.x, n.y, n.radius + 8 + pulse, 0, Math.PI * 2);
+      ctx.strokeStyle = c.color + "55";
+      ctx.lineWidth = 2;
+      ctx.stroke();
+    }
+
+    // 节点外发光底盘
+    ctx.beginPath();
+    ctx.arc(n.x, n.y, n.radius, 0, Math.PI * 2);
+    ctx.fillStyle = st.dead ? "#1e293b" : "#0f172a";
+    ctx.shadowColor = c.color;
+    ctx.shadowBlur = isNeighbor ? 18 : 0;
+    ctx.fill();
+    ctx.lineWidth = c.isProtagonist ? 3 : 2;
+    ctx.strokeStyle = st.dead ? "#64748b" : c.color;
+    ctx.stroke();
+    ctx.shadowBlur = 0;
+
+    // 节点中心人物首字
+    ctx.fillStyle = st.dead ? "#64748b" : "#ffffff";
+    ctx.font = `800 ${c.isProtagonist ? 18 : 15}px sans-serif`;
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText(c.name[0], n.x, n.y);
+
+    // 右上角角标：👑主角 / 🎭马甲 / 💀已故
+    if (st.dead) {
+      ctx.font = "14px sans-serif";
+      ctx.fillText("💀", n.x + n.radius * 0.75, n.y - n.radius * 0.75);
+    } else if (c.vest) {
+      ctx.font = "13px sans-serif";
+      ctx.fillText("🎭", n.x + n.radius * 0.75, n.y - n.radius * 0.75);
+    }
+
+    // 底部姓名与头衔铭牌
+    ctx.font = "700 13px sans-serif";
+    ctx.fillStyle = "#f1f5f9";
+    ctx.fillText(c.name, n.x, n.y + n.radius + 16);
+
+    ctx.font = "500 11px sans-serif";
+    ctx.fillStyle = c.color;
+    ctx.fillText(`${st.title} (${st.tier}级)`, n.x, n.y + n.radius + 31);
+
+    ctx.restore();
+  });
+
+  ctx.restore();
+  requestAnimationFrame(drawRelationshipGraph);
+}
+
+// 画布鼠标交互（拖拽节点、聚光灯悬停、点击开抽屉、滚轮缩放）
+function getCanvasMousePos(evt) {
+  const rect = canvas.getBoundingClientRect();
+  return {
+    x: (evt.clientX - rect.left - panX) / zoom,
+    y: (evt.clientY - rect.top - panY) / zoom
+  };
+}
+
+canvas.addEventListener("mousemove", e => {
+  const pos = getCanvasMousePos(e);
+  if (draggingNode) {
+    draggingNode.x = pos.x;
+    draggingNode.y = pos.y;
+    return;
+  }
+  if (isPanning) {
+    panX = e.clientX - startPanX;
+    panY = e.clientY - startPanY;
+    return;
+  }
+  hoveredNode = nodes.find(n => Math.hypot(n.x - pos.x, n.y - pos.y) <= n.radius + 6) || null;
+  canvas.style.cursor = hoveredNode ? "pointer" : "grab";
+});
+
+canvas.addEventListener("mousedown", e => {
+  const pos = getCanvasMousePos(e);
+  const hit = nodes.find(n => Math.hypot(n.x - pos.x, n.y - pos.y) <= n.radius + 6);
+  if (hit) {
+    draggingNode = hit;
+    selectedNode = hit;
+    openCharDrawer(hit.id);
+  } else {
+    isPanning = true;
+    startPanX = e.clientX - panX;
+    startPanY = e.clientY - panY;
+    selectedNode = null;
+  }
+});
+
+window.addEventListener("mouseup", () => {
+  draggingNode = null;
+  isPanning = false;
+});
+
+canvas.addEventListener("wheel", e => {
+  e.preventDefault();
+  const factor = e.deltaY < 0 ? 1.1 : 0.9;
+  zoom = Math.min(2.2, Math.max(0.45, zoom * factor));
+});
+
+/* =========================================================================
+   五、 2D / 3D 沙盘地图交互
+   ========================================================================= */
+function renderMap() {
+  const board = document.getElementById("mapBoard");
+  board.innerHTML = db.locations.map(loc => {
+    const charsHere = db.characters.filter(c => (c.stageData[db.currentStage] || c.stageData[0]).location === loc.id);
+    return `
+      <div class="map-pin" style="left:${loc.x}%;top:${loc.y}%;" onclick="event.stopPropagation();openLocDrawer('${loc.id}')">
+        <div class="pin-bubble">📍 ${loc.name}</div>
+        <div class="pin-chars">
+          ${charsHere.map(c => `<span class="pin-char-tag" style="background:${c.color}">${c.name}</span>`).join("")}
+        </div>
+        <div class="pin-stem"></div>
+        <div class="pin-pulse"></div>
+      </div>
+    `;
+  }).join("");
+}
+
+function toggleMap3D() {
+  const board = document.getElementById("mapBoard");
+  board.classList.toggle("is-3d");
+}
+
+function uploadMapBg(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = ev => {
+    const board = document.getElementById("mapBoard");
+    board.style.backgroundImage = `url(${ev.target.result})`;
+    board.style.backgroundSize = "cover";
+  };
+  reader.readAsDataURL(file);
+}
+
+function handleMapClick(e) {
+  const board = document.getElementById("mapBoard");
+  const rect = board.getBoundingClientRect();
+  const x = Math.round(((e.clientX - rect.left) / rect.width) * 100);
+  const y = Math.round(((e.clientY - rect.top) / rect.height) * 100);
+  const name = prompt("📍 在此处插旗新增地标，请输入地点名称：");
+  if (!name) return;
+  const desc = prompt("请输入该地点的简介（可用 @人名 关联角色）：") || "神秘地标";
+  db.locations.push({ id: "loc_" + Date.now(), name, x, y, desc });
+  saveDB();
+  renderMap();
+}
+
+/* =========================================================================
+   六、 组织阵营、战力天梯、万物图鉴、伏笔看板、大事记算年龄、灵感便签
+   ========================================================================= */
+function renderFactions() {
+  const factions = [...new Set(db.characters.map(c => c.faction))];
+  document.getElementById("factionsContainer").innerHTML = factions.map(fname => {
+    const members = db.characters.filter(c => c.faction === fname);
+    return `
+      <div class="card">
+        <div style="font-size:16px;font-weight:800;margin-bottom:12px;display:flex;justify-content:space-between;">
+          <span>🏛️ ${fname}</span>
+          <span class="tag" style="background:rgba(56,189,248,0.15);color:var(--accent)">${members.length} 人</span>
+        </div>
+        <div>
+          ${members.map(m => {
+            const st = m.stageData[db.currentStage] || m.stageData[0];
+            return `
+              <div class="char-pill" style="margin-bottom:8px;justify-content:space-between;" onclick="openCharDrawer('${m.id}')">
+                <div style="display:flex;align-items:center;gap:8px;">
+                  <span style="width:10px;height:10px;border-radius:50%;background:${m.color}"></span>
+                  <strong>${m.name}</strong>
+                  <span style="font-size:12px;color:var(--text-muted)">${st.title}</span>
+                </div>
+                <div>
+                  ${m.vest ? `<span class="tag" style="background:rgba(168,85,247,0.2);color:#d8b4fe;margin:0;">🎭 ${m.vest}</span>` : ''}
+                </div>
+              </div>
+            `;
+          }).join("")}
+        </div>
+      </div>
+    `;
+  }).join("");
+}
+
+function renderTiers() {
+  const tierConfigs = [
+    { key: "S", label: "S 级", sub: "战力天花板 / 最高掌权层", bg: "linear-gradient(135deg,#f59e0b,#ef4444)" },
+    { key: "A", label: "A 级", sub: "核心主力 / 高层骨干", bg: "linear-gradient(135deg,#a855f7,#ec4899)" },
+    { key: "B", label: "B 级", sub: "精英战力 / 中坚力量", bg: "linear-gradient(135deg,#38bdf8,#3b82f6)" },
+    { key: "C", label: "C 级", sub: "潜力新星 / 基层角色", bg: "linear-gradient(135deg,#10b981,#14b8a6)" }
+  ];
+  document.getElementById("tiersContainer").innerHTML = tierConfigs.map(t => {
+    const chars = db.characters.filter(c => (c.stageData[db.currentStage] || c.stageData[0]).tier === t.key);
+    return `
+      <div class="tier-row">
+        <div class="tier-badge" style="background:${t.bg}">
+          ${t.label}
+          <span>${t.sub}</span>
+        </div>
+        <div class="tier-members">
+          ${chars.map(c => {
+            const st = c.stageData[db.currentStage] || c.stageData[0];
+            return `
+              <div class="char-pill" onclick="openCharDrawer('${c.id}')">
+                <span style="width:12px;height:12px;border-radius:50%;background:${c.color}"></span>
+                <div>
+                  <div style="font-weight:700;font-size:14px;">${c.name} ${st.dead ? '💀' : ''}</div>
+                  <div style="font-size:11px;color:var(--text-muted)">${st.title}</div>
+                </div>
+              </div>
+            `;
+          }).join("") || '<span style="color:var(--text-muted);font-size:12px;">当前阶段该梯队暂无人物</span>'}
+        </div>
+      </div>
+    `;
+  }).join("");
+}
+
+function renderItems() {
+  document.getElementById("itemsContainer").innerHTML = db.items.map(item => `
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:8px;">
+        <div style="font-size:16px;font-weight:700;color:var(--accent);">🎒 ${item.name}</div>
+        <span class="tag" style="background:rgba(56,189,248,0.15);color:var(--accent)">${item.type}</span>
+      </div>
+      <div style="font-size:13px;color:var(--text-main);line-height:1.6;margin-bottom:12px;">
+        ${parseBiLinks(item.desc)}
+      </div>
+      <div style="font-size:12px;color:var(--text-muted);border-top:1px solid var(--border);padding-top:10px;">
+        当前持有人：<span class="bi-link" onclick="openEntityByName('${item.owner}')">@${item.owner}</span>
+      </div>
+    </div>
+  `).join("");
+}
+
+function promptAddItem() {
+  const name = prompt("请输入图鉴名称（武器/法宝/信物/证物）：");
+  if (!name) return;
+  const type = prompt("请输入分类标签（如：定情信物 / 专属武器 / 关键资产）：") || "关键道具";
+  const owner = prompt("当前持有人姓名：") || "林夜";
+  const desc = prompt("物品设定描述（可用 @人名 或 #地名）：") || "";
+  db.items.push({ id: "i_" + Date.now(), name, type, owner, desc });
+  saveDB();
+  renderItems();
+}
+
+function renderForeshadow() {
+  const cols = [
+    { key: "todo", title: "🕳️ 已挖坑 (未揭晓)", color: "#f43f5e", next: "doing", nextText: "推进线索 ➔" },
+    { key: "doing", title: "🔥 线索推进中", color: "#f59e0b", next: "done", nextText: "完成填坑 ✔" },
+    { key: "done", title: "✅ 已填完回收", color: "#10b981", next: null, nextText: "" }
+  ];
+  document.getElementById("foreshadowContainer").innerHTML = cols.map(col => {
+    const list = db.foreshadows.filter(f => f.status === col.key);
+    return `
+      <div class="kanban-col">
+        <div class="kanban-col-header" style="color:${col.color}">
+          <span>${col.title}</span>
+          <span>${list.length}</span>
+        </div>
+        ${list.map(f => `
+          <div class="card" style="margin-bottom:12px;padding:14px;">
+            <div style="font-weight:700;font-size:14px;margin-bottom:6px;">${f.title}</div>
+            <div style="font-size:12px;color:var(--text-muted);line-height:1.6;margin-bottom:10px;">${parseBiLinks(f.desc)}</div>
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <span style="font-size:12px;">${parseBiLinks(f.link)}</span>
+              ${col.next ? `<button class="btn" style="padding:3px 8px;font-size:11px;" onclick="advanceForeshadow('${f.id}','${col.next}')">${col.nextText}</button>` : ''}
+            </div>
+          </div>
+        `).join("")}
+      </div>
+    `;
+  }).join("");
+}
+
+function advanceForeshadow(id, nextStatus) {
+  const item = db.foreshadows.find(f => f.id === id);
+  if (item) { item.status = nextStatus; saveDB(); renderForeshadow(); }
+}
+
+function promptAddForeshadow() {
+  const title = prompt("🕳️ 请输入伏笔/悬念标题：");
+  if (!title) return;
+  const desc = prompt("请输入伏笔细节说明（支持 @人名 #地名）：") || "";
+  const link = prompt("关联的核心人物或地点（如 @林夜）：") || "@林夜";
+  db.foreshadows.push({ id: "f_" + Date.now(), title, desc, status: "todo", link });
+  saveDB();
+  renderForeshadow();
+}
+
+function renderChronicle() {
+  const sorted = [...db.chronicles].sort((a, b) => a.year - b.year);
+  document.getElementById("chronicleContainer").innerHTML = sorted.map(ev => {
+    const ageBadges = (ev.chars || []).map(cid => {
+      const c = db.characters.find(x => x.id === cid);
+      if (!c) return "";
+      const age = ev.year - c.birthYear;
+      return `<span class="age-tag" onclick="openCharDrawer('${c.id}')">👤 ${c.name} <strong>(当时 ${age} 岁)</strong></span>`;
+    }).join("");
+    return `
+      <div class="chronicle-item">
+        <div class="chronicle-dot"></div>
+        <div style="font-size:13px;color:var(--accent);font-weight:800;margin-bottom:4px;">📅 ${ev.year} 年</div>
+        <div style="font-size:16px;font-weight:700;margin-bottom:8px;">${ev.title}</div>
+        <div style="font-size:13px;color:var(--text-muted);line-height:1.6;margin-bottom:12px;">${parseBiLinks(ev.desc)}</div>
+        <div>${ageBadges}</div>
+      </div>
+    `;
+  }).join("");
+}
+
+function promptAddChronicle() {
+  const year = parseInt(prompt("📅 请输入事件发生年份（如 2025）：", "2025"));
+  if (isNaN(year)) return;
+  const title = prompt("请输入大事件标题：");
+  if (!title) return;
+  const desc = prompt("事件详情描述（支持 @人名 #地名）：") || "";
+  db.chronicles.push({ year, title, desc, chars: db.characters.slice(0, 3).map(c => c.id) });
+  saveDB();
+  renderChronicle();
+}
+
+function renderScenes() {
+  document.getElementById("scenesContainer").innerHTML = db.scenes.map(s => `
+    <div class="card" style="border-left: 4px solid ${s.done ? '#10b981' : '#f59e0b'}">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+        <div style="font-weight:700;font-size:15px;">💡 ${s.title}</div>
+        <button class="btn" style="padding:3px 9px;font-size:11px;" onclick="toggleSceneDone('${s.id}')">
+          ${s.done ? '✅ 已写进正文' : '⏳ 待写入正文'}
+        </button>
+      </div>
+      <div style="font-size:13px;line-height:1.7;color:var(--text-main);">
+        ${parseBiLinks(s.content)}
+      </div>
+    </div>
+  `).join("");
+}
+
+function toggleSceneDone(id) {
+  const s = db.scenes.find(x => x.id === id);
+  if (s) { s.done = !s.done; saveDB(); renderScenes(); }
+}
+
+function promptAddScene() {
+  const title = prompt("💡 请输入名场面/灵感标题：");
+  if (!title) return;
+  const content = prompt("请输入台词或画面描述（支持 @人名 #地名）：") || "";
+  db.scenes.push({ id: "s_" + Date.now(), title, content, done: false });
+  saveDB();
+  renderScenes();
+}
+
+/* =========================================================================
+   七、 新增人物、新增连线、随机起名骰子、一键生成 AI 设定喂饭包
+   ========================================================================= */
+function openAddCharModal() {
+  document.getElementById("addCharModal").classList.add("open");
+}
+
+function saveNewCharacter() {
+  const name = document.getElementById("newCharName").value.trim();
+  if (!name) return alert("请输入人物姓名");
+  const title = document.getElementById("newCharTitle").value.trim() || "神秘角色";
+  const faction = document.getElementById("newCharFaction").value.trim() || "自由阵营";
+  const tier = document.getElementById("newCharTier").value;
+  const vest = document.getElementById("newCharVest").value.trim();
+  const birthYear = parseInt(document.getElementById("newCharBirth").value) || 2000;
+  const bio = document.getElementById("newCharBio").value.trim() || "暂无详细介绍";
+  const palette = ["#38bdf8", "#f43f5e", "#10b981", "#f59e0b", "#a855f7", "#ec4899"];
+  const color = palette[db.characters.length % palette.length];
+
+  const newId = "c_" + Date.now();
+  const stageData = {};
+  db.stages.forEach(s => {
+    stageData[s.id] = { title, tier, location: db.locations[0]?.id || "loc1", dead: false };
+  });
+
+  db.characters.push({
+    id: newId, name, isProtagonist: false, faction, color, birthYear, vest, vestKnownBy: [],
+    stats: [80, 82, 75, 85, 78, 80], bio, stageData
+  });
+  nodes.push({ id: newId, x: canvas.width / 2 + (Math.random() - 0.5) * 120, y: canvas.height / 2 + (Math.random() - 0.5) * 120, vx: 0, vy: 0, radius: 26 });
+  saveDB();
+  closeModal("addCharModal");
+  refreshAllViews();
+}
+
+function openAddRelModal() {
+  const opts = db.characters.map(c => `<option value="${c.id}">${c.name}</option>`).join("");
+  document.getElementById("relFrom").innerHTML = opts;
+  document.getElementById("relTo").innerHTML = opts;
+  if (db.characters.length > 1) document.getElementById("relTo").selectedIndex = 1;
+  document.getElementById("addRelModal").classList.add("open");
+}
+
+function saveNewRelation() {
+  const from = document.getElementById("relFrom").value;
+  const to = document.getElementById("relTo").value;
+  if (from === to) return alert("不能自己和自己连线哦！");
+  const label = document.getElementById("relLabel").value.trim() || "羁绊";
+  const type = document.getElementById("relType").value;
+
+  if (!db.relationsByStage[db.currentStage]) db.relationsByStage[db.currentStage] = [];
+  const list = db.relationsByStage[db.currentStage];
+  const existing = list.find(r => r.from === from && r.to === to);
+  if (existing) {
+    existing.label = label;
+    existing.type = type;
+  } else {
+    list.push({ from, to, label, type });
+  }
+  saveDB();
+  closeModal("addRelModal");
+}
+
+function openRandomModal() {
+  document.getElementById("randomModal").classList.add("open");
+}
+
+function rollInspiration(type) {
+  const pools = {
+    ancient: ["叶孤城", "谢云流", "苏枕雪", "凌霜华", "沈清秋", "顾长歌", "秦斩", "慕容瑾", "姬如雪", "白玉京"],
+    modern: ["江叙白", "林晚星", "沈知意", "周京泽", "陈铭生", "许沁", "陆既明", "温以凡", "桑延", "傅慎行"],
+    place: ["凌霄剑阁", "盛远科技集团", "半夏咖啡馆", "第9区地下黑市", "梧桐巷27号", "天枢审判庭", "万魔深渊"],
+    quirk: [
+      "说谎或紧张时习惯轻轻摩挲左耳垂",
+      "随身带着一颗已经停走的旧怀表",
+      "对花粉重度过敏，却在阳台上种满绿植",
+      "无论什么季节只喝三分糖的冰美式",
+      "下雨天右膝盖旧伤会隐隐作痛",
+      "极端路痴，但对数字和账目过目不忘"
+    ]
+  };
+  const arr = pools[type];
+  const picks = [...arr].sort(() => Math.random() - 0.5).slice(0, 3);
+  document.getElementById("randomResultBox").innerHTML = `
+    <div style="color:var(--accent);font-weight:700;margin-bottom:8px;">✨ 为你摇出以下 3 个灵感：</div>
+    ${picks.map(p => `<div style="padding:6px 0;border-bottom:1px dashed var(--border);">• <strong>${p}</strong></div>`).join("")}
+  `;
+}
+
+function openAiPromptModal() {
+  const stageName = db.stages[db.currentStage].name;
+  document.getElementById("aiStageName").innerText = stageName;
+  const charsText = db.characters.map(c => {
+    const st = c.stageData[db.currentStage] || c.stageData[0];
+    return `- 【${c.name}】(${c.faction} / ${st.title} / 梯队:${st.tier}级)${c.vest ? ` [隐藏马甲:${c.vest}]` : ''}${st.dead ? ' [已故]' : ''}：${c.bio}`;
+  }).join("\n");
+  const relsText = (db.relationsByStage[db.currentStage] || []).map(r => {
+    const c1 = db.characters.find(x => x.id === r.from)?.name;
+    const c2 = db.characters.find(x => x.id === r.to)?.name;
+    return `- ${c1} ➔ ${c2}：[${r.label}]`;
+  }).join("\n");
+  const foreshadowText = db.foreshadows.filter(f => f.status !== "done").map(f => `- ${f.title}：${f.desc}`).join("\n");
+
+  const promptStr = `你现在是我的小说创作助手。以下是当前剧情阶段【${stageName}】的世界观设定快照：
+
+【核心出场人物】
+${charsText}
+
+【当前人物关系网】
+${relsText}
+
+【尚未揭晓的伏笔】
+${foreshadowText}
+
+请基于以上严密的人物关系、马甲知情状态与伏笔设定，帮我构思接下来的一场对手戏冲突：`;
+
+  document.getElementById("aiPromptText").value = promptStr;
+  document.getElementById("aiModal").classList.add("open");
+}
+
+function copyAiPrompt() {
+  const el = document.getElementById("aiPromptText");
+  el.select();
+  navigator.clipboard.writeText(el.value);
+  alert("✅ AI 设定喂饭包已复制到剪贴板！直接粘贴给 AI 即可。");
+}
+
+function exportData() {
+  const blob = new Blob([JSON.stringify(db, null, 2)], { type: "application/json" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "小说设定工作台备份.json";
+  a.click();
+}
+
+function closeModal(id) {
+  document.getElementById(id).classList.remove("open");
+}
+
+// 启动初始化
+window.addEventListener("DOMContentLoaded", () => {
+  renderTimelineBar();
+  resizeCanvas();
+  initGraphNodes();
+  refreshAllViews();
+  requestAnimationFrame(drawRelationshipGraph);
+});
+</script>
+</body>
+</html>
