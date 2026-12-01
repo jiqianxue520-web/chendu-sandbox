@@ -1,0 +1,2582 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="qinglv">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>《三十岁这年，成都出现了不存在的站牌》· 人物关系详览 Atlas</title>
+<style>
+  /* ================= 1. 三套主题色板（默认：青绿典雅 Atlas 风） ================= */
+  :root[data-theme="qinglv"] {
+    --rail-bg: #113835;
+    --rail-hover: rgba(255, 255, 255, 0.08);
+    --rail-active: rgba(255, 255, 255, 0.14);
+    --rail-border: rgba(255, 255, 255, 0.10);
+    --rail-text: #eef4f2;
+    --rail-muted: #8fb2ac;
+
+    --bg-page: #f7f5ef;
+    --bg-card: #ffffff;
+    --bg-subtle: #efece4;
+    --bg-pill: #eae7de;
+    --bg-banner: #fdf2f2;
+    --border-banner: #f5d0d0;
+    --text-banner: #8a2c32;
+
+    --text-main: #182725;
+    --text-sec: #4e615d;
+    --text-muted: #7f918c;
+    --border: rgba(17, 56, 53, 0.12);
+    --border-strong: rgba(17, 56, 53, 0.24);
+
+    --primary: #14594e;
+    --primary-soft: rgba(20, 89, 78, 0.10);
+    --accent: #c83b4b;
+    --love: #d9465b;
+    --love-soft: rgba(217, 70, 91, 0.10);
+    --tension: #cf7119;
+    --tension-soft: rgba(207, 113, 25, 0.12);
+    --mystery: #6f42c1;
+    --mystery-soft: rgba(111, 66, 193, 0.11);
+    --ally: #188068;
+    --ally-soft: rgba(24, 128, 104, 0.11);
+    --work: #2563a6;
+    --work-soft: rgba(37, 99, 166, 0.11);
+
+    --dot-color: rgba(17, 56, 53, 0.11);
+    --shadow-sm: 0 2px 8px rgba(17, 56, 53, 0.05);
+    --shadow-md: 0 8px 24px rgba(17, 56, 53, 0.10);
+  }
+
+  :root[data-theme="night"] {
+    --rail-bg: #0b1017;
+    --rail-hover: rgba(215, 162, 68, 0.09);
+    --rail-active: rgba(215, 162, 68, 0.16);
+    --rail-border: rgba(215, 162, 68, 0.15);
+    --rail-text: #f0ebe1;
+    --rail-muted: #8293a6;
+
+    --bg-page: #0f151e;
+    --bg-card: #161f2c;
+    --bg-subtle: #1d2838;
+    --bg-pill: #202c3d;
+    --bg-banner: rgba(242, 92, 110, 0.10);
+    --border-banner: rgba(242, 92, 110, 0.28);
+    --text-banner: #fca5a5;
+
+    --text-main: #ede7dd;
+    --text-sec: #a3b2c2;
+    --text-muted: #6c7d91;
+    --border: rgba(215, 162, 68, 0.16);
+    --border-strong: rgba(215, 162, 68, 0.34);
+
+    --primary: #d7a244;
+    --primary-soft: rgba(215, 162, 68, 0.15);
+    --accent: #f25c6e;
+    --love: #f25c6e;
+    --love-soft: rgba(242, 92, 110, 0.16);
+    --tension: #f59e0b;
+    --tension-soft: rgba(245, 158, 11, 0.16);
+    --mystery: #a78bfa;
+    --mystery-soft: rgba(167, 139, 250, 0.16);
+    --ally: #34d399;
+    --ally-soft: rgba(52, 211, 153, 0.14);
+    --work: #60a5fa;
+    --work-soft: rgba(96, 165, 250, 0.14);
+
+    --dot-color: rgba(215, 162, 68, 0.10);
+    --shadow-sm: 0 3px 10px rgba(0, 0, 0, 0.35);
+    --shadow-md: 0 12px 30px rgba(0, 0, 0, 0.55);
+  }
+
+  :root[data-theme="ink"] {
+    --rail-bg: #26201c;
+    --rail-hover: rgba(255, 255, 255, 0.08);
+    --rail-active: rgba(255, 255, 255, 0.15);
+    --rail-border: rgba(255, 255, 255, 0.10);
+    --rail-text: #f7f2e8;
+    --rail-muted: #a6998d;
+
+    --bg-page: #f5f0e6;
+    --bg-card: #fffdf9;
+    --bg-subtle: #ebe4d7;
+    --bg-pill: #e6dfd1;
+    --bg-banner: #f8ece9;
+    --border-banner: #e3c2ba;
+    --text-banner: #8f2d25;
+
+    --text-main: #231c18;
+    --text-sec: #5a4e45;
+    --text-muted: #8a7c71;
+    --border: rgba(45, 36, 30, 0.14);
+    --border-strong: rgba(45, 36, 30, 0.32);
+
+    --primary: #2b231d;
+    --primary-soft: rgba(43, 35, 29, 0.08);
+    --accent: #b8332a;
+    --love: #b8332a;
+    --love-soft: rgba(184, 51, 42, 0.10);
+    --tension: #b5621b;
+    --tension-soft: rgba(181, 98, 27, 0.11);
+    --mystery: #523a78;
+    --mystery-soft: rgba(82, 58, 120, 0.10);
+    --ally: #2b5e4e;
+    --ally-soft: rgba(43, 94, 78, 0.10);
+    --work: #2c4c6e;
+    --work-soft: rgba(44, 76, 110, 0.10);
+
+    --dot-color: rgba(45, 36, 30, 0.11);
+    --shadow-sm: 0 2px 6px rgba(45, 36, 30, 0.05);
+    --shadow-md: 0 8px 22px rgba(45, 36, 30, 0.12);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    width: 100%; height: 100%; background: var(--bg-page); color: var(--text-main);
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    font-size: 13.5px; line-height: 1.5; overflow: hidden;
+  }
+  .serif { font-family: "Songti SC", "STSong", "Noto Serif SC", "SimSun", serif; }
+
+  /* ================= 2. 整体双栏 Atlas 骨架 ================= */
+  .atlas-shell { display: flex; width: 100%; height: 100%; overflow: hidden; }
+
+  /* 左侧深色导航栏 */
+  .rail {
+    width: 256px; flex-shrink: 0; background: var(--rail-bg); color: var(--rail-text);
+    display: flex; flex-direction: column; height: 100%; z-index: 90;
+    border-right: 1px solid var(--rail-border); transition: transform 0.22s ease;
+  }
+  .rail-brand {
+    padding: 20px 18px 14px; border-bottom: 1px solid var(--rail-border);
+    display: flex; align-items: flex-start; justify-content: space-between;
+  }
+  .rail-title { font-size: 20px; font-weight: 900; letter-spacing: 1px; line-height: 1.25; }
+  .rail-sub { font-size: 11.5px; color: var(--rail-muted); margin-top: 4px; }
+  .rail-close-mobile {
+    display: none; background: transparent; border: 1px solid var(--rail-border);
+    color: var(--rail-text); border-radius: 6px; padding: 3px 8px; font-size: 12px; cursor: pointer;
+  }
+
+  .rail-search-wrap { padding: 12px 14px; border-bottom: 1px solid var(--rail-border); position: relative; }
+  .rail-search {
+    width: 100%; background: rgba(255, 255, 255, 0.08); border: 1px solid var(--rail-border);
+    color: var(--rail-text); border-radius: 8px; padding: 8px 28px 8px 11px;
+    font-size: 12.5px; outline: none; font-family: inherit; transition: border-color 0.15s;
+  }
+  .rail-search::placeholder { color: var(--rail-muted); }
+  .rail-search:focus { border-color: rgba(255, 255, 255, 0.35); background: rgba(255, 255, 255, 0.12); }
+  .rail-search-clear {
+    position: absolute; right: 22px; top: 50%; transform: translateY(-50%);
+    background: transparent; border: none; color: var(--rail-muted); cursor: pointer;
+    font-size: 14px; display: none; padding: 2px 4px;
+  }
+  .rail-search-clear.show { display: block; }
+
+  .rail-scroll { flex: 1; overflow-y: auto; padding: 10px 10px 16px; -webkit-overflow-scrolling: touch; }
+  .rail-scroll::-webkit-scrollbar { width: 4px; }
+  .rail-scroll::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.16); border-radius: 4px; }
+
+  .rail-sec-label {
+    font-size: 11px; font-weight: 700; color: var(--rail-muted); letter-spacing: 0.6px;
+    padding: 8px 10px 6px; display: flex; justify-content: space-between; align-items: center;
+  }
+  .circle-item {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    padding: 8px 10px; border-radius: 8px; cursor: pointer; font-size: 13px;
+    color: rgba(238, 244, 242, 0.85); transition: background 0.15s; margin-bottom: 2px;
+  }
+  .circle-item:hover { background: var(--rail-hover); }
+  .circle-item.active { background: var(--rail-active); color: #fff; font-weight: 700; }
+  .circle-left { display: flex; align-items: center; gap: 9px; min-width: 0; }
+  .circle-dot { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; }
+  .circle-name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .circle-cnt { font-size: 11.5px; color: var(--rail-muted); font-variant-numeric: tabular-nums; flex-shrink: 0; }
+  .circle-item.active .circle-cnt { color: #fff; }
+
+  .idx-item {
+    display: flex; align-items: center; gap: 8px; padding: 6px 10px; border-radius: 7px;
+    cursor: pointer; font-size: 12.5px; color: rgba(238, 244, 242, 0.82); transition: background 0.12s;
+  }
+  .idx-item:hover { background: var(--rail-hover); color: #fff; }
+  .idx-item.active { background: var(--rail-active); color: #fff; font-weight: 700; }
+  .idx-badge {
+    width: 20px; height: 20px; border-radius: 50%; font-size: 10.5px; font-weight: 800;
+    color: #fff; display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+  }
+  .idx-sub { font-size: 11px; color: var(--rail-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-left: auto; max-width: 96px; }
+
+  .rail-footer {
+    padding: 10px 12px 12px; border-top: 1px solid var(--rail-border);
+    display: flex; flex-direction: column; gap: 8px; font-size: 11.5px;
+  }
+  .theme-pills { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; }
+  .theme-pill {
+    background: rgba(255,255,255,0.06); border: 1px solid var(--rail-border);
+    color: var(--rail-muted); border-radius: 6px; padding: 5px 0; font-size: 11px;
+    font-weight: 700; cursor: pointer; text-align: center; font-family: inherit;
+  }
+  .theme-pill.active { background: rgba(255,255,255,0.18); color: #fff; border-color: rgba(255,255,255,0.3); }
+  .rail-foot-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .rail-btn {
+    background: rgba(255,255,255,0.08); border: 1px solid var(--rail-border); color: var(--rail-text);
+    border-radius: 6px; padding: 5px 8px; font-size: 11.5px; font-weight: 600;
+    cursor: pointer; text-align: center; font-family: inherit;
+  }
+  .rail-btn:hover { background: rgba(255,255,255,0.15); }
+
+  .rail-backdrop {
+    display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.45);
+    backdrop-filter: blur(2px); z-index: 85;
+  }
+
+  /* ================= 3. 右侧主工作区 ================= */
+  .workspace {
+    flex: 1; min-width: 0; height: 100%; overflow-y: auto;
+    padding: 24px 28px 40px; -webkit-overflow-scrolling: touch;
+  }
+  .ws-inner { max-width: 1180px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px; }
+
+  /* 顶部抬头 */
+  .ws-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 14px; flex-wrap: wrap; }
+  .eyebrow { font-size: 11px; font-weight: 800; letter-spacing: 1.6px; color: var(--accent); text-transform: uppercase; }
+  .ws-title-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 2px; }
+  .ws-title { font-size: 28px; font-weight: 900; color: var(--primary); letter-spacing: 0.5px; line-height: 1.2; }
+  :root[data-theme="ink"] .ws-title { color: var(--text-main); }
+  .ver-badge {
+    font-size: 11.5px; font-weight: 700; padding: 3px 10px; border-radius: 99px;
+    background: var(--primary-soft); color: var(--primary); border: 1px solid var(--border);
+  }
+  .ws-desc { font-size: 12.5px; color: var(--text-sec); margin-top: 5px; }
+  .ws-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+  .mobile-menu-btn {
+    display: none; background: var(--rail-bg); color: var(--rail-text); border: none;
+    border-radius: 8px; padding: 7px 11px; font-size: 12.5px; font-weight: 700; cursor: pointer; font-family: inherit;
+  }
+
+  .btn {
+    background: var(--bg-card); border: 1px solid var(--border-strong); color: var(--text-main);
+    padding: 7px 13px; border-radius: 9px; font-size: 12.5px; font-weight: 700;
+    cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+    transition: all 0.15s; white-space: nowrap; font-family: inherit; box-shadow: var(--shadow-sm);
+  }
+  .btn:hover { border-color: var(--primary); color: var(--primary); transform: translateY(-1px); }
+  .btn-primary { background: var(--primary); border-color: var(--primary); color: #fff; }
+  :root[data-theme="night"] .btn-primary { color: #0b1017; }
+  .btn-primary:hover { opacity: 0.92; color: #fff; }
+  :root[data-theme="night"] .btn-primary:hover { color: #0b1017; }
+  .btn-sm { padding: 5px 10px; font-size: 12px; border-radius: 7px; }
+
+  /* 4 个 KPI 数据卡片 */
+  .kpi-row { display: flex; gap: 12px; flex-wrap: wrap; }
+  .kpi-card {
+    background: var(--bg-card); border: 1px solid var(--border); border-radius: 12px;
+    padding: 12px 18px; min-width: 126px; box-shadow: var(--shadow-sm);
+    display: flex; align-items: baseline; gap: 8px; cursor: pointer; transition: all 0.15s;
+  }
+  .kpi-card:hover { border-color: var(--primary); transform: translateY(-1px); box-shadow: var(--shadow-md); }
+  .kpi-num { font-size: 24px; font-weight: 900; color: var(--primary); font-variant-numeric: tabular-nums; line-height: 1; }
+  .kpi-label { font-size: 12px; font-weight: 600; color: var(--text-sec); }
+
+  /* 多视图 Tab 栏 */
+  .tab-bar-wrap { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+  .tab-bar {
+    display: inline-flex; background: var(--bg-pill); padding: 4px; border-radius: 12px;
+    border: 1px solid var(--border); gap: 3px; max-width: 100%; overflow-x: auto;
+  }
+  .tab-bar::-webkit-scrollbar { display: none; }
+  .tab-btn {
+    border: none; background: transparent; color: var(--text-sec);
+    padding: 7px 16px; border-radius: 9px; font-size: 13px; font-weight: 700;
+    cursor: pointer; white-space: nowrap; font-family: inherit; transition: all 0.15s;
+  }
+  .tab-btn:hover { color: var(--text-main); }
+  .tab-btn.active { background: var(--bg-card); color: var(--primary); box-shadow: var(--shadow-sm); }
+
+  .toggle-row { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; font-size: 12.5px; color: var(--text-sec); }
+  .chk-label { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; font-weight: 700; user-select: none; }
+  .chk-label input { accent-color: var(--primary); width: 15px; height: 15px; cursor: pointer; }
+
+  /* 圈层一句话提示条 */
+  .circle-banner {
+    background: var(--bg-banner); border: 1px solid var(--border-banner); color: var(--text-banner);
+    border-radius: 10px; padding: 9px 14px; font-size: 12.5px; font-weight: 600;
+    display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+  }
+
+  /* ================= 4. 视图一：极简清爽交互关系图 ================= */
+  .graph-card {
+    background: var(--bg-card); border: 1px solid var(--border); border-radius: 14px;
+    box-shadow: var(--shadow-sm); overflow: hidden; display: flex; flex-direction: column;
+  }
+  .graph-card.fullscreen {
+    position: fixed; inset: 12px; z-index: 120; border-radius: 14px; box-shadow: var(--shadow-md);
+  }
+  .graph-head {
+    padding: 13px 16px; border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+  }
+  .gh-title { font-size: 16px; font-weight: 900; color: var(--text-main); }
+  .gh-sub { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+  .graph-tools { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+
+  .graph-stage {
+    position: relative; width: 100%; height: 560px; overflow: hidden;
+    background-color: var(--bg-card);
+    background-image: radial-gradient(var(--dot-color) 1.25px, transparent 1.25px);
+    background-size: 20px 20px;
+    cursor: grab; touch-action: none; user-select: none;
+  }
+  .graph-card.fullscreen .graph-stage { flex: 1; height: auto; }
+  .graph-stage:active { cursor: grabbing; }
+
+  .graph-world {
+    position: absolute; top: 0; left: 0; transform-origin: 0 0;
+  }
+  .graph-svg {
+    position: absolute; top: 0; left: 0; overflow: visible; pointer-events: none;
+  }
+  .g-edge { fill: none; stroke-width: 1.8; transition: opacity 0.18s, stroke-width 0.18s; pointer-events: stroke; cursor: pointer; }
+  .g-edge:hover { stroke-width: 3.4; }
+  .g-edge-label { pointer-events: all; cursor: pointer; }
+
+  /* 轻量化图谱节点（头像圆标 + 姓名 + 极简身份，不堆长文本） */
+  .g-node {
+    position: absolute; transform: translate(-50%, -50%);
+    background: var(--bg-card); border: 1.5px solid var(--border-strong);
+    border-radius: 12px; padding: 8px 12px; min-width: 138px; max-width: 176px;
+    display: flex; align-items: center; gap: 9px; cursor: pointer;
+    box-shadow: var(--shadow-sm); transition: box-shadow 0.16s, border-color 0.16s, opacity 0.18s;
+  }
+  .g-node:hover { border-color: var(--primary); box-shadow: var(--shadow-md); z-index: 20; }
+  .g-node.focused { border: 2px solid var(--primary); box-shadow: 0 0 0 4px var(--primary-soft), var(--shadow-md); z-index: 25; }
+  .g-node.dimmed { opacity: 0.22; }
+  .gn-av {
+    width: 32px; height: 32px; border-radius: 50%; color: #fff; font-weight: 800; font-size: 13.5px;
+    display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+  }
+  .gn-info { min-width: 0; flex: 1; }
+  .gn-name { font-size: 13px; font-weight: 800; color: var(--text-main); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .gn-role { font-size: 11px; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .gn-dot {
+    position: absolute; top: 6px; right: 7px; width: 7px; height: 7px; border-radius: 50%;
+  }
+
+  .graph-legend-bar {
+    padding: 9px 16px; border-top: 1px solid var(--border); background: var(--bg-subtle);
+    display: flex; align-items: center; gap: 14px; flex-wrap: wrap; font-size: 12px; color: var(--text-sec);
+  }
+  .gl-item { display: inline-flex; align-items: center; gap: 5px; cursor: pointer; padding: 2px 7px; border-radius: 6px; font-weight: 700; }
+  .gl-item.active, .gl-item:hover { background: var(--bg-card); color: var(--text-main); }
+  .gl-swatch { width: 14px; height: 3px; border-radius: 2px; }
+
+  /* ================= 5. 视图二：人物档案卡片网格 ================= */
+  .filter-strip { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+  .chip-group { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .chip {
+    padding: 5px 11px; border-radius: 99px; font-size: 12px; font-weight: 700;
+    background: var(--bg-card); border: 1px solid var(--border); color: var(--text-sec);
+    cursor: pointer; transition: all 0.14s;
+  }
+  .chip.active { background: var(--primary); border-color: var(--primary); color: #fff; }
+  :root[data-theme="night"] .chip.active { color: #0b1017; }
+
+  .dossier-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(310px, 1fr)); gap: 12px; }
+  .dossier-card {
+    background: var(--bg-card); border: 1px solid var(--border); border-radius: 12px;
+    padding: 14px; box-shadow: var(--shadow-sm); display: flex; flex-direction: column; gap: 8px;
+    cursor: pointer; transition: all 0.16s;
+  }
+  .dossier-card:hover { border-color: var(--primary); box-shadow: var(--shadow-md); transform: translateY(-1px); }
+  .dc-top { display: flex; align-items: center; gap: 10px; }
+  .dc-av {
+    width: 40px; height: 40px; border-radius: 10px; color: #fff; font-size: 16px; font-weight: 900;
+    display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+  }
+  .dc-name { font-size: 15px; font-weight: 900; display: flex; align-items: center; gap: 6px; }
+  .dc-meta { font-size: 11.5px; color: var(--text-muted); margin-top: 2px; }
+  .dc-role {
+    font-size: 12px; font-weight: 700; color: var(--primary); background: var(--primary-soft);
+    padding: 4px 8px; border-radius: 6px;
+  }
+  .dc-surface { font-size: 12.5px; color: var(--text-sec); }
+  .dc-secret {
+    font-size: 12px; font-weight: 600; padding: 6px 9px; border-radius: 7px;
+    background: var(--mystery-soft); color: var(--mystery); border-left: 3px solid var(--mystery);
+  }
+  .dc-secret.warn { background: var(--love-soft); color: var(--love); border-left-color: var(--love); }
+  .dc-secret.risk { background: var(--tension-soft); color: var(--tension); border-left-color: var(--tension); }
+
+  .st-pill { font-size: 10.5px; font-weight: 800; padding: 1px 7px; border-radius: 99px; }
+  .st-活跃 { background: var(--ally-soft); color: var(--ally); }
+  .st-隐患 { background: var(--tension-soft); color: var(--tension); }
+  .st-预警, .st-潜伏 { background: var(--love-soft); color: var(--love); }
+  .st-待登场 { background: var(--bg-subtle); color: var(--text-muted); }
+  .dc-res { font-size: 11.5px; color: var(--text-muted); display: flex; align-items: center; gap: 4px; }
+
+  /* ================= 6. 视图三：关系索引列表 ================= */
+  .rel-list { display: flex; flex-direction: column; gap: 10px; }
+  .rel-card {
+    background: var(--bg-card); border: 1px solid var(--border); border-left: 4px solid var(--primary);
+    border-radius: 11px; padding: 12px 15px; box-shadow: var(--shadow-sm);
+    display: flex; flex-direction: column; gap: 7px; cursor: pointer; transition: all 0.15s;
+  }
+  .rel-card:hover { border-color: var(--primary); box-shadow: var(--shadow-md); }
+  .rc-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+  .rc-pair { font-size: 14.5px; font-weight: 900; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .rc-type-badge { font-size: 11px; font-weight: 800; padding: 2px 8px; border-radius: 99px; }
+  .rc-summary { font-size: 12.5px; color: var(--text-sec); font-weight: 600; }
+  .rc-att-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 2px; }
+  .rc-att-box { background: var(--bg-page); border-radius: 7px; padding: 7px 10px; font-size: 12px; }
+  .rc-att-dir { font-weight: 800; color: var(--primary); margin-bottom: 2px; font-size: 11.5px; }
+
+  /* ================= 7. 视图四：秘密与信息差矩阵 ================= */
+  .secret-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 12px; }
+  .secret-card {
+    background: var(--bg-card); border: 1px solid var(--border); border-radius: 12px;
+    padding: 14px 16px; box-shadow: var(--shadow-sm); display: flex; flex-direction: column; gap: 9px;
+  }
+  .sc-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+  .sc-title { font-size: 14.5px; font-weight: 900; color: var(--text-main); }
+  .sc-desc { font-size: 12.5px; color: var(--text-sec); }
+  .sc-row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; font-size: 12px; }
+  .sc-lbl { font-weight: 800; font-size: 11.5px; min-width: 58px; color: var(--text-muted); }
+  .person-tag {
+    padding: 2px 8px; border-radius: 6px; font-size: 11.5px; font-weight: 700;
+    cursor: pointer; border: 1px solid var(--border); background: var(--bg-page); color: var(--text-main);
+  }
+  .person-tag:hover { border-color: var(--primary); color: var(--primary); }
+  .person-tag.know { background: var(--ally-soft); border-color: transparent; color: var(--ally); }
+  .person-tag.blind { background: var(--love-soft); border-color: transparent; color: var(--love); }
+
+  /* ================= 8. 视图五：线索与事件时间轴 ================= */
+  .timeline-list { display: flex; flex-direction: column; gap: 12px; padding-left: 16px; border-left: 2px solid var(--border-strong); margin-left: 8px; }
+  .tl-item {
+    position: relative; background: var(--bg-card); border: 1px solid var(--border);
+    border-radius: 12px; padding: 13px 16px; box-shadow: var(--shadow-sm);
+  }
+  .tl-item::before {
+    content: ""; position: absolute; left: -23px; top: 18px; width: 12px; height: 12px;
+    border-radius: 50%; background: var(--primary); border: 2px solid var(--bg-page);
+  }
+  .tl-time { font-size: 11.5px; font-weight: 800; color: var(--accent); }
+  .tl-title { font-size: 15px; font-weight: 900; margin-top: 2px; }
+  .tl-desc { font-size: 12.5px; color: var(--text-sec); margin-top: 4px; }
+
+  /* 蛇形主线站牌路线图（参考西游取经一图路线） */
+  .route-card {
+    background: var(--bg-card); border: 1px solid var(--border); border-radius: 14px;
+    box-shadow: var(--shadow-sm); overflow: hidden; display: flex; flex-direction: column;
+  }
+  .route-card.fullscreen {
+    position: fixed; inset: 12px; z-index: 120; border-radius: 14px; box-shadow: var(--shadow-md);
+  }
+  .route-scroll {
+    position: relative; width: 100%; overflow: auto; padding: 24px 18px 34px;
+    background-color: var(--bg-card);
+    background-image: radial-gradient(var(--dot-color) 1.15px, transparent 1.15px);
+    background-size: 22px 22px;
+    -webkit-overflow-scrolling: touch;
+  }
+  .route-card.fullscreen .route-scroll { flex: 1; }
+  .route-zoom-shell { position: relative; margin: 0 auto; }
+  .route-canvas { position: relative; transform-origin: 0 0; }
+  .route-svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
+
+  .stop-callout {
+    --cs: 1;
+    position: absolute; transform: translate(-50%, -100%);
+    width: 216px; background: var(--bg-card); border: 1.5px solid var(--border-strong);
+    border-radius: calc(11px * var(--cs));
+    padding: calc(9px * var(--cs)) calc(11px * var(--cs)) calc(10px * var(--cs));
+    box-shadow: var(--shadow-sm);
+    cursor: pointer; transition: box-shadow 0.16s, border-color 0.16s, transform 0.16s; z-index: 5;
+  }
+  .sc-card-footer {
+    display: flex; align-items: center; justify-content: space-between; gap: 6px;
+    margin-top: calc(6px * var(--cs)); padding-top: calc(5px * var(--cs));
+    border-top: 1px dashed var(--border);
+  }
+  .sc-zoom-group {
+    display: inline-flex; align-items: center; gap: 3px;
+  }
+  .sc-zbtn {
+    border: 1px solid var(--border-strong); background: var(--bg-page); color: var(--text-sec);
+    border-radius: 5px; height: 20px; min-width: 20px; padding: 0 5px;
+    font-size: 11px; font-weight: 800; line-height: 1; cursor: pointer;
+    display: inline-flex; align-items: center; justify-content: center;
+    font-family: inherit; transition: all 0.12s;
+  }
+  .sc-zbtn:hover { border-color: var(--primary); color: var(--primary); background: var(--primary-soft); }
+  .sc-zpct {
+    font-size: 10px; font-weight: 800; color: var(--text-muted);
+    font-variant-numeric: tabular-nums; cursor: pointer; padding: 1px 4px; border-radius: 4px;
+  }
+  .sc-zpct:hover { background: var(--primary-soft); color: var(--primary); }
+  .sc-zpct.custom { color: var(--primary); background: var(--primary-soft); }
+  .stop-callout:hover { border-color: var(--primary); box-shadow: var(--shadow-md); transform: translate(-50%, -102%); z-index: 15; }
+  .stop-callout.resizing { border-color: var(--primary); box-shadow: 0 0 0 3px var(--primary-soft), var(--shadow-md); z-index: 30; transition: none; }
+  .stop-callout.kind-mystery { border-top: 3.5px solid var(--mystery); }
+  .stop-callout.kind-reality { border-top: 3.5px solid var(--ally); }
+  .stop-callout.kind-milestone {
+    border: 2px solid var(--love); border-top-width: 4px;
+    background: linear-gradient(180deg, var(--love-soft) 0%, var(--bg-card) 38%);
+  }
+  .sc-top-bar { display: flex; align-items: center; justify-content: space-between; gap: 4px; margin-bottom: calc(4px * var(--cs)); flex-wrap: wrap; }
+  .sc-no {
+    font-size: calc(10.5px * var(--cs)); font-weight: 900; padding: calc(1px * var(--cs)) calc(6px * var(--cs)); border-radius: 5px;
+    background: var(--primary-soft); color: var(--primary); line-height: 1.35;
+  }
+  .kind-mystery .sc-no { background: var(--mystery-soft); color: var(--mystery); }
+  .kind-milestone .sc-no { background: var(--love); color: #fff; }
+  .sc-stage { font-size: calc(10px * var(--cs)); font-weight: 700; color: var(--text-muted); white-space: nowrap; }
+  .sc-name { font-size: calc(13px * var(--cs)); font-weight: 900; color: var(--text-main); line-height: 1.32; word-break: break-word; }
+  .sc-loc { font-size: calc(11px * var(--cs)); color: var(--text-muted); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .sc-hl {
+    margin-top: calc(5px * var(--cs)); font-size: calc(11px * var(--cs)); font-weight: 800;
+    padding: calc(3.5px * var(--cs)) calc(6.5px * var(--cs)); border-radius: 5px;
+    background: var(--bg-subtle); color: var(--text-main); line-height: 1.38;
+  }
+  .kind-milestone .sc-hl { background: var(--love-soft); color: var(--love); }
+  .kind-mystery .sc-hl { background: var(--mystery-soft); color: var(--mystery); }
+  .sc-chars { display: flex; gap: calc(4px * var(--cs)); flex-wrap: wrap; margin-top: calc(5px * var(--cs)); }
+  .sc-char-pill {
+    font-size: calc(10.5px * var(--cs)); font-weight: 700; padding: calc(1px * var(--cs)) calc(6px * var(--cs)); border-radius: 4px;
+    background: var(--bg-page); border: 1px solid var(--border); color: var(--text-sec);
+  }
+  .sc-char-pill:hover { border-color: var(--primary); color: var(--primary); }
+
+  .stop-resize-handle {
+    position: relative; width: 24px; height: 22px; flex-shrink: 0;
+    cursor: nwse-resize; touch-action: none; z-index: 8;
+    display: inline-flex; align-items: flex-end; justify-content: flex-end; padding: 4px;
+    border-radius: 6px; opacity: 0.75; background: var(--bg-subtle); transition: opacity 0.15s, background 0.15s;
+  }
+  .stop-resize-handle::before {
+    content: ""; width: 9px; height: 9px;
+    border-right: 2px solid var(--text-muted); border-bottom: 2px solid var(--text-muted);
+    border-bottom-right-radius: 2px;
+  }
+  .stop-callout:hover .stop-resize-handle,
+  .stop-resize-handle:hover,
+  .stop-callout.resizing .stop-resize-handle {
+    opacity: 1; background: var(--primary-soft);
+  }
+  .stop-callout:hover .stop-resize-handle::before,
+  .stop-callout.resizing .stop-resize-handle::before {
+    border-color: var(--primary);
+  }
+
+  .stop-sign-badge {
+    position: absolute; transform: translate(-50%, 0);
+    font-size: 10.5px; font-weight: 900; padding: 2px 9px; border-radius: 99px;
+    background: var(--bg-card); border: 1.5px solid var(--border-strong); color: var(--text-sec);
+    white-space: nowrap; box-shadow: var(--shadow-sm); z-index: 6; cursor: pointer;
+  }
+  .stop-sign-badge.milestone { background: var(--love); border-color: var(--love); color: #fff; }
+  .stop-sign-badge.mystery { border-color: var(--mystery); color: var(--mystery); }
+
+  /* ================= 9. 右侧人物档案抽屉 & 通用编辑弹窗 ================= */
+  .drawer-mask {
+    position: fixed; inset: 0; background: rgba(0,0,0,0.35); z-index: 130;
+    display: none; justify-content: flex-end;
+  }
+  .drawer-mask.open { display: flex; }
+  .drawer {
+    width: 420px; max-width: 92vw; height: 100%; background: var(--bg-card);
+    box-shadow: -8px 0 32px rgba(0,0,0,0.18); padding: 20px; overflow-y: auto;
+    display: flex; flex-direction: column; gap: 14px;
+  }
+
+  .modal-mask {
+    position: fixed; inset: 0; background: rgba(0,0,0,0.52); backdrop-filter: blur(3px);
+    z-index: 150; display: none; align-items: center; justify-content: center; padding: 14px;
+  }
+  .modal-mask.open { display: flex; }
+  .modal-box {
+    background: var(--bg-card); border: 1px solid var(--border-strong); border-radius: 14px;
+    width: 540px; max-width: 100%; max-height: 88vh; overflow-y: auto; padding: 20px;
+    box-shadow: var(--shadow-md);
+  }
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px; }
+  .form-group { margin-bottom: 10px; }
+  .form-group label { display: block; font-size: 11.5px; font-weight: 800; color: var(--text-sec); margin-bottom: 4px; }
+  .form-input, .form-select, .form-textarea {
+    width: 100%; background: var(--bg-page); border: 1px solid var(--border-strong);
+    color: var(--text-main); padding: 7px 10px; border-radius: 8px; font-size: 12.5px; font-family: inherit;
+  }
+  .form-textarea { min-height: 62px; resize: vertical; }
+
+  .toast {
+    position: fixed; top: 18px; left: 50%; transform: translateX(-50%);
+    background: var(--rail-bg); color: #fff; padding: 8px 16px; border-radius: 99px;
+    font-size: 12.5px; font-weight: 700; z-index: 200; opacity: 0; pointer-events: none; transition: opacity 0.2s;
+    box-shadow: var(--shadow-md);
+  }
+  .toast.show { opacity: 1; }
+
+  /* 移动端响应式（≤900px 左侧栏变抽屉） */
+  @media (max-width: 900px) {
+    .rail { position: fixed; top: 0; left: 0; bottom: 0; width: 278px; max-width: 84vw; transform: translateX(-100%); }
+    body.rail-open .rail { transform: translateX(0); }
+    body.rail-open .rail-backdrop { display: block; }
+    .rail-close-mobile { display: inline-block; }
+    .mobile-menu-btn { display: inline-flex; align-items: center; gap: 5px; }
+    .workspace { padding: 14px 14px 36px; }
+    .ws-title { font-size: 22px; }
+    .kpi-card { flex: 1 1 calc(50% - 8px); min-width: 120px; padding: 10px 12px; }
+    .rc-att-grid { grid-template-columns: 1fr; }
+    .graph-stage { height: 470px; }
+  }
+  /* 站点切换：与其他四页一致（沙盘 / 人物档案 / 织网 / 工作台 / 关系详览） */
+  .site-nav-wrap { display:flex; justify-content:flex-start; margin-bottom:14px; }
+  .site-nav-pill {
+    display: flex; align-items: center; gap: 3px; padding: 4px;
+    border-radius: 12px;
+    background: rgba(13, 19, 27, 0.78);
+    backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+    border: 1px solid rgba(185, 206, 228, 0.14);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.36);
+    pointer-events: auto;
+  }
+  .site-nav-link {
+    padding: 5px 10px; font-size: 12px; border-radius: 7px;
+    color: #a6b7ca; text-decoration: none; font-weight: 500;
+    white-space: nowrap; transition: all 0.16s ease;
+  }
+  .site-nav-link:hover { color: #eef5fc; background: rgba(255,255,255,0.08); }
+  .site-nav-link.current {
+    background: rgba(108, 179, 204, 0.28); color: #f2f8ff;
+    box-shadow: inset 0 0 0 1px rgba(144, 206, 228, 0.4);
+  }
+</style>
+</head>
+<body>
+
+<div class="atlas-shell">
+  <div class="rail-backdrop" onclick="closeMobileRail()"></div>
+
+  <!-- ================= 左侧深色导航栏：搜索 + 圈层 + 人物直达索引 ================= -->
+  <aside class="rail" id="rail">
+    <div class="rail-brand">
+      <div>
+        <div class="rail-title serif">不存在的站牌</div>
+        <div class="rail-sub">写作时，随手翻一翻</div>
+      </div>
+      <button class="rail-close-mobile" onclick="closeMobileRail()">收起</button>
+    </div>
+
+    <div class="rail-search-wrap">
+      <input type="text" id="globalSearch" class="rail-search" placeholder="搜名字、外号、职业、底牌..." oninput="onGlobalSearch(this.value)">
+      <button class="rail-search-clear" id="searchClearBtn" onclick="clearGlobalSearch()">✕</button>
+    </div>
+
+    <div class="rail-scroll">
+      <div class="rail-sec-label"><span>人物圈层</span></div>
+      <div id="circleList"></div>
+
+      <div class="rail-sec-label" style="margin-top:10px;">
+        <span>人物索引</span>
+        <span id="indexCount">37</span>
+      </div>
+      <div id="charIndexList"></div>
+    </div>
+
+    <div class="rail-footer">
+      <div class="theme-pills" id="themePills">
+        <button class="theme-pill active" onclick="setTheme('qinglv', this)">青绿</button>
+        <button class="theme-pill" onclick="setTheme('night', this)">鎏金</button>
+        <button class="theme-pill" onclick="setTheme('ink', this)">水墨</button>
+      </div>
+      <div class="rail-foot-btns">
+        <button class="rail-btn" onclick="exportData()">导出备份</button>
+        <label class="rail-btn" style="margin:0;">导入备份<input type="file" accept=".json" style="display:none" onchange="importData(event)"></label>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ================= 右侧主工作区 ================= -->
+  <main class="workspace" id="workspace">
+    <div class="ws-inner">
+      <!-- 站点切换 -->
+      <div class="site-nav-wrap"><nav class="site-nav-pill" aria-label="站点页面切换"> <a href="./index.html" class="site-nav-link">🗺️ 三维沙盘</a> <a href="./archive.html" class="site-nav-link">📖 人物档案</a> <a href="./zhiwang_pro.html" class="site-nav-link">🕸️ 织网Pro</a> <a href="./ai_studio_code.html" class="site-nav-link">🧰 工作台</a> <a href="./atlas.html" class="site-nav-link current">🧭 关系详览</a> </nav></div>
+      <!-- 顶部标题与快捷按钮 -->
+      <header class="ws-header">
+        <div>
+          <div style="display:flex;align-items:center;gap:8px;margin-bottom:4px;">
+            <button class="mobile-menu-btn" onclick="openMobileRail()">☰ 圈层与索引</button>
+            <span class="eyebrow">CHENGDU · CHARACTER ATLAS</span>
+          </div>
+          <div class="ws-title-row">
+            <h1 class="ws-title serif">人物关系详览</h1>
+            <span class="ver-badge">《三十岁这年，成都出现了不存在的站牌》</span>
+          </div>
+          <p class="ws-desc">从一条关系，走进一个人的选择。点节点看档案，点连线看经过，拖节点可微调位置。</p>
+        </div>
+        <div class="ws-actions">
+          <button class="btn btn-primary" onclick="openCharModal()">+ 新增人物</button>
+          <button class="btn" onclick="openRelModal()">+ 新增关系</button>
+          <button class="btn" onclick="resetToOverview()">回到全览</button>
+        </div>
+      </header>
+
+      <!-- KPI 统计卡片 -->
+      <section class="kpi-row" id="kpiRow"></section>
+
+      <!-- 多视角 Tab 切换栏 + 暗线/显线开关 -->
+      <section class="tab-bar-wrap">
+        <div class="tab-bar" id="tabBar">
+          <button class="tab-btn active" data-tab="graph" onclick="switchTab('graph')">关系图</button>
+          <button class="tab-btn" data-tab="dossier" onclick="switchTab('dossier')">人物档案</button>
+          <button class="tab-btn" data-tab="relations" onclick="switchTab('relations')">关系索引</button>
+          <button class="tab-btn" data-tab="secrets" onclick="switchTab('secrets')">秘密知情</button>
+          <button class="tab-btn" data-tab="timeline" onclick="switchTab('timeline')">主线站牌图</button>
+        </div>
+
+        <div class="toggle-row">
+          <label class="chk-label">
+            <input type="checkbox" id="chkShowHidden" checked onchange="toggleShowHidden(this.checked)">
+            <span>显示隐藏关系 / 暗线底牌</span>
+          </label>
+          <label class="chk-label">
+            <input type="checkbox" id="chkSpotLine" onchange="toggleSpotLine(this.checked)">
+            <span>仅点中人物时显线</span>
+          </label>
+        </div>
+      </section>
+
+      <!-- 当前圈层提示条 -->
+      <div class="circle-banner" id="circleBanner"></div>
+
+      <!-- 主内容视图容器 -->
+      <section id="viewContainer"></section>
+    </div>
+  </main>
+</div>
+
+<!-- 右侧滑出人物完整档案抽屉 -->
+<div class="drawer-mask" id="drawerMask" onclick="if(event.target===this)closeDrawer()">
+  <div class="drawer" id="drawerBody"></div>
+</div>
+
+<!-- 通用编辑/新增弹窗 -->
+<div class="modal-mask" id="modalMask" onclick="if(event.target===this)closeModal()">
+  <div class="modal-box" id="modalBox"></div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* =========================================================================
+   一、 全书数据定义（保留原 28 人、7 组双人舱、9 条跨区关系 + 秘密知情差与线索）
+   ========================================================================= */
+const CIRCLES = {
+  ALL:             { name: "全人物", color: "#94a3b8", desc: "2026年3月·全景（37人）：涵盖成都双主角、川大14级八人群、艺琳园创 MCN、上海量化/外部跨圈与长沙陈序家人。" },
+  core_hub:        { name: "中枢 · 双主角与修罗场", color: "#e11d48", desc: "陈序（隐形2亿身家+交子·缦华顶豪+古玉佩）与王静瑶（178cm国风MCN老板）构成人间锚点，夹着锦江云邸同居8年男友何俊杰。" },
+  scu_couples:     { name: "川大14级八人群", color: "#2563eb", desc: "五对2023–2025年结婚的30岁夫妻：涵盖杨硕《通幽外卖》阴寒标记、周明凯股权清退鸿门宴、电网旧图与牧马山凶宅档案。" },
+  mcn_core:        { name: "艺琳园创 · 蓉光旧部", color: "#0f766e", desc: "2024年11月随王静瑶从蓉光传媒出走创业的铁三角：郑思琪唯一知晓“上票”旧伤，罗文博带队废弃游乐园夜戏，彭宇剪出0.04秒摩天轮鬼影。" },
+  mcn_girls:       { name: "“琳园go”女团", color: "#d97706", desc: "王静瑶麾下 6 位 176~180cm 签约模特（5人住红仓宿舍，苏晚晴自费独居天际线并偷赴城南诡异五星酒店富商晚宴）。" },
+  mcn_staff:       { name: "摄影 / 行政 / 夜路司机", color: "#7c3aed", desc: "撑起公司日常的 6 位骨干：梁子轩对陈序暗暗服气，夏小满收到幽灵包裹，刘梅与老吴同住曹家巷紧邻【通幽外卖站】与废弃游乐园。" },
+  shanghai_ext:    { name: "上海线 / 外部跨圈", color: "#0284c7", desc: "陈序的跨城人脉：上海陆家嘴百亿量化合伙人学姐顾清欢、一口一个“哥哥/小夫君”的18岁侄女顾星遥、杭州240万粉二次元主播郑疏桐（粉红骡子）。" },
+  changsha_family: { name: "长沙线 · 陈序家人", color: "#16a34a", desc: "陈序长沙湘江新区一家 6 口：催婚催上班的父母、嘴硬心软护弟的姐姐姐夫、粘舅舅的4岁外甥豆豆，以及前龙虎山天师府长老外公易怀远。" },
+  extra_pool:      { name: "扩展 / 单元副本人物", color: "#64748b", desc: "后续新登场的单元副本角色、蓉光传媒旧账人物或临时线索人物。" }
+};
+
+const REL_TYPES = {
+  love:    { label: "婚恋/暗恋", color: "var(--love)", soft: "var(--love-soft)" },
+  tension: { label: "嫌隙/危机", color: "var(--tension)", soft: "var(--tension-soft)" },
+  mystery: { label: "灵异线索", color: "var(--mystery)", soft: "var(--mystery-soft)" },
+  ally:    { label: "亲友/同窗", color: "var(--ally)", soft: "var(--ally-soft)" },
+  work:    { label: "职场/合伙", color: "var(--work)", soft: "var(--work-soft)" }
+};
+
+const DEFAULT_SECRETS = [
+  {
+    id: "sec_1", title: "陈序隐形 2 亿身家 & 交子·缦华 1300㎡ 顶豪别墅", level: "核心底牌",
+    holder: "c_chenxu", knowers: ["c_chenxu", "c_guqinghuan"], blind: ["c_wangjingyao", "c_chenzhiyuan", "c_yishufang", "c_chenlan", "c_liaosiyuan", "c_zhaojingwen"],
+    desc: "明面上只是艺琳园创第16人、穿白T帆布包准点摸鱼的摄影师，实则 MIT 数学博士+AI收购+量化身家2亿，全款住城南交子·缦华顶豪别墅（紧邻赵婧雯家与诡异五星酒店）。"
+  },
+  {
+    id: "sec_2", title: "王静瑶蓉光传媒五年“榜一大哥”上票潜规则旧伤", level: "最高危",
+    holder: "c_wangjingyao", knowers: ["c_wangjingyao", "c_zhengsiqi"], blind: ["c_hejunjie", "c_tangyutong", "c_chenxu"],
+    desc: "死瞒父母、发小闺蜜唐雨桐及同居8年男友何俊杰的2019–2024年隐秘过往，全书仅金牌经纪人郑思琪知情，也是她严禁女团走捷径的底线。"
+  },
+  {
+    id: "sec_3", title: "杨硕《通幽外卖》中“专单专送”杀招被打下“阴寒标记”", level: "最高危",
+    holder: "c_yangshuo", knowers: ["c_yangshuo"], blind: ["c_yuanxiaoting", "c_wanjiaming", "c_chenxu"],
+    desc: "因云鲸科技 G5 栋裁员危机、南湖康城房贷与私单被白嫖，瞒妻夜间入职曹家巷【通幽外卖站】，第4/5单同送牧马山荒废别墅8号触发杀招被女站长吞噬标记，从此极度畏光喜寒。"
+  },
+  {
+    id: "sec_4", title: "周明凯即将被清退原始股权 & 五星酒店鸿门宴", level: "婚姻爆雷",
+    holder: "c_zhoumingkai", knowers: ["c_zhoumingkai"], blind: ["c_zhaojingwen"],
+    desc: "高杠杆住“天誉江畔”硬撑70万+高管假象，实则面临原始股权清退；赴城南诡异五星酒店鸿门宴时，与苏晚晴的富商晚宴正面撞车。"
+  },
+  {
+    id: "sec_5", title: "苏晚晴（玖黎）自费独居并偷赴诡异五星酒店富商晚宴", level: "团队隐患",
+    holder: "c_suwanqing", knowers: ["c_suwanqing", "c_fangzhixia"], blind: ["c_wangjingyao", "c_zhengsiqi"],
+    desc: "嫌红仓宿舍不够排面自费搬去东二环天际线独居，半夜偷坐豪车赴城南锦城丽景大酒店富商潜规则晚宴，与周明凯股权清退局产生跨圈交集。"
+  },
+  {
+    id: "sec_6", title: "404 路不存在站牌与 2016 废弃货运铁轨/电网回路", level: "灵异主线",
+    holder: "c_wudeming", knowers: ["c_wudeming", "c_liaosiyuan", "c_tangyutong", "c_chenxu"], blind: ["c_wangjingyao", "c_hejunjie"],
+    desc: "午夜00:00无编号绿皮火车与全城游走404站牌，串联老吴夜路忌讳、唐雨桐被屏蔽投稿、廖思源市电网历史图纸，且铁轨紧邻宋佳妮×孟津家后窗。"
+  },
+  {
+    id: "sec_7", title: "城北废弃游乐园夜戏母带 0.04 秒摩天轮顶鬼影抽帧", level: "灵异线索",
+    holder: "c_pengyu", knowers: ["c_pengyu"], blind: ["c_wangjingyao", "c_luowenbo", "c_shenshuyi"],
+    desc: "罗文博带女团赴城北府河畔废弃游乐园拍夜戏后，通宵睡机房的彭宇逐帧剪辑时抠出断电十年摩天轮顶 0.04 秒诡异鬼影。"
+  },
+  {
+    id: "sec_8", title: "牧马山荒废别墅 8 号外资工程档案与凶宅黑历史", level: "灵异线索",
+    holder: "c_songjiani", knowers: ["c_songjiani", "c_mengjin"], blind: ["c_chenxu", "c_liaosiyuan"],
+    desc: "既是事件-01《通幽外卖》4/5单活人出餐源头，也是孟津带回请宋佳妮深夜翻译的外资遗留工程档案源头楼盘。"
+  },
+  {
+    id: "sec_9", title: "青雾山古祠旧器物刺骨寒意与龙虎山玉佩示警", level: "灵异线索",
+    holder: "c_shenshuyi", knowers: ["c_shenshuyi", "c_chenxu", "c_yihuaiyuan"], blind: ["c_wangjingyao", "c_luowenbo"],
+    desc: "沈书意在西北远郊青雾山断崖古道触碰山中旧器物产生刺骨寒意，陈序胸口外公易怀远所赠龙虎山护体古玉佩发烫示警。"
+  },
+  {
+    id: "sec_10", title: "艺琳园创前台寄件地址不存在的幽灵包裹", level: "灵异线索",
+    holder: "c_xiaxiaoman", knowers: ["c_xiaxiaoman", "c_chenxu"], blind: ["c_wangjingyao"],
+    desc: "城东艺琳园创园区内，前台夏小满签收了一件寄件地址在成都地图上根本不存在的诡异包裹。"
+  }
+];
+
+const STOP_KINDS = {
+  reality:   { label: "现实转折站", color: "var(--ally)", soft: "var(--ally-soft)", icon: "🟢" },
+  mystery:   { label: "灵异副本站", color: "var(--mystery)", soft: "var(--mystery-soft)", icon: "🟣" },
+  milestone: { label: "重大里程碑", color: "var(--love)", soft: "var(--love-soft)", icon: "🚩" }
+};
+
+const DEFAULT_TIMELINE = [
+  {
+    id: "tl_1", time: "2014–2018", title: "川大14级“八人群”结缘",
+    location: "四川大学望江校区", kind: "reality", stage: "已定背景",
+    highlight: "陈序暗恋英语系赵婧雯 · 八人群情谊定型",
+    desc: "陈序（高中数竞CMO第61名自招川大数学系）暗恋赵婧雯，与廖思源、万家明、孟津、杨硕等人结下十年情谊。",
+    chars: ["c_chenxu", "c_zhaojingwen", "c_liaosiyuan", "c_wanjiaming", "c_mengjin", "c_yangshuo"]
+  },
+  {
+    id: "tl_2", time: "2018–2026初", title: "MIT 量化财富自由 & 逃离长沙催婚",
+    location: "上海陆家嘴 · 长沙湘江新区", kind: "reality", stage: "已写完",
+    highlight: "与学姐顾清欢共创AI+量化身家2亿 · 外公赠护体玉佩",
+    desc: "陈序2026回国先借住上海学姐顾清欢江景豪宅（遇爱叫他“哥哥/小夫君”的顾星遥）；回长沙新房遭母亲易淑芳全天候催婚催上班，外公易怀远赠龙虎山古玉佩并点拨“西南春寒重，夜里少钻老房子”。",
+    chars: ["c_chenxu", "c_guqinghuan", "c_guxingyao", "c_yihuaiyuan", "c_yishufang", "c_chenlan"]
+  },
+  {
+    id: "tl_3", time: "2023–2025", title: "八人群五对完婚 & 王静瑶创立艺琳园创",
+    location: "成都高新 · 锦江云邸", kind: "milestone", stage: "已定背景",
+    highlight: "王静瑶2024年11月带旧部出走 · 死瞒五年“上票”旧伤",
+    desc: "八人群五对先后完婚落户成都各板块；2024年11月王静瑶带郑思琪、罗文博、彭宇、梁子轩从蓉光传媒体面解约创立艺琳园创，唯独郑思琪知晓她的蓉光旧伤。",
+    chars: ["c_wangjingyao", "c_zhengsiqi", "c_luowenbo", "c_pengyu", "c_liangzixuan", "c_tangyutong"]
+  },
+  {
+    id: "tl_4", time: "2026年3月初 · 启幕", title: "陈序入职摸鱼 & 太行山 73 万赞爆款",
+    location: "东郊文创园 · 交子·缦华", kind: "reality", stage: "已写完",
+    highlight: "隐形2亿住顶豪当第16人摄影 · 与粉红骡子后续交集",
+    desc: "陈序全款买下交子·缦华1300㎡顶豪却背帆布包去艺琳园创摸鱼，神级直出片让梁子轩暗暗服气，也引来何俊杰醋意；此前在太行山与杭州二次元主播郑疏桐（粉红骡子）合作拍出73万赞爆款。",
+    chars: ["c_chenxu", "c_wangjingyao", "c_hejunjie", "c_liangzixuan", "c_zhengshutong"]
+  },
+  {
+    id: "tl_5", time: "2026年3月中旬 · 事件-01", title: "《通幽外卖》两夜死律与“阴寒标记”",
+    location: "城北曹家巷 · 牧马山别墅8号", kind: "milestone", stage: "已写完",
+    highlight: "杨硕独角戏连跑5单 · 中“专单专送”杀招被打下阴寒标记",
+    desc: "杨硕因裁员与近万房贷逼入绝境，瞒袁晓婷入职紧邻老吴/梅姐老家属院的【通幽外卖站】，经历5层楼601、18层楼2023、两扇101与牧马山别墅8号后被女站长吞噬标记，从此畏光喜寒。",
+    chars: ["c_yangshuo", "c_yuanxiaoting", "c_chenxu", "c_wudeming", "c_liumei", "c_mengjin"]
+  },
+  {
+    id: "tl_6", time: "2026年春 · 事件-02", title: "《停运的末班绿皮火车》与 404 路站牌",
+    location: "二仙桥八里庄 · 望江路/二环桥下", kind: "mystery", stage: "大纲已定",
+    highlight: "午夜00:00无编号绿皮车 · 牧马山档案与电网旧图交汇",
+    desc: "宋佳妮在澜岸花园后窗听见废弃铁轨火车声并译出牧马山外资档案，与老吴夜路忌讳、唐雨桐屏蔽投稿及廖思源电网图纸交汇，锁定全城游走的404路不存在站牌。",
+    chars: ["c_songjiani", "c_mengjin", "c_liaosiyuan", "c_wudeming", "c_tangyutong", "c_chenxu"]
+  },
+  {
+    id: "tl_7", time: "2026年春 · 事件-03", title: "《0.04 秒的摩天轮》废弃游乐园夜戏",
+    location: "城北府河畔猛追湾旧乐园", kind: "mystery", stage: "大纲已定",
+    highlight: "断电十年摩天轮午夜逆时针自转 · 彭宇机房抠出鬼影",
+    desc: "罗文博带“琳园go”女团赴城北废弃游乐园拍夜戏，彭宇通宵睡机房审看母带时，逐帧发现 0.04 秒摩天轮顶鬼影抽帧。",
+    chars: ["c_pengyu", "c_luowenbo", "c_shenshuyi", "c_lumanni", "c_xiekexin"]
+  },
+  {
+    id: "tl_8", time: "2026年春 · 事件-04", title: "《消失的暗层晚宴》诡异五星酒店撞车",
+    location: "城南金融城·锦城丽景大酒店", kind: "milestone", stage: "大纲已定",
+    highlight: "苏晚晴富商潜规则晚宴 ⇄ 周明凯股权清退鸿门宴正面撞车",
+    desc: "午夜电梯停在多年前火灾封死的暗层宴会厅；女团野心家苏晚晴半夜偷赴富商晚宴，与赵婧雯丈夫周明凯在此参加的高管股权清退鸿门宴跨圈相撞。",
+    chars: ["c_suwanqing", "c_zhoumingkai", "c_zhaojingwen", "c_fangzhixia", "c_wangjingyao"]
+  },
+  {
+    id: "tl_9", time: "2026年春 · 事件-05", title: "《青雾山古祠器物》与前台幽灵包裹",
+    location: "西北青雾山断崖古道 · 艺琳园创", kind: "mystery", stage: "待填伏笔",
+    highlight: "沈书意触旧器物生寒意 · 玉佩示警 & 夏小满收幽灵包裹",
+    desc: "沈书意在西北远郊青雾山古镇外景触碰旧器物产生刺骨寒意，陈序胸口古玉佩发烫示警；同时艺琳园创前台夏小满收到寄件地址不存在的诡异包裹，外公易怀远远程点破规则。",
+    chars: ["c_shenshuyi", "c_chenxu", "c_yihuaiyuan", "c_xiaxiaoman", "c_tiantian"]
+  }
+];
+
+const DEFAULT_DATA = {
+  customZones: {},
+  nodePos: {},
+  stopCardScales: {},
+  secrets: DEFAULT_SECRETS,
+  timeline: DEFAULT_TIMELINE,
+  characters: [
+    { id: "c_chenxu", name: "陈序", nick: "小富婆 / 老鱼 / 单身¹⁰⁰年", zone: "core_hub", age: 30, height: 172, weightKg: 60, origin: "湖南衡阳", residence: "城南金融城·交子·缦华 1300㎡三层顶豪别墅（全款）", status: "活跃", color: "#14594e", role: "艺琳园创第16人 / 全职摄影师", surface: "1996年生，穿基础款白T背旧帆布包准点打卡摸鱼；装备索尼A1二代、徕卡Q3及自研AI视觉后期工作台；2014年CMO第61名自招川大数学系。", secret: "🎭 隐形2亿身家(MIT博士/AI收购+百亿量化核心) · 龙虎山外公古玉佩护体 · 顶豪紧邻赵婧雯家与诡异五星酒店 · 曾暗恋赵婧雯" },
+    { id: "c_wangjingyao", name: "王静瑶", nick: "琳琳 / 琳园长 / 柠檬团子", zone: "core_hub", age: 26, height: 178, weightKg: 48, origin: "四川成都", residence: "锦江/高新·锦江云邸大平层（与何俊杰同居/养布偶猫糯米）", status: "活跃", color: "#9c4221", role: "艺琳园创创始人 (全网270万粉)", surface: "2000年生，裸高178冷白皮，2018级川外英语翻译本科，大二拿T台亚洲冠军；2024年11月创立艺琳园创，养15人团队账面紧绷。", secret: "🎭 死瞒2019–2024年在蓉光被“榜一大哥”上票潜规则旧伤（仅郑思琪知情），同居屋檐下还要面对何俊杰控制欲与查岗" },
+    { id: "c_hejunjie", name: "何俊杰", nick: "静瑶8年同居男友", zone: "core_hub", age: 26, height: 181, weightKg: 74, origin: "四川成都", residence: "锦江/高新·锦江云邸大平层（与王静瑶同居）", status: "活跃", color: "#2563a6", role: "天府软件园大厂研发 (年薪40万+)", surface: "26岁成都本地人，成电计算机硕士，王静瑶高中相恋8年同居男友，传统体面但控制欲强。", secret: "⚡ 毫不知情王静瑶蓉光过往 · 极度排斥她职业边界，对男摄影接触极其敏感吃醋" },
+
+    { id: "c_zhaojingwen", name: "赵婧雯", nick: "陈序大学白月光", zone: "scu_couples", age: 30, height: 172, weightKg: 49, origin: "四川成都", residence: "高新·金融城东“天誉江畔”（高杠杆百万首付豪宅）", status: "隐患", color: "#b83280", role: "锦江区重点中学英语老师 (18万/年)", surface: "清丽高挑的川大英语系四金花，2024年嫁给周明凯，所住高杠杆豪宅紧邻陈序交子·缦华与诡异五星酒店。", secret: "⚠️ 表面豪门风光，实则已敏锐察觉丈夫周明凯财务亏空与断供危机" },
+    { id: "c_zhoumingkai", name: "周明凯", nick: "赵婧雯丈夫", zone: "scu_couples", age: 32, height: 176, weightKg: 78, origin: "成都高管", residence: "高新·金融城东“天誉江畔”（高杠杆豪宅）", status: "隐患", color: "#cf7119", role: "金融城创业公司高管 (表面70万+)", surface: "2024年娶赵婧雯，常年喝酒应酬透支身体，对外宣称有高额期权。", secret: "🚨 即将被老板强行清退原始股权（死瞒妻子），在城南诡异五星酒店鸿门宴与苏晚晴正面撞车" },
+    { id: "c_tangyutong", name: "唐雨桐", nick: "静瑶发小闺蜜", zone: "scu_couples", age: 26, height: 163, weightKg: 48, origin: "四川成都", residence: "锦江·攀成钢“锦东庭院”（全款婚房无贷）", status: "活跃", color: "#2563a6", role: "互联网新闻编辑 (16万/年)", surface: "川大新传毕业，王静瑶发小闺蜜，2025年嫁给廖思源，全城地理与跨圈人情中枢。", secret: "👁 新闻后台常收到关于成都深夜404路“不存在站牌”的被系统屏蔽灵异投稿" },
+    { id: "c_liaosiyuan", name: "廖思源", nick: "唐雨桐丈夫", zone: "scu_couples", age: 30, height: 180, weightKg: 73, origin: "四川成都", residence: "锦江·攀成钢“锦东庭院”（全款婚房无贷）", status: "活跃", color: "#188068", role: "成都市电网工程师 (稳定30万/年)", surface: "成电电气硕士，成都土著情绪极稳无房贷压力，陈序川大八人群死党。", secret: "👁 手握市电网历史图纸，能查出停运站台、2016废弃铁轨与曹家巷老楼的异常耗电回路" },
+    { id: "c_linshuting", name: "林舒婷", nick: "万家明妻子", zone: "scu_couples", age: 30, height: 168, weightKg: 50, origin: "广东广州", residence: "武侯/高新·桐梓林“紫荆雅苑”", status: "活跃", color: "#b83280", role: "重点中学英语老师 (约18万/年)", surface: "温婉明亮的英语系四金花，为爱留蓉与赵婧雯同校任教，2024年嫁给万家明。", secret: "✨ 家中常备大餐桌，是川大八人群周末火锅麻将聚会大本营的核心组织者" },
+    { id: "c_wanjiaming", name: "万家明", nick: "八人群局王", zone: "scu_couples", age: 30, height: 177, weightKg: 80, origin: "江西南昌", residence: "武侯/高新·桐梓林“紫荆雅苑”", status: "活跃", color: "#188068", role: "软件园大厂研发 (35万/年，微秃)", surface: "成电硕士，常年加班致微秃啤酒肚，热情张罗周末火锅麻将聚会。", secret: "📉 大厂降薪裁员一线情报员，见证30岁互联网人职场滑坡" },
+    { id: "c_songjiani", name: "宋佳妮", nick: "孟津妻子", zone: "scu_couples", age: 30, height: 165, weightKg: 48.5, origin: "湖北", residence: "成华·二仙桥“澜岸花园”（后窗靠废弃铁轨）", status: "预警", color: "#b83280", role: "全职自由译员 (16万/年)", surface: "英语系四金花，2023年与孟津员工价买房结婚，顶着AI冲击在家熬夜接单。", secret: "🚨 深夜翻译孟津带回的【牧马山荒废别墅8号】外资工程档案时，总听见后窗死铁轨传来停运十年的火车声" },
+    { id: "c_mengjin", name: "孟津", nick: "宋佳妮丈夫", zone: "scu_couples", age: 30, height: 178, weightKg: 74, origin: "土木/地产", residence: "成华·二仙桥“澜岸花园”（员工价购入）", status: "活跃", color: "#2563a6", role: "房产销售经理 (曾40万现20万+)", surface: "土木转卖房，24小时盯案场，公文包常备胃药润喉糖。", secret: "👁 熟知西南牧马山凶宅烂尾盘拿地死人黑历史，并将外资工程档案带回家给妻子翻译" },
+    { id: "c_yuanxiaoting", name: "袁晓婷", nick: "杨硕妻子", zone: "scu_couples", age: 30, height: 166, weightKg: 50, origin: "重庆", residence: "天府新区/华府·“南湖康城”（高月供大盘）", status: "预警", color: "#b83280", role: "互联网运营 (约14万/年)", surface: "英语系四金花，重庆爽利姑娘，2024年嫁给杨硕，夫妻月供近万。", secret: "⚠️ 察觉不到杨硕身上的阴气，只当他被裁员和房贷压力逼出轻微抑郁与神经衰弱畏光" },
+    { id: "c_yangshuo", name: "杨硕", nick: "袁晓婷丈夫 / 事件-01触发人", zone: "scu_couples", age: 30, height: 174, weightKg: 68, origin: "陕西西安", residence: "天府新区/华府·“南湖康城”（高月供大盘）", status: "潜伏", color: "#d9465b", role: "云鲸科技 G5 栋研发 (30万，裁员边缘)", surface: "工薪出身成电硕士，背负近万房贷又撞上私单被白嫖拉黑，夜间瞒妻去城北曹家巷兼职。", secret: "🚨 事件-01《通幽外卖》全程触发人！中“专单专送”杀招被女站长打下不可逆“阴寒标记”（极度畏光喜寒，戴墨镜拉遮光帘）" },
+
+    { id: "c_zhengsiqi", name: "郑思琪", nick: "意义姐", zone: "mcn_core", age: 29, height: 165, weightKg: 52, origin: "四川", residence: "杉板桥/万年场青年 Loft 公寓", status: "活跃", color: "#14594e", role: "金牌经纪人 (蓉光旧部大管家)", surface: "精明干练气场利落，2024年11月随王静瑶出走创业的护短大管家。", secret: "🎭 全书唯一知晓王静瑶蓉光“上票”旧伤的人，替她挡下明枪暗箭" },
+    { id: "c_luowenbo", name: "罗文博", nick: "小九", zone: "mcn_core", age: 28, height: 175, weightKg: 68, origin: "成都本地", residence: "杉板桥/万年场青年 Loft 公寓", status: "活跃", color: "#475569", role: "首席内容策划师 (蓉光旧部)", surface: "成都本地青年，脑洞大思维跳跃，负责国风与外景策划。", secret: "👁 带“琳园go”女团赴城北府河畔废弃游乐园（猛追湾旧乐园）拍夜戏，撞上断电十年摩天轮异象" },
+    { id: "c_pengyu", name: "彭宇", nick: "小艺", zone: "mcn_core", age: 27, height: 173, weightKg: 64, origin: "四川", residence: "杉板桥/万年场青年 Loft（常通宵睡机房）", status: "活跃", color: "#6f42c1", role: "首席后期剪辑师 (蓉光旧部)", surface: "典型技术宅，常年通宵睡公司机房，对帧率与光影异常极度敏感。", secret: "👁 深夜在机房剪辑废弃游乐园夜戏母带时，逐帧发现 0.04 秒摩天轮顶鬼影抽帧" },
+
+    { id: "c_suwanqing", name: "苏晚晴", nick: "艺名：玖黎", zone: "mcn_girls", age: 23, height: 179, weightKg: 53, origin: "未知", residence: "东二环·“天际线高空服务公寓”（自费独居）", status: "隐患", color: "#cf7119", role: "签约模特 / 女团C位竞争者", surface: "179cm明艳大气，胜负欲极强，嫌红仓宿舍不够排面自己贴钱独居。", secret: "🚨 急于走捷径单飞，半夜偷偷坐豪车赴城南【诡异五星酒店】富商潜规则晚宴（与周明凯鸿门宴撞车）" },
+    { id: "c_lumanni", name: "陆曼妮", nick: "艺名：小河豚", zone: "mcn_girls", age: 23, height: 180, weightKg: 55, origin: "北方", residence: "东郊记忆旁·“红仓青年国际公寓”（宿舍）", status: "活跃", color: "#9c4221", role: "高定T台与硬照模特", surface: "180cm全团最高超模感，主攻高定T台与时尚硬照。", secret: "⚡ 在团内C位与高定资源上与苏晚晴明争暗斗，看不惯她走捷径" },
+    { id: "c_shenshuyi", name: "沈书意", nick: "艺名：uu", zone: "mcn_girls", age: 22, height: 177, weightKg: 51, origin: "江南", residence: "东郊记忆旁·“红仓青年国际公寓”（宿舍）", status: "活跃", color: "#6f42c1", role: "国风非遗主推接班人", surface: "177cm清冷古典极具江南古韵，王静瑶重点培养的国风接班人。", secret: "👁 在西北青雾山古镇非遗外景触碰山中旧器物产生刺骨寒意，引发陈序龙虎山古玉佩发烫示警" },
+    { id: "c_xiekexin", name: "谢可欣", nick: "艺名：辰辰", zone: "mcn_girls", age: 21, height: 176, weightKg: 52, origin: "川渝本地", residence: "东郊记忆旁·“红仓青年国际公寓”（宿舍）", status: "活跃", color: "#9c4221", role: "直播间气氛担当 / 团综活宝", surface: "176cm元气高挑，川渝妹子性格直爽，直播间控场王。", secret: "✨ 团内粘合剂，常无意间撞见苏晚晴与陆曼妮的后台暗战" },
+    { id: "c_xujiayi", name: "许嘉怡", nick: "艺名：小灰蝶", zone: "mcn_girls", age: 22, height: 176, weightKg: 50, origin: "四川成都", residence: "东郊记忆旁·“红仓青年国际公寓”（宿舍）", status: "活跃", color: "#9c4221", role: "平面与美妆带货主力", surface: "176cm甜美系长相，镜头亲和力极强，撑起公司日常带货现金流。", secret: "✨ 稳健务实的成都本地乖乖女" },
+    { id: "c_wenyining", name: "温以宁", nick: "艺名：33", zone: "mcn_girls", age: 21, height: 178, weightKg: 52, origin: "未知", residence: "东郊记忆旁·“红仓青年国际公寓”（宿舍）", status: "活跃", color: "#9c4221", role: "高冷挂T台模特 (私下宅女)", surface: "178cm话少慢热高冷挂，T台气场两米八，私下重度宅女不掺和争斗。", secret: "✨ 深夜打游戏点外卖常与前台夏小满拼单" },
+
+    { id: "c_liangzixuan", name: "梁子轩", nick: "小轩", zone: "mcn_staff", age: 24, height: 178, weightKg: 69, origin: "四川", residence: "杉板桥/万年场青年 Loft 公寓", status: "活跃", color: "#475569", role: "公司首席摄影师 (24年创业元老)", surface: "2024年跟着王静瑶创业的年轻阳光摄影元老，叫王静瑶“静瑶姐/园长”。", secret: "📷 对新来的陈序从最初微妙较劲，到见识神级直出片后暗暗服气" },
+    { id: "c_fangzhixia", name: "方知夏", nick: "涵涵", zone: "mcn_staff", age: 26, height: 164, weightKg: 49, origin: "四川", residence: "万年场青年 Loft 公寓", status: "活跃", color: "#475569", role: "首席化妆造型师", surface: "审美在线时尚精致，后勤八卦与情报链核心，化妆间是女团吐露心事的据点。", secret: "💄 消息最灵通，最早察觉苏晚晴私下换高奢包袋与独居异常" },
+    { id: "c_tiantian", name: "田甜", nick: "菜菜", zone: "mcn_staff", age: 22, height: 160, weightKg: 46, origin: "四川", residence: "崔家店/理工大老小区（与夏小满合租）", status: "活跃", color: "#475569", role: "王静瑶贴身生活与通告助理", surface: "160cm小巧机灵，寸步不离照顾王静瑶日常起居与行程，与夏小满合租。", secret: "🐱 常帮王静瑶照看布偶猫糯米，也常替她应付何俊杰突袭查岗" },
+    { id: "c_xiaxiaoman", name: "夏小满", nick: "小满", zone: "mcn_staff", age: 22, height: 162, weightKg: 48, origin: "四川乐山", residence: "崔家店/理工大老小区（与田甜合租）", status: "活跃", color: "#d9465b", role: "前台接待兼行政 (快递中转站)", surface: "活泼爱聊的乐山妹子，与田甜合租，公司快递、闪送与八卦中转站。", secret: "🚨 在城东艺琳园创前台收到寄件地址根本不存在的【幽灵包裹】" },
+    { id: "c_liumei", name: "刘梅", nick: "梅姐", zone: "mcn_staff", age: 38, height: 160, weightKg: 56, origin: "四川成都", residence: "城北·曹家巷/猛追湾老家属院", status: "活跃", color: "#475569", role: "公司全职会计", surface: "38岁沉稳严谨的财务大姐，精打细算守着公司15人紧绷现金流。", secret: "💰 所住曹家巷老家属院紧邻【通幽外卖站】与【城北废弃游乐园】" },
+    { id: "c_wudeming", name: "吴德明", nick: "老吴 / 小牛", zone: "mcn_staff", age: 45, height: 174, weightKg: 76, origin: "四川成都", residence: "城北·曹家巷/猛追湾老家属院", status: "活跃", color: "#6f42c1", role: "专职商务车司机", surface: "45岁老练沉稳的成都老司机，与梅姐同住曹家巷老家属院，深夜接送收工。", secret: "👁 紧邻【通幽外卖站】与废弃游乐园，熟知城北夜路404停运站牌与铁道死律禁忌" },
+
+    { id: "c_zhengshutong", name: "郑疏桐", nick: "抖音：粉红骡子", zone: "shanghai_ext", age: 21, height: 173, weightKg: 44, origin: "福建福州", residence: "杭州滨江·江景主播公寓（常飞外景）", status: "活跃", color: "#db2777", role: "杭州星耀互娱二次元主播 (240万粉)", surface: "2004年11月7日天蝎座，漫画纸片人身材与SD娃娃暗黑哥特建模脸，齐刘海黑长直、灰蓝美瞳、左眼泪痣+左下巴浅痣，软糯福州腔配抽象网名，小助理叫圆圆。", secret: "✨ 已在太行山与陈序合作拍出73万赞紫藤花转场爆款，后续因漫展/外景或连麦PK与艺琳园创及成都暗线交集" },
+    { id: "c_guqinghuan", name: "顾清欢", nick: "陈序同岁 MIT 学姐", zone: "shanghai_ext", age: 30, height: 164, weightKg: 47, origin: "上海", residence: "上海陆家嘴·滨江顶豪大平层", status: "活跃", color: "#0284c7", role: "百亿量化私募女总裁 (量化合伙人)", surface: "1996年生与陈序同岁，2013高二保送北大数院，2017赴MIT读博（高陈序一届）；丈夫在华尔街，私下极护短把陈序当亲弟弟。", secret: "💼 与陈序共创AI公司被收购后转战量化基金（陈序仍为核心股东与技术底牌），也是陈序回国借住首站" },
+    { id: "c_guxingyao", name: "顾星遥", nick: "学姐18岁侄女 / 大明星之女", zone: "shanghai_ext", age: 18, height: 175, weightKg: 50, origin: "上海", residence: "上海陆家嘴·长住小姑江景豪宅", status: "活跃", color: "#e11d48", role: "高三生 (顾清欢侄女 / 顶流大明星之女)", surface: "2008年生18岁高三生，完美继承母亲顶级骨相与傲人身材，平日长住小姑顾清欢上海江景豪宅。", secret: "💕 坚决不肯叫陈序叔叔，一口一个“哥哥”甚至调皮喊“小夫君”" },
+
+    { id: "c_chenzhiyuan", name: "陈志远", nick: "陈父【暂定】", zone: "changsha_family", age: 57, height: 172, weightKg: 72, origin: "湖南衡阳", residence: "长沙·湘江新区改善四室两厅（背贷）", status: "活跃", color: "#15803d", role: "衡阳老国企技术骨干退休/内退", surface: "温和务实，原住衡阳，2026年3月初为照应定居长沙的女儿外孙与养老外公搬入湘江新区四室两厅。", secret: "🏠 怕掏空儿子“辛苦钱”，宁可自己和女儿凑光积蓄背房贷也没张口，被陈序默默记下打算悄悄还清" },
+    { id: "c_yishufang", name: "易淑芳", nick: "陈母【暂定】", zone: "changsha_family", age: 55, height: 160, weightKg: 53, origin: "湖南衡阳", residence: "长沙·湘江新区改善四室两厅（同住）", status: "活跃", color: "#16a34a", role: "退休职工 (专职带外孙与操心儿子)", surface: "爽朗操心命的湖南妈妈，每天围着外孙和儿子终身大事转。", secret: "⚡ 全天候催婚+催上班主力，正是第8章把陈序逼逃去成都的直接元凶" },
+    { id: "c_chenlan", name: "陈岚", nick: "姐姐【暂定】", zone: "changsha_family", age: 32, height: 164, weightKg: 50, origin: "湖南衡阳", residence: "长沙·岳麓/湘江新区自有婚房三居", status: "活跃", color: "#0d9488", role: "长沙稳定财务/行政岗 (2021年已婚)", surface: "干练通透，住距父母新房十几分钟车程，带父母在长沙买房，周末常带娃蹭饭。", secret: "✨ 嘴上跟着老妈挤兑弟弟，暗地里帮他打掩护找借口去成都；未来陈序悄悄还房贷时，姐弟两口子或最早猜到弟弟发大财" },
+    { id: "c_zhongtao", name: "钟涛", nick: "姐夫【暂定】", zone: "changsha_family", age: 33, height: 178, weightKg: 75, origin: "湖南长沙", residence: "长沙·岳麓/湘江新区自有婚房三居", status: "活跃", color: "#0f766e", role: "设计院/国企工程师", surface: "长沙本地人，顾家踏实，2021年与陈岚结婚。", secret: "✨ 极度敬重 MIT 博士小舅子陈序" },
+    { id: "c_doudou", name: "豆豆", nick: "外甥【暂定】", zone: "changsha_family", age: 4, height: 104, weightKg: 17, origin: "湖南长沙", residence: "长沙·与父母同住（周末常来外婆家）", status: "活跃", color: "#65a30d", role: "幼儿园小班男娃", surface: "4岁104cm活力萌娃，家里气氛担当，极度粘学霸舅舅陈序。", secret: "👶 易淑芳催婚陈序的现成“活教材”" },
+    { id: "c_yihuaiyuan", name: "易怀远", nick: "外公【暂定】", zone: "changsha_family", age: 79, height: 170, weightKg: 61, origin: "江西/湖南", residence: "长沙·湘江新区四室两厅（随女养老）", status: "活跃", color: "#7c3aed", role: "前龙虎山天师府长老 (2026年2月卸任)", surface: "清瘦矍铄常穿素色唐装，在家只是爱喝紫砂茶、看新闻、陪外孙玩积木、拉陈序下象棋的普通老头。", secret: "🔮 核心玄学后援！因卸任封山不沾因果只赠陈序【龙虎山护体古玉佩】，第8章轻点“西南春寒重、地气浑”，后期是破局通幽外卖与404站牌的远程“规则百科全书”" }
+  ],
+  pods: [
+    { id: "pod_core", zone: "core_hub", tag: "核心双主角 · 人间锚点搭档", a: "c_chenxu", b: "c_wangjingyao", type: "ally", callAB: "王总 / 园长", callBA: "陈序 / 陈老师", attAB: "揣2亿身家住交子·缦华却准点摸鱼，欣赏她的坚韧，暗中用民俗规则与古玉佩护住她", attBA: "倚重他神级直出片与超然松弛感，在他面前能卸下防备但猜不透他深浅" },
+    { id: "pod_zhao_zhou", zone: "scu_couples", tag: "2024结婚夫妻 · 伪豪门财务危机", a: "c_zhaojingwen", b: "c_zhoumingkai", type: "tension", callAB: "明凯", callBA: "婧雯 / 老婆", attAB: "住高杠杆天誉江畔，表面风光实则已敏锐察觉丈夫财务亏空与断供隐患", attBA: "硬撑70万+高管假象，死瞒原始股权清退危机，赴诡异五星酒店鸿门宴" },
+    { id: "pod_tang_liao", zone: "scu_couples", tag: "2025新婚夫妻 · 全城中枢双桥", a: "c_tangyutong", b: "c_liaosiyuan", type: "love", callAB: "思源 / 廖工", callBA: "雨桐 / 老婆", attAB: "全款住锦东庭院，把新闻后台被屏蔽的404站牌投稿交给老公核对", attBA: "成都土著情绪极稳，调取市电网历史图纸帮老婆验证停运站台与曹家巷老楼回路" },
+    { id: "pod_lin_wan", zone: "scu_couples", tag: "2024结婚夫妻 · 群内聚会大本营", a: "c_linshuting", b: "c_wanjiaming", type: "love", callAB: "家明 / 老万", callBA: "舒婷 / 媳妇", attAB: "为爱留蓉教书，家里常备大餐桌张罗川大八人群周末火锅麻将", attBA: "大厂研发降薪至35万微秃，靠妻子温柔包容撑住30岁烟火气" },
+    { id: "pod_song_meng", zone: "scu_couples", tag: "2023结婚夫妻 · 停运铁轨与牧马山档案", a: "c_songjiani", b: "c_mengjin", type: "mystery", callAB: "孟津", callBA: "佳妮", attAB: "澜岸花园后窗紧挨废弃铁轨，深夜译牧马山8号档案总听见停运十年火车声", attBA: "24小时盯案场揣胃药，把牧马山凶宅盘外资工程档案带回家请妻子翻译" },
+    { id: "pod_yuan_yang", zone: "scu_couples", tag: "2024结婚夫妻 · 房贷最重/事件-01阴寒标记", a: "c_yuanxiaoting", b: "c_yangshuo", type: "tension", callAB: "杨硕", callBA: "晓婷", attAB: "背近万房贷，以为丈夫压力大抑郁畏光，浑然不知他已中《通幽外卖》阴寒标记", attBA: "云鲸科技裁员边缘+房贷绝境，瞒妻跑通幽外卖被女站长标记，极度畏光喜寒" },
+    { id: "pod_girls_rival", zone: "mcn_girls", tag: "女团头牌之争 · C位与野心对峙", a: "c_suwanqing", b: "c_lumanni", type: "tension", callAB: "曼妮（表面客套）", callBA: "玖黎", attAB: "胜负欲极强，自费独居天际线，半夜偷赴诡异五星酒店富商晚宴欲单飞", attBA: "180cm高定超模范，在资源与C位上与苏晚晴明争暗斗，鄙视她走捷径" },
+    { id: "pod_chen_parents", zone: "changsha_family", tag: "长沙线父母 · 催婚主力与默默护子", a: "c_chenzhiyuan", b: "c_yishufang", type: "love", callAB: "老伴", callBA: "老陈", attAB: "温和务实常帮儿子打圆场，宁可掏空积蓄背长沙房贷也不向儿子张口", attBA: "爽朗操心命，专职带外孙+全天候催婚催上班，直接把陈序逼逃去成都" },
+    { id: "pod_chen_sis", zone: "changsha_family", tag: "长沙线姐弟家 · 嘴硬心软护弟后盾", a: "c_chenlan", b: "c_zhongtao", type: "love", callAB: "钟涛", callBA: "岚岚", attAB: "干练通透带父母长沙买房，嘴上挤兑弟弟私下帮他打掩护去成都", attBA: "长沙本地国企工程师，顾家踏实，极度敬重 MIT 博士小舅子" }
+  ],
+  crossLinks: [
+    { id: "cl_1", from: "c_wangjingyao", to: "c_hejunjie", type: "tension", label: "锦江云邸同居8年 · 瞒蓉光旧伤 vs 控制欲吃醋", callAB: "俊杰", callBA: "琳琳 / 瑶瑶", attAB: "同居屋檐下无退路，死瞒蓉光过往，委屈时独自抱猫糯米落泪", attBA: "传统控制欲强，极度排斥她职业边界，对男摄影接触极其敏感" },
+    { id: "cl_2", from: "c_chenxu", to: "c_zhaojingwen", type: "love", label: "大学白月光 · 交子·缦华与天誉江畔仅一街之隔", callAB: "婧雯", callBA: "陈序 / 老鱼", attAB: "昔日白月光已守老友分寸，暗中留意她丈夫周明凯的股权爆雷危机", attBA: "久别重逢的川大同窗知己，不知他就住在隔壁1300㎡顶豪" },
+    { id: "cl_3", from: "c_tangyutong", to: "c_wangjingyao", type: "ally", label: "发小死党闺蜜 (连接八人群与 MCN)", callAB: "琳琳 / 瑶瑶", callBA: "雨桐 / 桐桐", attAB: "绝对护着闺蜜，常分享新闻后台被屏蔽的灵异投稿", attBA: "无话不谈，唯独死瞒蓉光传媒潜规则旧伤" },
+    { id: "cl_4", from: "c_chenxu", to: "c_liaosiyuan", type: "ally", label: "川大14级死党 · 联手核查404站台与曹家巷电网图", callAB: "思源 / 老廖", callBA: "老鱼 / 陈序", attAB: "回成都后最信任的铁哥们，借他电网图纸追查都市褶皱", attBA: "佩服陈序数学天赋，不知他已有2亿身家" },
+    { id: "cl_5", from: "c_wangjingyao", to: "c_zhengsiqi", type: "work", label: "蓉光金牌经纪 · 唯一知晓“上票”旧伤的护短大管家", callAB: "思琪姐 / 意义姐", callBA: "静瑶姐 / 园长", attAB: "唯一能吐露蓉光暗伤的绝对心腹", attBA: "极度护短，替王静瑶挡下所有酒局与名利场暗箭" },
+    { id: "cl_6", from: "c_pengyu", to: "c_luowenbo", type: "mystery", label: "城北废弃游乐园夜戏 ⇄ 机房剪出0.04秒摩天轮鬼影", callAB: "小九哥", callBA: "小艺", attAB: "从他带队拍回的废弃游乐园母带中抠出0.04秒摩天轮顶鬼影", attBA: "带女团夜拍断电十年废弃游乐园，无意撞开都市褶皱" },
+    { id: "cl_7", from: "c_wudeming", to: "c_liaosiyuan", type: "mystery", label: "夜路404停运站牌/铁道禁忌 ⇄ 2016废弃供电回路", callAB: "廖工", callBA: "吴师傅 / 老吴", attAB: "跑夜车撞见的404站牌与废弃铁轨异象和电网旧图高度吻合", attBA: "靠老吴曹家巷夜路经验锁定盲区实地位置" },
+    { id: "cl_8", from: "c_chenxu", to: "c_shenshuyi", type: "mystery", label: "青雾山古祠旧器物寒意 ⇄ 龙虎山古玉佩发烫示警", callAB: "uu / 书意", callBA: "陈老师", attAB: "她触碰青雾山旧器物时自己胸口古玉佩发烫预警", attBA: "在青雾山古镇非遗外景触碰旧器物时产生刺骨生理寒意" },
+    { id: "cl_9", from: "c_suwanqing", to: "c_wangjingyao", type: "tension", label: "急于单飞 · 自费独居偷赴城南诡异五星酒店富商晚宴", callAB: "园长", callBA: "晚晴 / 玖黎", attAB: "嫌公司穷想走捷径解约单飞", attBA: "因自身蓉光旧伤严禁团员触碰潜规则红线" },
+    { id: "cl_10", from: "c_suwanqing", to: "c_zhoumingkai", type: "mystery", label: "事件-04 城南诡异五星酒店暗层 · 富商晚宴 vs 股权鸿门宴撞车", callAB: "周总", callBA: "玖黎小姐", attAB: "半夜赴富商潜规则晚宴，在火灾封死暗层意外撞见周明凯", attBA: "参加高管股权清退鸿门宴，与女团野心家在同一酒店跨圈撞车" },
+    { id: "cl_11", from: "c_yangshuo", to: "c_chenxu", type: "mystery", label: "事件-01《通幽外卖》阴寒标记 · 后续由陈序感知破局", callAB: "老鱼 / 陈序", callBA: "老杨 / 杨硕", attAB: "身带女站长阴寒标记却不敢向妻子与老同学明说", attBA: "感知到老同学异常阴寒标记，联动牧马山档案与电网图纸追查破局" },
+    { id: "cl_12", from: "c_zhengshutong", to: "c_chenxu", type: "work", label: "太行山合作73万赞紫藤花爆款 · 后续漫展/连麦与成都交集", callAB: "陈老师", callBA: "疏桐 / 骡子老师", attAB: "认可陈序神级出片率，后续飞成都外景或连麦PK与艺琳园创交集", attBA: "反差感拉满的240万粉二次元主播合作伙伴" },
+    { id: "cl_13", from: "c_guqinghuan", to: "c_chenxu", type: "work", label: "同岁 MIT 学姐 / 百亿量化合伙人 · 回国借住首站", callAB: "小序 / 阿序", callBA: "清欢学姐", attAB: "共创AI+量化私募搭档，私下极护短把陈序当亲弟弟照顾", attBA: "绝对信任的事业合伙人与技术共鸣者，回国第一站借住她陆家嘴豪宅" },
+    { id: "cl_14", from: "c_guxingyao", to: "c_guqinghuan", type: "ally", label: "姑侄 · 顶流大明星之女长住小姑陆家嘴江景豪宅", callAB: "小姑", callBA: "星遥 / 遥遥", attAB: "平日长住小姑豪宅备战高考，极黏小姑", attBA: "宠溺照顾高三侄女，顺带帮着挡外界打扰" },
+    { id: "cl_15", from: "c_guxingyao", to: "c_chenxu", type: "love", label: "坚决不肯叫叔叔 · 一口一个“哥哥”甚至调皮喊“小夫君”", callAB: "哥哥 / 小夫君", callBA: "星遥 / 小丫头", attAB: "18岁高三生，看清陈序年轻清瘦坚决不肯叫叔叔，总爱调皮撩他", attBA: "被学姐18岁侄女的直球称呼弄得哭笑不得，只当调皮妹妹" },
+    { id: "cl_16", from: "c_yihuaiyuan", to: "c_chenxu", type: "mystery", label: "前龙虎山天师府长老外公 · 赐护体玉佩 & 远程规则百科后援", callAB: "小序", callBA: "外公", attAB: "下棋点拨“西南春寒重、夜里少钻老房子”，后期远程拆解通幽外卖与404站牌死律", attBA: "自认无修道根骨只靠外公古玉佩保命，遇都市褶皱第一时间请教外公" },
+    { id: "cl_17", from: "c_chenlan", to: "c_chenxu", type: "ally", label: "长沙姐弟 · 嘴上挤兑私下打掩护去成都（最早或猜到弟弟暴富）", callAB: "小序 / 臭小子", callBA: "姐", attAB: "嘴上跟着老妈挤兑，暗地里帮弟弟找借口脱身去成都", attBA: "记挂姐姐和父母背长沙房贷，打算悄悄替家里还清房贷与留教育基金" },
+    { id: "cl_18", from: "c_yishufang", to: "c_chenxu", type: "tension", label: "长沙母子 · 全天候催婚+催上班逼陈序逃去成都", callAB: "小序", callBA: "妈", attAB: "一心操心30岁儿子成家与稳定工作，不知儿子早已2亿身家", attBA: "受不了全天候催婚连环炮，借口找工作逃去成都当摸鱼摄影师" },
+    { id: "cl_19", from: "c_doudou", to: "c_chenxu", type: "ally", label: "4岁萌娃外甥 · 粘学霸舅舅 & 外婆催婚现成教材", callAB: "舅舅", callBA: "豆豆", attAB: "周末来外婆家就缠着舅舅玩积木，活力满满", attBA: "很疼4岁小外甥，却总被老妈拿豆豆当催婚模板" },
+    { id: "cl_20", from: "c_liumei", to: "c_wudeming", type: "ally", label: "曹家巷老家属院邻里 · 紧邻【通幽外卖站】与废弃游乐园", callAB: "老吴 / 吴师傅", callBA: "梅姐", attAB: "老成都基层老同事兼邻里，熟知曹家巷片区动静", attBA: "同住城北曹家巷老家属院，夜路收工最清楚片区忌讳" },
+    { id: "cl_21", from: "c_tiantian", to: "c_xiaxiaoman", type: "ally", label: "崔家店老小区合租 · 艺琳园创后勤八卦与情报链", callAB: "小满", callBA: "菜菜", attAB: "合租好姐妹，和方知夏一起串起公司一线消息网", attBA: "前台快递中转站，收到幽灵包裹后第一时间找身边人嘀咕" },
+    { id: "cl_22", from: "c_liangzixuan", to: "c_chenxu", type: "work", label: "摄影部搭档 · 从微妙较劲到看到神级直出片后暗暗服气", callAB: "序哥 / 陈老师", callBA: "小轩", attAB: "原本是24年创业元老首席，见识陈序徕卡/索尼神级直出后彻底服气", attBA: "乐得清闲配合小轩干活，绝不抢元老风头" }
+  ]
+};
+
+/* 加载本地存储（升级至 CD_ATLAS_V3，确保同步最新37人档案与关系；保留已调过的单张卡片缩放） */
+let db = (() => {
+  try {
+    const savedV3 = localStorage.getItem("CD_ATLAS_V3");
+    if (savedV3) return JSON.parse(savedV3);
+  } catch (e) {}
+  const fresh = JSON.parse(JSON.stringify(DEFAULT_DATA));
+  try {
+    const oldV2 = localStorage.getItem("CD_ATLAS_V2");
+    if (oldV2) {
+      const p = JSON.parse(oldV2);
+      if (p && p.stopCardScales) fresh.stopCardScales = p.stopCardScales;
+    }
+  } catch (e) {}
+  return fresh;
+})();
+
+function saveDB() {
+  try { localStorage.setItem("CD_ATLAS_V3", JSON.stringify(db)); } catch (e) {}
+}
+
+function esc(s) {
+  return String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+}
+
+function showToast(msg) {
+  const t = document.getElementById("toast");
+  t.textContent = msg;
+  t.classList.add("show");
+  clearTimeout(window.__tt);
+  window.__tt = setTimeout(() => t.classList.remove("show"), 2200);
+}
+
+function getAllCircles() {
+  const res = { ...CIRCLES };
+  Object.entries(db.customZones || {}).forEach(([k, v]) => {
+    res[k] = { name: v.name || "自定义圈层", color: "#0ea5e9", desc: v.desc || "自定义扩展圈层与人物关系。" };
+  });
+  return res;
+}
+
+/* 统一把 pods 和 crossLinks 合并为关系集合，便于图谱与索引视图一致展示 */
+function getAllRelations() {
+  const list = [];
+  (db.pods || []).forEach(p => {
+    list.push({
+      id: p.id, kind: "pod", from: p.a, to: p.b, type: p.type || "love",
+      label: p.tag || "双人绑定关系", callAB: p.callAB || "", callBA: p.callBA || "",
+      attAB: p.attAB || "", attBA: p.attBA || "", hidden: p.type === "mystery"
+    });
+  });
+  (db.crossLinks || []).forEach(cl => {
+    list.push({
+      id: cl.id, kind: "cross", from: cl.from, to: cl.to, type: cl.type || "ally",
+      label: cl.label || "关联", callAB: cl.callAB || "", callBA: cl.callBA || "",
+      attAB: cl.attAB || "", attBA: cl.attBA || "", hidden: cl.type === "mystery" || cl.type === "tension"
+    });
+  });
+  return list;
+}
+
+/* =========================================================================
+   二、 全局交互状态
+   ========================================================================= */
+let activeCircle = "ALL";
+let activeTab = "graph";
+let searchKw = "";
+let showHidden = true;
+let spotLineOnly = false;
+let activeRelType = "ALL";
+let activeStatus = "ALL";
+let focusedCharId = null;
+
+// 图谱视图缩放与平移状态
+let gScale = 1, gX = 24, gY = 24, gFullscreen = false;
+let routeViewMode = "map"; // 'map' (蛇形站牌图) or 'list' (竖向大纲)
+let routeKindFilter = "ALL";
+let routeFullscreen = false;
+let routeScale = 1;
+db.stopCardScales = db.stopCardScales || {};
+let lastRouteCanvasSize = { w: 960, h: 600 };
+let lastRouteFilteredList = [];
+
+function getFilteredChars() {
+  return db.characters.filter(c => {
+    if (activeCircle !== "ALL" && c.zone !== activeCircle) return false;
+    if (searchKw) {
+      const hay = `${c.name} ${c.nick} ${c.role} ${c.residence || ""} ${c.surface} ${c.secret} ${c.height} ${c.origin}`.toLowerCase();
+      if (!hay.includes(searchKw)) return false;
+    }
+    return true;
+  });
+}
+
+function setTheme(theme, btn) {
+  document.documentElement.setAttribute("data-theme", theme);
+  document.querySelectorAll("#themePills .theme-pill").forEach(b => b.classList.remove("active"));
+  if (btn) btn.classList.add("active");
+}
+
+function openMobileRail() { document.body.classList.add("rail-open"); }
+function closeMobileRail() { document.body.classList.remove("rail-open"); }
+
+function onGlobalSearch(val) {
+  searchKw = val.trim().toLowerCase();
+  document.getElementById("searchClearBtn").classList.toggle("show", !!searchKw);
+  renderAll();
+}
+
+function clearGlobalSearch() {
+  document.getElementById("globalSearch").value = "";
+  onGlobalSearch("");
+}
+
+function selectCircle(key) {
+  activeCircle = key;
+  focusedCharId = null;
+  closeMobileRail();
+  renderAll();
+  if (activeTab === "graph") setTimeout(fitGraph, 30);
+}
+
+function switchTab(tab) {
+  activeTab = tab;
+  document.querySelectorAll("#tabBar .tab-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === tab));
+  renderMainView();
+  if (tab === "graph") setTimeout(fitGraph, 30);
+}
+
+function toggleShowHidden(checked) {
+  showHidden = checked;
+  renderMainView();
+}
+
+function toggleSpotLine(checked) {
+  spotLineOnly = checked;
+  if (activeTab === "graph") renderGraphCanvas();
+}
+
+function resetToOverview() {
+  activeCircle = "ALL";
+  activeRelType = "ALL";
+  activeStatus = "ALL";
+  focusedCharId = null;
+  clearGlobalSearch();
+  switchTab("graph");
+}
+
+/* =========================================================================
+   三、 渲染左侧栏、KPI、提示条与当前 Tab 视图
+   ========================================================================= */
+function renderAll() {
+  renderRail();
+  renderKPIs();
+  renderBanner();
+  renderMainView();
+}
+
+function renderRail() {
+  const circles = getAllCircles();
+  const circleHtml = Object.entries(circles).map(([k, info]) => {
+    const cnt = k === "ALL" ? db.characters.length : db.characters.filter(c => c.zone === k).length;
+    if (k === "extra_pool" && cnt === 0) return "";
+    return `
+      <div class="circle-item ${activeCircle === k ? 'active' : ''}" onclick="selectCircle('${esc(k)}')">
+        <span class="circle-left">
+          <span class="circle-dot" style="background:${info.color}"></span>
+          <span class="circle-name">${esc(info.name)}</span>
+        </span>
+        <span class="circle-cnt">${cnt}</span>
+      </div>
+    `;
+  }).join("");
+  document.getElementById("circleList").innerHTML = circleHtml;
+
+  const chars = getFilteredChars();
+  document.getElementById("indexCount").textContent = chars.length;
+  document.getElementById("charIndexList").innerHTML = chars.length ? chars.map(c => `
+    <div class="idx-item ${focusedCharId === c.id ? 'active' : ''}" onclick="openCharDrawer('${esc(c.id)}');closeMobileRail()">
+      <span class="idx-badge" style="background:${esc(c.color || '#14594e')}">${esc(c.name[0])}</span>
+      <span>${esc(c.name)}</span>
+      <span class="idx-sub">${esc(c.nick || c.role)}</span>
+    </div>
+  `).join("") : `<div style="padding:10px;font-size:12px;color:var(--rail-muted);">没有匹配的人物</div>`;
+}
+
+function renderKPIs() {
+  const rels = getAllRelations();
+  const secretCnt = (db.secrets || []).length;
+  const tlCnt = (db.timeline || []).length;
+  document.getElementById("kpiRow").innerHTML = `
+    <div class="kpi-card" onclick="switchTab('dossier')"><span class="kpi-num">${db.characters.length}</span><span class="kpi-label">档案条目</span></div>
+    <div class="kpi-card" onclick="switchTab('relations')"><span class="kpi-num">${rels.length}</span><span class="kpi-label">关系记录</span></div>
+    <div class="kpi-card" onclick="switchTab('secrets')"><span class="kpi-num">${secretCnt}</span><span class="kpi-label">秘密知情差</span></div>
+    <div class="kpi-card" onclick="switchTab('timeline')"><span class="kpi-num">${tlCnt}</span><span class="kpi-label">主线站牌</span></div>
+  `;
+}
+
+function renderBanner() {
+  const circles = getAllCircles();
+  const info = circles[activeCircle] || circles.ALL;
+  document.getElementById("circleBanner").innerHTML = `
+    <span>📌 <strong>${esc(info.name)}</strong>：${esc(info.desc)}</span>
+    ${activeCircle !== "ALL" ? `<button class="btn btn-sm" onclick="selectCircle('ALL')">查看全人物</button>` : ''}
+  `;
+}
+
+function renderMainView() {
+  const box = document.getElementById("viewContainer");
+  if (activeTab === "graph") renderGraphView(box);
+  else if (activeTab === "dossier") renderDossierView(box);
+  else if (activeTab === "relations") renderRelationsView(box);
+  else if (activeTab === "secrets") renderSecretsView(box);
+  else if (activeTab === "timeline") renderTimelineView(box);
+}
+
+/* =========================================================================
+   四、 视图一：清爽交互关系图（自动布局 + 节点拖拽 + 平移缩放 + 全屏）
+   ========================================================================= */
+function computeLayout(chars) {
+  const pos = {};
+  const circleKey = activeCircle;
+  const saved = (db.nodePos && db.nodePos[circleKey]) ? db.nodePos[circleKey] : {};
+
+  if (circleKey === "ALL") {
+    // 按圈层分 3 大区块横向排布，避免 28 人挤成一团
+    const groups = {
+      scu_couples:     { ox: 110, oy: 90,  cols: 2, dx: 196, dy: 90 },
+      core_hub:        { ox: 580, oy: 170, cols: 1, dx: 200, dy: 126 },
+      mcn_core:        { ox: 850, oy: 90,  cols: 3, dx: 192, dy: 90 },
+      mcn_girls:       { ox: 850, oy: 220, cols: 3, dx: 192, dy: 90 },
+      mcn_staff:       { ox: 850, oy: 430, cols: 3, dx: 192, dy: 90 },
+      shanghai_ext:    { ox: 110, oy: 600, cols: 3, dx: 196, dy: 90 },
+      changsha_family: { ox: 740, oy: 640, cols: 3, dx: 192, dy: 90 },
+      extra_pool:      { ox: 110, oy: 760, cols: 5, dx: 196, dy: 90 }
+    };
+    const counts = {};
+    chars.forEach(c => {
+      if (saved[c.id]) { pos[c.id] = { ...saved[c.id] }; return; }
+      const g = groups[c.zone] || groups.extra_pool;
+      const idx = counts[c.zone] || 0;
+      counts[c.zone] = idx + 1;
+      pos[c.id] = {
+        x: g.ox + (idx % g.cols) * g.dx,
+        y: g.oy + Math.floor(idx / g.cols) * g.dy
+      };
+    });
+  } else {
+    // 单圈层：环形/网格舒展排布
+    const n = chars.length;
+    const cx = 440, cy = 260;
+    const rx = Math.max(220, Math.min(340, n * 34));
+    const ry = Math.max(150, Math.min(220, n * 24));
+    chars.forEach((c, i) => {
+      if (saved[c.id]) { pos[c.id] = { ...saved[c.id] }; return; }
+      if (n <= 3) {
+        pos[c.id] = { x: 200 + i * 240, y: 240 };
+      } else {
+        const ang = (Math.PI * 2 * i) / n - Math.PI / 2;
+        pos[c.id] = { x: Math.round(cx + Math.cos(ang) * rx), y: Math.round(cy + Math.sin(ang) * ry) };
+      }
+    });
+  }
+  return pos;
+}
+
+let currentGraphPos = {};
+function renderGraphView(container) {
+  const circles = getAllCircles();
+  const cInfo = circles[activeCircle] || circles.ALL;
+  const chars = getFilteredChars();
+  const charIdSet = new Set(chars.map(c => c.id));
+  const rels = getAllRelations().filter(r => {
+    if (!charIdSet.has(r.from) || !charIdSet.has(r.to)) return false;
+    if (!showHidden && r.hidden) return false;
+    if (activeRelType !== "ALL" && r.type !== activeRelType) return false;
+    return true;
+  });
+
+  container.innerHTML = `
+    <div class="graph-card ${gFullscreen ? 'fullscreen' : ''}" id="graphCard">
+      <div class="graph-head">
+        <div>
+          <div class="gh-title">${esc(cInfo.name)}</div>
+          <div class="gh-sub">${chars.length} 个条目 · ${rels.length} 条当前可见关系（拖动空白平移，拖动节点微调）</div>
+        </div>
+        <div class="graph-tools">
+          <button class="btn btn-sm" onclick="zoomGraph(0.86)">−</button>
+          <button class="btn btn-sm" onclick="zoomGraph(1.16)">+</button>
+          <button class="btn btn-sm" onclick="fitGraph()">适应</button>
+          <button class="btn btn-sm" onclick="resetGraphLayout()">重置位置</button>
+          <button class="btn btn-sm" onclick="toggleGraphFullscreen()">${gFullscreen ? '退出全屏' : '全屏看图'}</button>
+        </div>
+      </div>
+
+      <div class="graph-stage" id="graphStage">
+        <div class="graph-world" id="graphWorld">
+          <svg class="graph-svg" id="graphSvg"></svg>
+          <div id="graphNodes"></div>
+        </div>
+      </div>
+
+      <div class="graph-legend-bar">
+        <span style="font-weight:800;color:var(--text-muted);">筛选连线：</span>
+        <span class="gl-item ${activeRelType==='ALL'?'active':''}" onclick="setRelFilter('ALL')">全部</span>
+        ${Object.entries(REL_TYPES).map(([k, v]) => `
+          <span class="gl-item ${activeRelType===k?'active':''}" onclick="setRelFilter('${k}')">
+            <i class="gl-swatch" style="background:${v.color}"></i>${v.label}
+          </span>
+        `).join("")}
+      </div>
+    </div>
+  `;
+
+  currentGraphPos = computeLayout(chars);
+  renderGraphCanvas();
+  bindGraphInteractions();
+}
+
+function setRelFilter(type) {
+  activeRelType = type;
+  renderMainView();
+}
+
+function renderGraphCanvas() {
+  const chars = getFilteredChars();
+  const charIdSet = new Set(chars.map(c => c.id));
+  const allRels = getAllRelations().filter(r => {
+    if (!charIdSet.has(r.from) || !charIdSet.has(r.to)) return false;
+    if (!showHidden && r.hidden) return false;
+    if (activeRelType !== "ALL" && r.type !== activeRelType) return false;
+    return true;
+  });
+
+  // 找出聚焦关联集合
+  const related = new Set();
+  if (focusedCharId) {
+    related.add(focusedCharId);
+    allRels.forEach(r => {
+      if (r.from === focusedCharId) related.add(r.to);
+      if (r.to === focusedCharId) related.add(r.from);
+    });
+  }
+
+  // 绘制边
+  const svg = document.getElementById("graphSvg");
+  if (!svg) return;
+  const visibleEdges = (spotLineOnly && !focusedCharId) ? [] : allRels;
+
+  svg.innerHTML = visibleEdges.map(r => {
+    const p1 = currentGraphPos[r.from];
+    const p2 = currentGraphPos[r.to];
+    if (!p1 || !p2) return "";
+    const isHit = !focusedCharId || r.from === focusedCharId || r.to === focusedCharId;
+    if (focusedCharId && !isHit) return "";
+
+    const col = REL_TYPES[r.type]?.color || "var(--primary)";
+    const mx = (p1.x + p2.x) / 2;
+    const my = (p1.y + p2.y) / 2;
+    const dx = p2.x - p1.x, dy = p2.y - p1.y;
+    const dist = Math.hypot(dx, dy) || 1;
+    // 微弯贝塞尔曲线，避免平行重叠
+    const bend = Math.min(28, dist * 0.10);
+    const cx = mx - (dy / dist) * bend;
+    const cy = my + (dx / dist) * bend;
+    const d = `M ${p1.x},${p1.y} Q ${cx.toFixed(1)},${cy.toFixed(1)} ${p2.x},${p2.y}`;
+    const dash = r.type === "mystery" ? 'stroke-dasharray="5 4"' : '';
+    const op = focusedCharId ? 0.95 : 0.62;
+    const sw = focusedCharId ? 2.6 : 1.7;
+
+    const shortLabel = r.label.length > 11 ? r.label.slice(0, 10) + "…" : r.label;
+    const pw = shortLabel.length * 10.5 + 14;
+    const showLabel = focusedCharId || activeCircle !== "ALL" || activeRelType !== "ALL";
+    const clickFn = r.kind === "pod" ? `openPodEditModal('${esc(r.id)}')` : `openRelModal('${esc(r.id)}')`;
+
+    return `
+      <g onclick="event.stopPropagation();${clickFn}">
+        <path class="g-edge" d="${d}" stroke="${col}" stroke-width="${sw}" opacity="${op}" ${dash}/>
+        ${showLabel ? `
+          <g class="g-edge-label" transform="translate(${cx.toFixed(1)}, ${cy.toFixed(1)})">
+            <rect x="${-pw/2}" y="-9.5" width="${pw}" height="19" rx="9.5" fill="var(--bg-card)" stroke="${col}" stroke-width="1.1"/>
+            <text x="0" y="3.5" text-anchor="middle" font-size="10" font-weight="700" fill="${col}">${esc(shortLabel)}</text>
+          </g>
+        ` : ''}
+      </g>
+    `;
+  }).join("");
+
+  // 绘制节点
+  const nodesWrap = document.getElementById("graphNodes");
+  const statusColors = { "活跃": "var(--ally)", "隐患": "var(--tension)", "预警": "var(--love)", "潜伏": "var(--love)", "待登场": "var(--text-muted)" };
+  nodesWrap.innerHTML = chars.map(c => {
+    const p = currentGraphPos[c.id] || { x: 100, y: 100 };
+    const cls = focusedCharId ? (c.id === focusedCharId ? "focused" : (related.has(c.id) ? "" : "dimmed")) : "";
+    const shortRole = (c.role || "").split("(")[0].trim();
+    return `
+      <div class="g-node ${cls}" data-cid="${esc(c.id)}" style="left:${p.x}px;top:${p.y}px;">
+        <span class="gn-dot" style="background:${statusColors[c.status] || 'var(--ally)'}" title="${esc(c.status)}"></span>
+        <div class="gn-av serif" style="background:${esc(c.color || '#14594e')}">${esc(c.name[0])}</div>
+        <div class="gn-info">
+          <div class="gn-name">${esc(c.name)}</div>
+          <div class="gn-role">${esc(shortRole)}</div>
+        </div>
+      </div>
+    `;
+  }).join("");
+
+  applyGraphTransform();
+}
+
+function applyGraphTransform() {
+  const world = document.getElementById("graphWorld");
+  if (world) world.style.transform = `translate(${gX}px, ${gY}px) scale(${gScale})`;
+}
+
+function zoomGraph(factor) {
+  gScale = Math.min(1.8, Math.max(0.35, gScale * factor));
+  applyGraphTransform();
+}
+
+function fitGraph() {
+  const stage = document.getElementById("graphStage");
+  if (!stage) return;
+  const pts = Object.values(currentGraphPos);
+  if (!pts.length) return;
+  let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+  pts.forEach(p => {
+    minX = Math.min(minX, p.x - 100); maxX = Math.max(maxX, p.x + 100);
+    minY = Math.min(minY, p.y - 45);  maxY = Math.max(maxY, p.y + 45);
+  });
+  const w = Math.max(200, maxX - minX);
+  const h = Math.max(200, maxY - minY);
+  const sw = stage.clientWidth - 32;
+  const sh = stage.clientHeight - 32;
+  gScale = Math.min(1.08, Math.max(0.38, Math.min(sw / w, sh / h)));
+  gX = (stage.clientWidth - w * gScale) / 2 - minX * gScale;
+  gY = (stage.clientHeight - h * gScale) / 2 - minY * gScale;
+  applyGraphTransform();
+}
+
+function resetGraphLayout() {
+  if (db.nodePos) delete db.nodePos[activeCircle];
+  saveDB();
+  currentGraphPos = computeLayout(getFilteredChars());
+  renderGraphCanvas();
+  fitGraph();
+  showToast("已重置当前圈层节点排布");
+}
+
+function toggleGraphFullscreen() {
+  gFullscreen = !gFullscreen;
+  renderMainView();
+  setTimeout(fitGraph, 40);
+}
+
+function bindGraphInteractions() {
+  const stage = document.getElementById("graphStage");
+  if (!stage) return;
+
+  let mode = null; // 'pan' or 'dragNode'
+  let dragCid = null;
+  let startX = 0, startY = 0, moved = false;
+
+  stage.onpointerdown = e => {
+    const nodeEl = e.target.closest(".g-node");
+    if (nodeEl) {
+      mode = "dragNode";
+      dragCid = nodeEl.dataset.cid;
+      startX = e.clientX; startY = e.clientY; moved = false;
+      stage.setPointerCapture(e.pointerId);
+    } else if (!e.target.closest(".g-edge, .g-edge-label")) {
+      mode = "pan";
+      startX = e.clientX - gX; startY = e.clientY - gY; moved = false;
+      stage.setPointerCapture(e.pointerId);
+    }
+  };
+
+  stage.onpointermove = e => {
+    if (!mode) return;
+    if (mode === "pan") {
+      const nx = e.clientX - startX, ny = e.clientY - startY;
+      if (Math.hypot(nx - gX, ny - gY) > 3) moved = true;
+      gX = nx; gY = ny;
+      applyGraphTransform();
+    } else if (mode === "dragNode" && dragCid && currentGraphPos[dragCid]) {
+      const dx = (e.clientX - startX) / gScale;
+      const dy = (e.clientY - startY) / gScale;
+      if (Math.hypot(e.clientX - startX, e.clientY - startY) > 4) moved = true;
+      startX = e.clientX; startY = e.clientY;
+      currentGraphPos[dragCid].x += dx;
+      currentGraphPos[dragCid].y += dy;
+      renderGraphCanvas();
+    }
+  };
+
+  stage.onpointerup = () => {
+    if (mode === "dragNode" && dragCid) {
+      if (moved) {
+        db.nodePos = db.nodePos || {};
+        db.nodePos[activeCircle] = db.nodePos[activeCircle] || {};
+        db.nodePos[activeCircle][dragCid] = { ...currentGraphPos[dragCid] };
+        saveDB();
+      } else {
+        // 单击节点：聚焦并打开右侧档案抽屉
+        focusedCharId = (focusedCharId === dragCid) ? null : dragCid;
+        renderGraphCanvas();
+        if (focusedCharId) openCharDrawer(focusedCharId);
+      }
+    } else if (mode === "pan" && !moved) {
+      focusedCharId = null;
+      renderGraphCanvas();
+    }
+    mode = null; dragCid = null;
+  };
+  stage.onpointercancel = () => { mode = null; dragCid = null; };
+
+  stage.onwheel = e => {
+    e.preventDefault();
+    zoomGraph(e.deltaY < 0 ? 1.09 : 0.91);
+  };
+}
+
+/* =========================================================================
+   五、 视图二：人物档案列表
+   ========================================================================= */
+function renderDossierView(container) {
+  const chars = getFilteredChars().filter(c => activeStatus === "ALL" || c.status === activeStatus);
+  container.innerHTML = `
+    <div class="filter-strip">
+      <div class="chip-group">
+        ${["ALL", "活跃", "隐患", "预警", "潜伏", "待登场"].map(st => `
+          <span class="chip ${activeStatus === st ? 'active' : ''}" onclick="activeStatus='${st}';renderMainView()">${st === 'ALL' ? '全部状态' : st}</span>
+        `).join("")}
+      </div>
+      <span style="font-size:12px;color:var(--text-muted);">共 ${chars.length} 人 · 点击卡片查看完整关系并编辑</span>
+    </div>
+    <div class="dossier-grid">
+      ${chars.map(c => {
+        const sCls = (c.status === "预警" || c.status === "潜伏") ? "warn" : (c.status === "隐患" ? "risk" : "");
+        return `
+          <div class="dossier-card" onclick="openCharDrawer('${esc(c.id)}')">
+            <div class="dc-top">
+              <div class="dc-av serif" style="background:${esc(c.color || '#14594e')}">${esc(c.name[0])}</div>
+              <div style="flex:1;min-width:0;">
+                <div class="dc-name">
+                  <span>${esc(c.name)}</span>
+                  <span class="st-pill st-${esc(c.status)}">${esc(c.status)}</span>
+                </div>
+                <div class="dc-meta">${c.age}岁 · ${c.height}cm / ${c.weightKg}kg · ${esc(c.origin)} ${c.nick ? `· ${esc(c.nick)}` : ''}</div>
+              </div>
+            </div>
+            <div class="dc-role">${esc(c.role)}</div>
+            ${c.residence ? `<div class="dc-res">🏠 ${esc(c.residence)}</div>` : ""}
+            <div class="dc-surface">${esc(c.surface)}</div>
+            ${(showHidden && c.secret) ? `<div class="dc-secret ${sCls}">${esc(c.secret)}</div>` : ''}
+          </div>
+        `;
+      }).join("")}
+    </div>
+  `;
+}
+
+/* =========================================================================
+   六、 视图三：关系索引
+   ========================================================================= */
+function renderRelationsView(container) {
+  const chars = getFilteredChars();
+  const idSet = new Set(chars.map(c => c.id));
+  const rels = getAllRelations().filter(r => {
+    if (activeCircle !== "ALL" && !idSet.has(r.from) && !idSet.has(r.to)) return false;
+    if (!showHidden && r.hidden) return false;
+    if (activeRelType !== "ALL" && r.type !== activeRelType) return false;
+    if (searchKw) {
+      const ca = db.characters.find(c => c.id === r.from);
+      const cb = db.characters.find(c => c.id === r.to);
+      const hay = `${ca?.name} ${cb?.name} ${r.label} ${r.attAB} ${r.attBA}`.toLowerCase();
+      if (!hay.includes(searchKw)) return false;
+    }
+    return true;
+  });
+
+  container.innerHTML = `
+    <div class="filter-strip">
+      <div class="chip-group">
+        <span class="chip ${activeRelType === 'ALL' ? 'active' : ''}" onclick="setRelFilter('ALL')">全部关系 (${rels.length})</span>
+        ${Object.entries(REL_TYPES).map(([k, v]) => `
+          <span class="chip ${activeRelType === k ? 'active' : ''}" onclick="setRelFilter('${k}')">${v.label}</span>
+        `).join("")}
+      </div>
+      <button class="btn btn-sm btn-primary" onclick="openRelModal()">+ 新增关系</button>
+    </div>
+    <div class="rel-list">
+      ${rels.map(r => {
+        const ca = db.characters.find(c => c.id === r.from);
+        const cb = db.characters.find(c => c.id === r.to);
+        if (!ca || !cb) return "";
+        const rt = REL_TYPES[r.type] || REL_TYPES.ally;
+        const clickFn = r.kind === "pod" ? `openPodEditModal('${esc(r.id)}')` : `openRelModal('${esc(r.id)}')`;
+        return `
+          <div class="rel-card" style="border-left-color:${rt.color}" onclick="${clickFn}">
+            <div class="rc-head">
+              <div class="rc-pair">
+                <span>${esc(ca.name)} ⇄ ${esc(cb.name)}</span>
+                <span class="rc-type-badge" style="background:${rt.soft};color:${rt.color}">${rt.label}</span>
+                ${r.kind === "pod" ? `<span class="rc-type-badge" style="background:var(--bg-subtle);color:var(--text-sec);">伴侣/对峙舱</span>` : ''}
+              </div>
+              <span style="font-size:11.5px;color:var(--text-muted);">点击编辑 ✎</span>
+            </div>
+            <div class="rc-summary">${esc(r.label)}</div>
+            <div class="rc-att-grid">
+              <div class="rc-att-box">
+                <div class="rc-att-dir">${esc(ca.name)} ➔ ${esc(cb.name)}${r.callAB ? `（喊：${esc(r.callAB)}）` : ''}</div>
+                <div>${esc(r.attAB || '—')}</div>
+              </div>
+              <div class="rc-att-box">
+                <div class="rc-att-dir">${esc(cb.name)} ➔ ${esc(ca.name)}${r.callBA ? `（喊：${esc(r.callBA)}）` : ''}</div>
+                <div>${esc(r.attBA || '—')}</div>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join("")}
+    </div>
+  `;
+}
+
+/* =========================================================================
+   七、 视图四：秘密与信息差矩阵（知情者 vs 被瞒者）
+   ========================================================================= */
+function renderSecretsView(container) {
+  const secrets = (db.secrets || []).filter(s => {
+    if (!searchKw) return true;
+    const names = [...(s.knowers || []), ...(s.blind || [])].map(id => db.characters.find(c => c.id === id)?.name || "").join(" ");
+    return `${s.title} ${s.desc} ${s.level} ${names}`.toLowerCase().includes(searchKw);
+  });
+
+  const tagBtn = (id, cls) => {
+    const c = db.characters.find(x => x.id === id);
+    if (!c) return "";
+    return `<span class="person-tag ${cls}" onclick="openCharDrawer('${esc(c.id)}')">${esc(c.name)}</span>`;
+  };
+
+  container.innerHTML = `
+    <div class="filter-strip">
+      <span style="font-size:12.5px;color:var(--text-sec);font-weight:600;">写作防穿帮专用：一眼核对每条秘密「谁知道、谁被蒙在鼓里」</span>
+      <button class="btn btn-sm btn-primary" onclick="openSecretModal()">+ 新增知情差</button>
+    </div>
+    <div class="secret-grid">
+      ${secrets.map(s => `
+        <div class="secret-card">
+          <div class="sc-head">
+            <div class="sc-title">${esc(s.title)}</div>
+            <span class="st-pill ${s.level.includes('危')||s.level.includes('雷')?'st-预警':'st-隐患'}">${esc(s.level)}</span>
+          </div>
+          <div class="sc-desc">${esc(s.desc)}</div>
+          <div class="sc-row">
+            <span class="sc-lbl">✓ 知情者</span>
+            ${(s.knowers || []).map(id => tagBtn(id, "know")).join("") || '<span style="color:var(--text-muted)">无</span>'}
+          </div>
+          <div class="sc-row">
+            <span class="sc-lbl">✕ 被瞒者</span>
+            ${(s.blind || []).map(id => tagBtn(id, "blind")).join("") || '<span style="color:var(--text-muted)">无</span>'}
+          </div>
+        </div>
+      `).join("")}
+    </div>
+  `;
+}
+
+/* =========================================================================
+   八、 视图五：线索与事件时间轴
+   ========================================================================= */
+function normalizeStop(t, idx) {
+  return {
+    id: t.id || ("tl_" + idx),
+    time: t.time || "",
+    title: t.title || "未命名站牌",
+    location: t.location || "成都",
+    kind: STOP_KINDS[t.kind] ? t.kind : "reality",
+    stage: t.stage || "大纲已定",
+    highlight: t.highlight || "",
+    desc: t.desc || "",
+    chars: Array.isArray(t.chars) ? t.chars : []
+  };
+}
+
+function renderTimelineView(container) {
+  const rawList = (db.timeline || []).map(normalizeStop);
+  const list = rawList.filter(t => {
+    if (routeKindFilter !== "ALL" && t.kind !== routeKindFilter) return false;
+    if (searchKw) {
+      const names = (t.chars || []).map(id => db.characters.find(c => c.id === id)?.name || "").join(" ");
+      const hay = `${t.time} ${t.title} ${t.location} ${t.highlight} ${t.desc} ${names}`.toLowerCase();
+      if (!hay.includes(searchKw)) return false;
+    }
+    return true;
+  });
+  lastRouteFilteredList = list;
+
+  container.innerHTML = `
+    <div class="route-card ${routeFullscreen ? 'fullscreen' : ''}" id="routeCard">
+      <div class="graph-head">
+        <div>
+          <div class="gh-title serif">🚌 成都主线 · 站牌路线图</div>
+          <div class="gh-sub">共 ${list.length} 个主线站牌 · 每张小卡片底部可单独点「− / +」或拖右下角自由放缩（不影响其他卡片），点击站牌编辑</div>
+        </div>
+        <div class="graph-tools">
+          ${routeViewMode === 'map' ? `
+            <button class="btn btn-sm" onclick="zoomRoute(-0.15)" title="缩小画布">−</button>
+            <button class="btn btn-sm" id="routeScaleBtn" onclick="setRouteScale(1)" title="点击恢复画布 100%" style="min-width:52px;">${Math.round(routeScale * 100)}%</button>
+            <button class="btn btn-sm" onclick="zoomRoute(0.15)" title="放大画布">+</button>
+            <button class="btn btn-sm" onclick="fitRouteToWidth()" title="自适应画布宽度">适应</button>
+            <button class="btn btn-sm" onclick="resetAllStopCardScales()" title="将所有单独放缩过的卡片恢复为 100%">重置卡片</button>
+          ` : ''}
+          <button class="btn btn-sm ${routeViewMode==='map'?'btn-primary':''}" onclick="routeViewMode='map';renderMainView()">🗺 蛇形路线图</button>
+          <button class="btn btn-sm ${routeViewMode==='list'?'btn-primary':''}" onclick="routeViewMode='list';renderMainView()">📜 列表大纲</button>
+          <button class="btn btn-sm" onclick="routeFullscreen=!routeFullscreen;renderMainView()">${routeFullscreen ? '退出全屏' : '全屏看图'}</button>
+          <button class="btn btn-sm btn-primary" onclick="openStopModal()">+ 新增站牌</button>
+        </div>
+      </div>
+
+      <div class="graph-legend-bar" style="border-top:none;border-bottom:1px solid var(--border);">
+        <span style="font-weight:800;color:var(--text-muted);">筛选站点：</span>
+        <span class="gl-item ${routeKindFilter==='ALL'?'active':''}" onclick="routeKindFilter='ALL';renderMainView()">全部 (${rawList.length})</span>
+        ${Object.entries(STOP_KINDS).map(([k, v]) => `
+          <span class="gl-item ${routeKindFilter===k?'active':''}" onclick="routeKindFilter='${k}';renderMainView()">
+            <span>${v.icon}</span>${v.label}
+          </span>
+        `).join("")}
+      </div>
+
+      <div id="routeBodyWrap" class="${routeViewMode==='map' ? 'route-scroll' : ''}" style="${routeViewMode==='list' ? 'padding:16px;' : ''}"></div>
+    </div>
+  `;
+
+  const wrap = document.getElementById("routeBodyWrap");
+  if (!list.length) {
+    wrap.innerHTML = `<div style="text-align:center;padding:48px 16px;color:var(--text-muted);">当前筛选下暂无主线站牌，点击右上角「+ 新增站牌」开始规划路线。</div>`;
+    return;
+  }
+
+  if (routeViewMode === "list") {
+    wrap.innerHTML = `
+      <div class="timeline-list">
+        ${list.map((t, i) => {
+          const sk = STOP_KINDS[t.kind] || STOP_KINDS.reality;
+          return `
+            <div class="tl-item" style="cursor:pointer;border-left:4px solid ${sk.color};" onclick="openStopModal('${esc(t.id)}')">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+                <span class="tl-time">第${String(i+1).padStart(2,'0')}站 · ${esc(t.time)} · 📍 ${esc(t.location)}</span>
+                <span class="st-pill" style="background:${sk.soft};color:${sk.color}">${sk.icon} ${sk.label} · ${esc(t.stage)}</span>
+              </div>
+              <div class="tl-title">${esc(t.title)}</div>
+              ${t.highlight ? `<div class="sc-hl" style="display:inline-block;margin-top:5px;">⚡ ${esc(t.highlight)}</div>` : ''}
+              <div class="tl-desc">${esc(t.desc)}</div>
+              <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;">
+                ${(t.chars || []).map(id => {
+                  const c = db.characters.find(x => x.id === id);
+                  return c ? `<span class="person-tag" onclick="event.stopPropagation();openCharDrawer('${esc(c.id)}')">${esc(c.name)}</span>` : "";
+                }).join("")}
+              </div>
+            </div>
+          `;
+        }).join("")}
+      </div>
+    `;
+    return;
+  }
+
+  renderSnakeRouteMap(wrap, list);
+}
+
+function getStopCardMetrics(stopId, baseCardW) {
+  const scale = (db.stopCardScales && typeof db.stopCardScales[stopId] === "number")
+    ? Math.min(2.0, Math.max(0.65, Math.round(db.stopCardScales[stopId] * 100) / 100))
+    : 1;
+  const width = Math.round(baseCardW * scale);
+  return { scale, width };
+}
+
+function renderSnakeRouteMap(wrap, list) {
+  if (!wrap || !list || !list.length) return;
+  const availW = Math.max(320, wrap.clientWidth - 36);
+  const baseCardW = availW < 420 ? 184 : 216;
+  const targetCols = availW < 440 ? 1 : (availW < 760 ? 2 : (availW < 1040 ? 3 : 4));
+  const cols = Math.max(1, Math.min(targetCols, list.length));
+  const rows = Math.ceil(list.length / cols);
+  const gapX = 42;
+  const rArc = 52;
+
+  const metrics = list.map(t => getStopCardMetrics(t.id, baseCardW));
+
+  // 按列计算每列自身所需最大宽度（某张卡片放大时，只撑开它所在列的间距，不改变任何其他卡片的大小）
+  const colMaxW = Array(cols).fill(baseCardW * 0.7);
+  list.forEach((t, i) => {
+    const r = Math.floor(i / cols);
+    const cInRow = i % cols;
+    const colIdx = (r % 2 === 0) ? cInRow : (cols - 1 - cInRow);
+    colMaxW[colIdx] = Math.max(colMaxW[colIdx], metrics[i].width);
+  });
+
+  const leftHalf = Math.ceil(colMaxW[0] / 2);
+  const rightHalf = Math.ceil(colMaxW[cols - 1] / 2);
+  const extLeft = Math.max(36, leftHalf - rArc + 30);
+  const extRight = Math.max(36, rightHalf - rArc + 30);
+  const padLeft = Math.max(leftHalf + 28, extLeft + rArc + 24);
+  const padRight = Math.max(rightHalf + 28, extRight + rArc + 24);
+
+  const colCenters = [];
+  if (cols === 1) {
+    colCenters[0] = Math.max(160, padLeft);
+  } else {
+    colCenters[0] = padLeft;
+    for (let c = 1; c < cols; c++) {
+      colCenters[c] = colCenters[c - 1] + Math.ceil(colMaxW[c - 1] / 2) + gapX + Math.ceil(colMaxW[c] / 2);
+    }
+  }
+  const canvasW = cols === 1 ? Math.max(320, colCenters[0] * 2) : colCenters[cols - 1] + padRight;
+
+  // 第一步：按精确列中心渲染每张卡片，实测各自真实高度
+  const pts = list.map((t, i) => {
+    const r = Math.floor(i / cols);
+    const cInRow = i % cols;
+    const colIdx = (r % 2 === 0) ? cInRow : (cols - 1 - cInRow);
+    return {
+      stop: t,
+      idx: i,
+      row: r,
+      colIdx,
+      dir: (r % 2 === 0) ? 1 : -1,
+      x: colCenters[colIdx],
+      y: 220 + r * 280,
+      m: metrics[i]
+    };
+  });
+
+  const cardsHtml = pts.map(p => {
+    const t = p.stop;
+    const pct = Math.round(p.m.scale * 100);
+    const charPills = (t.chars || []).slice(0, 4).map(id => {
+      const c = db.characters.find(x => x.id === id);
+      return c ? `<span class="sc-char-pill" onclick="event.stopPropagation();openCharDrawer('${esc(c.id)}')">${esc(c.name)}</span>` : "";
+    }).join("");
+    const extraCnt = (t.chars || []).length > 4 ? `<span class="sc-char-pill">+${t.chars.length - 4}</span>` : "";
+
+    return `
+      <div class="stop-callout kind-${esc(t.kind)}" data-stop-id="${esc(t.id)}" style="left:${p.x}px;top:${p.y - 26}px;width:${p.m.width}px;--cs:${p.m.scale};" onclick="openStopModal('${esc(t.id)}')">
+        <div class="sc-top-bar">
+          <span class="sc-no">第${String(p.idx + 1).padStart(2, '0')}站 · ${esc(t.time)}</span>
+          <span class="sc-stage">${esc(t.stage)}</span>
+        </div>
+        <div class="sc-name">${esc(t.title)}</div>
+        ${t.highlight ? `<div class="sc-hl">⚡ ${esc(t.highlight)}</div>` : ''}
+        <div class="sc-chars">${charPills}${extraCnt}</div>
+        <div class="sc-card-footer" onclick="event.stopPropagation()">
+          <div class="sc-zoom-group">
+            <button class="sc-zbtn" onclick="stepSingleStopCardScale('${esc(t.id)}', -0.15)" title="缩小这张卡片">−</button>
+            <span class="sc-zpct ${pct !== 100 ? 'custom' : ''}" data-pct-sid="${esc(t.id)}" onclick="resetSingleStopCardScale('${esc(t.id)}')" title="点击恢复此卡片为 100%">${pct}%</span>
+            <button class="sc-zbtn" onclick="stepSingleStopCardScale('${esc(t.id)}', 0.15)" title="放大这张卡片">+</button>
+          </div>
+          <span class="stop-resize-handle" data-resize-sid="${esc(t.id)}" title="按住拖动自由放缩这张卡片（双击复原）"></span>
+        </div>
+      </div>
+      <div class="stop-sign-badge ${esc(t.kind)}" data-badge-id="${esc(t.id)}" style="left:${p.x}px;top:${p.y + 16}px;" onclick="openStopModal('${esc(t.id)}')">
+        ${t.kind === 'milestone' ? '🚩 ' : '📍 '}${esc(t.location)}
+      </div>
+    `;
+  }).join("");
+
+  wrap.innerHTML = `
+    <div class="route-zoom-shell" id="routeZoomShell" style="width:${(canvasW * routeScale).toFixed(1)}px;height:600px;">
+      <div class="route-canvas" id="routeCanvas" style="width:${canvasW}px;height:600px;transform:scale(${routeScale});">
+        <svg class="route-svg" id="routeSvg"></svg>
+        ${cardsHtml}
+      </div>
+    </div>
+  `;
+
+  // 第二步：测量每行最大卡片高度，重新计算每行精确 y 坐标并绘制 SVG 路线
+  const canvasEl = document.getElementById("routeCanvas");
+  const rowMaxH = Array(rows).fill(150);
+  pts.forEach(p => {
+    const el = canvasEl.querySelector(`.stop-callout[data-stop-id="${p.stop.id}"]`);
+    if (el) rowMaxH[p.row] = Math.max(rowMaxH[p.row], el.offsetHeight);
+  });
+
+  const rowY = [];
+  rowY[0] = Math.max(196, rowMaxH[0] + 46);
+  for (let r = 1; r < rows; r++) {
+    rowY[r] = rowY[r - 1] + Math.max(230, rowMaxH[r] + 94);
+  }
+  const canvasH = rowY[rows - 1] + 74;
+
+  pts.forEach(p => {
+    p.y = rowY[p.row];
+    const cardEl = canvasEl.querySelector(`.stop-callout[data-stop-id="${p.stop.id}"]`);
+    const badgeEl = canvasEl.querySelector(`.stop-sign-badge[data-badge-id="${p.stop.id}"]`);
+    if (cardEl) cardEl.style.top = (p.y - 26) + "px";
+    if (badgeEl) badgeEl.style.top = (p.y + 16) + "px";
+  });
+
+  // 拼接平滑 S 形圆角弯道 SVG Path
+  let pathD = `M ${pts[0].x},${pts[0].y}`;
+  for (let i = 1; i < pts.length; i++) {
+    const prev = pts[i - 1];
+    const curr = pts[i];
+    if (prev.row === curr.row || cols === 1) {
+      pathD += ` L ${curr.x},${curr.y}`;
+    } else {
+      const dy = curr.y - prev.y;
+      const rad = Math.min(rArc, dy / 2);
+      const sweep = (prev.dir === 1) ? 1 : 0;
+      const extSide = (prev.dir === 1) ? extRight : extLeft;
+      const turnX = prev.x + prev.dir * extSide;
+      const edgeX = turnX + prev.dir * rad;
+      pathD += ` L ${turnX},${prev.y} A ${rad},${rad} 0 0,${sweep} ${edgeX},${prev.y + rad} L ${edgeX},${curr.y - rad} A ${rad},${rad} 0 0,${sweep} ${turnX},${curr.y} L ${curr.x},${curr.y}`;
+    }
+  }
+
+  const arrowsSvg = [];
+  for (let i = 0; i < pts.length - 1; i++) {
+    const a = pts[i], b = pts[i + 1];
+    if (a.row === b.row) {
+      const mx = (a.x + b.x) / 2;
+      const my = a.y;
+      const d = a.dir === 1 ? `M ${mx-5},${my-5} L ${mx+4},${my} L ${mx-5},${my+5}` : `M ${mx+5},${my-5} L ${mx-4},${my} L ${mx+5},${my+5}`;
+      arrowsSvg.push(`<path d="${d}" fill="none" stroke="var(--bg-card)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>`);
+    }
+  }
+
+  const nodesSvg = pts.map(p => {
+    const sk = STOP_KINDS[p.stop.kind] || STOP_KINDS.reality;
+    const isMile = p.stop.kind === "milestone";
+    const rOuter = isMile ? 13 : 9;
+    const rInner = isMile ? 6 : 4;
+    return `
+      <line x1="${p.x}" y1="${p.y - rOuter}" x2="${p.x}" y2="${p.y - 26}" stroke="${sk.color}" stroke-width="1.8" stroke-dasharray="3 2"/>
+      <circle cx="${p.x}" cy="${p.y}" r="${rOuter}" fill="var(--bg-card)" stroke="${sk.color}" stroke-width="${isMile ? 3.5 : 2.6}"/>
+      <circle cx="${p.x}" cy="${p.y}" r="${rInner}" fill="${sk.color}"/>
+    `;
+  }).join("");
+
+  const svgEl = document.getElementById("routeSvg");
+  svgEl.setAttribute("viewBox", `0 0 ${canvasW} ${canvasH}`);
+  svgEl.innerHTML = `
+    <path d="${pathD}" fill="none" stroke="var(--border-strong)" stroke-width="14" stroke-linecap="round" stroke-linejoin="round" opacity="0.32"/>
+    <path d="${pathD}" fill="none" stroke="var(--primary)" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" opacity="0.88"/>
+    <path d="${pathD}" fill="none" stroke="var(--bg-card)" stroke-width="1.5" stroke-dasharray="6 8" stroke-linecap="round" opacity="0.7"/>
+    ${arrowsSvg.join("")}
+    ${nodesSvg}
+  `;
+
+  canvasEl.style.height = canvasH + "px";
+  lastRouteCanvasSize = { w: canvasW, h: canvasH };
+  applyRouteScale();
+  bindRouteZoomEvents(wrap);
+  bindStopCardResize(wrap, baseCardW);
+}
+
+function setSingleStopCardScale(stopId, val) {
+  const next = Math.min(2.0, Math.max(0.65, Math.round(val * 100) / 100));
+  db.stopCardScales = db.stopCardScales || {};
+  if (Math.abs(next - 1) < 0.01) delete db.stopCardScales[stopId];
+  else db.stopCardScales[stopId] = next;
+  saveDB();
+  const wrap = document.getElementById("routeBodyWrap");
+  if (wrap && routeViewMode === "map") renderSnakeRouteMap(wrap, lastRouteFilteredList);
+}
+
+function stepSingleStopCardScale(stopId, delta) {
+  const cur = (db.stopCardScales && typeof db.stopCardScales[stopId] === "number") ? db.stopCardScales[stopId] : 1;
+  setSingleStopCardScale(stopId, cur + delta);
+}
+
+function resetSingleStopCardScale(stopId) {
+  if (!db.stopCardScales || !db.stopCardScales[stopId]) return;
+  delete db.stopCardScales[stopId];
+  saveDB();
+  const wrap = document.getElementById("routeBodyWrap");
+  if (wrap && routeViewMode === "map") renderSnakeRouteMap(wrap, lastRouteFilteredList);
+  showToast("已将该站牌卡片恢复为 100%");
+}
+
+function resetAllStopCardScales() {
+  db.stopCardScales = {};
+  saveDB();
+  const wrap = document.getElementById("routeBodyWrap");
+  if (wrap && routeViewMode === "map") renderSnakeRouteMap(wrap, lastRouteFilteredList);
+  showToast("已将所有站牌卡片恢复为 100%");
+}
+
+function bindStopCardResize(wrap, baseCardW) {
+  if (!wrap) return;
+  wrap.querySelectorAll(".stop-resize-handle").forEach(handle => {
+    handle.onclick = e => e.stopPropagation();
+    handle.ondblclick = e => {
+      e.stopPropagation();
+      resetSingleStopCardScale(handle.dataset.resizeSid);
+    };
+    handle.onpointerdown = e => {
+      e.stopPropagation();
+      e.preventDefault();
+      const sid = handle.dataset.resizeSid;
+      const cardEl = handle.closest(".stop-callout");
+      if (!cardEl) return;
+      const pctEl = cardEl.querySelector(`.sc-zpct[data-pct-sid="${sid}"]`);
+      handle.setPointerCapture(e.pointerId);
+      cardEl.classList.add("resizing");
+      const startX = e.clientX;
+      const startY = e.clientY;
+      const startScale = (db.stopCardScales && typeof db.stopCardScales[sid] === "number") ? db.stopCardScales[sid] : 1;
+
+      const onMove = ev => {
+        const dx = (ev.clientX - startX) / routeScale;
+        const dy = (ev.clientY - startY) / routeScale;
+        const delta = dx * 0.85 + dy * 0.45;
+        const nextScale = Math.min(2.0, Math.max(0.65, Math.round((startScale + delta / Math.max(120, baseCardW)) * 100) / 100));
+        db.stopCardScales = db.stopCardScales || {};
+        db.stopCardScales[sid] = nextScale;
+        cardEl.style.width = Math.round(baseCardW * nextScale) + "px";
+        cardEl.style.setProperty("--cs", nextScale);
+        if (pctEl) {
+          const pct = Math.round(nextScale * 100);
+          pctEl.textContent = pct + "%";
+          pctEl.classList.toggle("custom", pct !== 100);
+        }
+      };
+
+      const onEnd = () => {
+        handle.removeEventListener("pointermove", onMove);
+        handle.removeEventListener("pointerup", onEnd);
+        handle.removeEventListener("pointercancel", onEnd);
+        cardEl.classList.remove("resizing");
+        saveDB();
+        renderSnakeRouteMap(wrap, lastRouteFilteredList);
+      };
+
+      handle.addEventListener("pointermove", onMove);
+      handle.addEventListener("pointerup", onEnd);
+      handle.addEventListener("pointercancel", onEnd);
+    };
+  });
+}
+
+function applyRouteScale() {
+  const shell = document.getElementById("routeZoomShell");
+  const canvas = document.getElementById("routeCanvas");
+  const btn = document.getElementById("routeScaleBtn");
+  if (shell) {
+    shell.style.width = (lastRouteCanvasSize.w * routeScale).toFixed(1) + "px";
+    shell.style.height = (lastRouteCanvasSize.h * routeScale).toFixed(1) + "px";
+  }
+  if (canvas) canvas.style.transform = `scale(${routeScale})`;
+  if (btn) btn.textContent = Math.round(routeScale * 100) + "%";
+}
+
+function setRouteScale(val) {
+  routeScale = Math.min(2.0, Math.max(0.35, Math.round(val * 100) / 100));
+  applyRouteScale();
+}
+
+function zoomRoute(delta) {
+  setRouteScale(routeScale + delta);
+}
+
+function fitRouteToWidth() {
+  const wrap = document.getElementById("routeBodyWrap");
+  if (!wrap || !lastRouteCanvasSize.w) return;
+  const avail = Math.max(260, wrap.clientWidth - 40);
+  setRouteScale(Math.min(1.2, avail / lastRouteCanvasSize.w));
+}
+
+function bindRouteZoomEvents(wrap) {
+  if (!wrap) return;
+  wrap.onwheel = e => {
+    if (e.ctrlKey || e.metaKey || e.shiftKey) {
+      e.preventDefault();
+      zoomRoute(e.deltaY < 0 ? 0.1 : -0.1);
+    }
+  };
+  let pinchDist = 0, startScale = 1;
+  wrap.ontouchstart = e => {
+    if (e.touches.length === 2) {
+      pinchDist = Math.hypot(
+        e.touches[0].clientX - e.touches[1].clientX,
+        e.touches[0].clientY - e.touches[1].clientY
+      );
+      startScale = routeScale;
+    }
+  };
+  wrap.ontouchmove = e => {
+    if (e.touches.length === 2 && pinchDist > 0) {
+      e.preventDefault();
+      const d = Math.hypot(
+        e.touches[0].clientX - e.touches[1].clientX,
+        e.touches[0].clientY - e.touches[1].clientY
+      );
+      setRouteScale(startScale * (d / pinchDist));
+    }
+  };
+  wrap.ontouchend = () => { pinchDist = 0; };
+}
+
+function openStopModal(editId = null) {
+  const list = db.timeline || [];
+  const idx = editId ? list.findIndex(x => x.id === editId) : -1;
+  const isEdit = idx >= 0;
+  const t = isEdit ? normalizeStop(list[idx], idx) : {
+    time: "2026年春", title: "", location: "成都", kind: "mystery",
+    stage: "大纲已定", highlight: "", desc: "", chars: []
+  };
+
+  const charOpts = db.characters.map(c =>
+    `<option value="${esc(c.id)}" ${(t.chars || []).includes(c.id) ? 'selected' : ''}>${esc(c.name)} (${esc(c.role.slice(0, 8))})</option>`
+  ).join("");
+
+  openModalHTML(`
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+      <h3 style="font-size:16px;">${isEdit ? `🚌 编辑第 ${idx + 1} 站主线事件` : '🚌 新增主线站牌'}</h3>
+      <button class="btn btn-sm" onclick="closeModal()">✕</button>
+    </div>
+    <div class="form-row">
+      <div class="form-group" style="margin:0;"><label>事件标题 *</label><input id="st_title" class="form-input" placeholder="如：二环停运站牌夜探" value="${esc(t.title)}"></div>
+      <div class="form-group" style="margin:0;"><label>时间 / 卷次</label><input id="st_time" class="form-input" placeholder="如：2026年4月 · 卷二" value="${esc(t.time)}"></div>
+    </div>
+    <div class="form-row" style="grid-template-columns:1fr 1fr 1fr;">
+      <div class="form-group" style="margin:0;"><label>站点性质</label>
+        <select id="st_kind" class="form-select">
+          ${Object.entries(STOP_KINDS).map(([k, v]) => `<option value="${k}" ${t.kind===k?'selected':''}>${v.icon} ${v.label}</option>`).join("")}
+        </select>
+      </div>
+      <div class="form-group" style="margin:0;"><label>写作进度</label>
+        <select id="st_stage" class="form-select">
+          ${["已写完", "已定背景", "大纲已定", "待填伏笔"].map(s => `<option value="${s}" ${t.stage===s?'selected':''}>${s}</option>`).join("")}
+        </select>
+      </div>
+      <div class="form-group" style="margin:0;"><label>📍 发生地点</label><input id="st_loc" class="form-input" value="${esc(t.location)}"></div>
+    </div>
+    <div class="form-group"><label>⚡ 一句话重大转折 / 高亮标注（直接印在站牌上）</label>
+      <input id="st_hl" class="form-input" placeholder="如：古玉佩首次发烫预警 / 男女主感情质变" value="${esc(t.highlight)}">
+    </div>
+    <div class="form-group"><label>详细剧情细纲与伏笔备注</label>
+      <textarea id="st_desc" class="form-textarea" placeholder="记录本阶段的关键冲突、伏笔埋设或回收...">${esc(t.desc)}</textarea>
+    </div>
+    <div class="form-group"><label>👥 涉及核心人物（可按住 Ctrl/Command 多选）</label>
+      <select id="st_chars" class="form-select" multiple style="height:105px;">${charOpts}</select>
+    </div>
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-top:14px;">
+      <div style="display:flex;gap:6px;">
+        ${isEdit ? `<button class="btn btn-sm" onclick="moveStop(${idx}, -1)" ${idx===0?'disabled':''}>← 前移一站</button>` : ''}
+        ${isEdit ? `<button class="btn btn-sm" onclick="moveStop(${idx}, 1)" ${idx===list.length-1?'disabled':''}>后移一站 →</button>` : ''}
+        ${isEdit ? `<button class="btn btn-sm" style="color:var(--love);border-color:var(--love);" onclick="deleteStop('${esc(t.id)}')">删除</button>` : ''}
+      </div>
+      <div style="display:flex;gap:8px;">
+        <button class="btn" onclick="closeModal()">取消</button>
+        <button class="btn btn-primary" onclick="saveStopModal('${isEdit ? esc(t.id) : ''}')">保存站牌</button>
+      </div>
+    </div>
+  `);
+}
+
+function saveStopModal(editId) {
+  const title = document.getElementById("st_title").value.trim();
+  if (!title) { showToast("请填写站牌标题"); return; }
+  const payload = {
+    title,
+    time: document.getElementById("st_time").value.trim() || "待定",
+    kind: document.getElementById("st_kind").value,
+    stage: document.getElementById("st_stage").value,
+    location: document.getElementById("st_loc").value.trim() || "成都",
+    highlight: document.getElementById("st_hl").value.trim(),
+    desc: document.getElementById("st_desc").value.trim(),
+    chars: Array.from(document.getElementById("st_chars").selectedOptions).map(o => o.value)
+  };
+  db.timeline = db.timeline || [];
+  if (editId) {
+    const item = db.timeline.find(x => x.id === editId);
+    if (item) Object.assign(item, payload);
+  } else {
+    db.timeline.push({ id: "tl_" + Date.now(), ...payload });
+  }
+  saveDB(); closeModal(); renderAll(); showToast("主线站牌已保存");
+}
+
+function moveStop(idx, delta) {
+  const arr = db.timeline || [];
+  const target = idx + delta;
+  if (target < 0 || target >= arr.length) return;
+  [arr[idx], arr[target]] = [arr[target], arr[idx]];
+  saveDB(); closeModal(); renderAll(); showToast("已调整站牌顺序");
+}
+
+function deleteStop(id) {
+  db.timeline = (db.timeline || []).filter(x => x.id !== id);
+  saveDB(); closeModal(); renderAll(); showToast("已删除该站牌");
+}
+
+/* =========================================================================
+   九、 右侧人物完整档案抽屉
+   ========================================================================= */
+function openCharDrawer(charId) {
+  const c = db.characters.find(x => x.id === charId);
+  if (!c) return;
+  const circles = getAllCircles();
+  const rels = getAllRelations().filter(r => r.from === charId || r.to === charId);
+
+  document.getElementById("drawerBody").innerHTML = `
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;">
+      <div style="display:flex;align-items:center;gap:12px;">
+        <div class="dc-av serif" style="width:48px;height:48px;font-size:20px;background:${esc(c.color || '#14594e')}">${esc(c.name[0])}</div>
+        <div>
+          <div style="font-size:19px;font-weight:900;display:flex;align-items:center;gap:8px;">
+            <span>${esc(c.name)}</span>
+            <span class="st-pill st-${esc(c.status)}">${esc(c.status)}</span>
+          </div>
+          <div style="font-size:12px;color:var(--text-muted);margin-top:2px;">${esc(circles[c.zone]?.name || c.zone)} · ${esc(c.nick || '')}</div>
+        </div>
+      </div>
+      <button class="btn btn-sm" onclick="closeDrawer()">✕</button>
+    </div>
+
+    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;background:var(--bg-page);padding:10px;border-radius:10px;text-align:center;">
+      <div><div style="font-size:11px;color:var(--text-muted);">年龄</div><div style="font-weight:800;">${c.age}岁</div></div>
+      <div><div style="font-size:11px;color:var(--text-muted);">身高</div><div style="font-weight:800;">${c.height}cm</div></div>
+      <div><div style="font-size:11px;color:var(--text-muted);">体重</div><div style="font-weight:800;">${c.weightKg}kg</div></div>
+      <div><div style="font-size:11px;color:var(--text-muted);">籍贯</div><div style="font-weight:800;">${esc(c.origin)}</div></div>
+    </div>
+
+    <div>
+      <div style="font-size:11.5px;font-weight:800;color:var(--text-muted);margin-bottom:4px;">明面身份</div>
+      <div class="dc-role">${esc(c.role)}</div>
+    </div>
+
+    ${c.residence ? `
+    <div>
+      <div style="font-size:11.5px;font-weight:800;color:var(--text-muted);margin-bottom:4px;">居住小区 / 空间状态</div>
+      <div style="font-size:12.5px;color:var(--text-main);background:var(--bg-page);padding:6px 9px;border-radius:7px;">🏠 ${esc(c.residence)}</div>
+    </div>` : ''}
+
+    <div>
+      <div style="font-size:11.5px;font-weight:800;color:var(--text-muted);margin-bottom:4px;">外貌与明面人设</div>
+      <div style="font-size:13px;color:var(--text-sec);">${esc(c.surface)}</div>
+    </div>
+
+    ${c.secret ? `
+    <div>
+      <div style="font-size:11.5px;font-weight:800;color:var(--mystery);margin-bottom:4px;">暗线底牌与隐患</div>
+      <div class="dc-secret ${(c.status==='预警'||c.status==='潜伏')?'warn':(c.status==='隐患'?'risk':'')}">${esc(c.secret)}</div>
+    </div>` : ''}
+
+    <div>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+        <span style="font-size:12px;font-weight:800;color:var(--text-muted);">直接关联关系 (${rels.length}条)</span>
+        <button class="btn btn-sm" onclick="closeDrawer();openRelModal(null,'${esc(c.id)}')">+ 加关系</button>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:8px;">
+        ${rels.length ? rels.map(r => {
+          const isFrom = r.from === charId;
+          const otherId = isFrom ? r.to : r.from;
+          const other = db.characters.find(x => x.id === otherId);
+          if (!other) return "";
+          const rt = REL_TYPES[r.type] || REL_TYPES.ally;
+          const myAtt = isFrom ? r.attAB : r.attBA;
+          const myCall = isFrom ? r.callAB : r.callBA;
+          return `
+            <div style="background:var(--bg-page);border-left:3px solid ${rt.color};border-radius:8px;padding:8px 10px;">
+              <div style="display:flex;justify-content:space-between;align-items:center;">
+                <span style="font-weight:800;cursor:pointer;color:var(--primary);" onclick="openCharDrawer('${esc(other.id)}')">➔ ${esc(other.name)}${myCall ? `（喊：${esc(myCall)}）` : ''}</span>
+                <span style="font-size:10.5px;font-weight:700;color:${rt.color}">${rt.label}</span>
+              </div>
+              <div style="font-size:12px;color:var(--text-sec);margin-top:3px;">${esc(myAtt || r.label)}</div>
+            </div>
+          `;
+        }).join("") : `<div style="font-size:12px;color:var(--text-muted);">暂无直接连线记录</div>`}
+      </div>
+    </div>
+
+    <div style="display:flex;gap:8px;margin-top:auto;padding-top:10px;border-top:1px solid var(--border);">
+      <button class="btn btn-primary" style="flex:1;" onclick="closeDrawer();openCharModal('${esc(c.id)}')">✎ 编辑人物档案</button>
+      <button class="btn" onclick="closeDrawer();focusedCharId='${esc(c.id)}';switchTab('graph')">在图谱中聚焦</button>
+    </div>
+  `;
+  document.getElementById("drawerMask").classList.add("open");
+}
+
+function closeDrawer() {
+  document.getElementById("drawerMask").classList.remove("open");
+}
+
+/* =========================================================================
+   十、 新增 / 编辑弹窗（人物、双人舱、跨区关系、秘密知情差）
+   ========================================================================= */
+function openModalHTML(html) {
+  document.getElementById("modalBox").innerHTML = html;
+  document.getElementById("modalMask").classList.add("open");
+}
+function closeModal() { document.getElementById("modalMask").classList.remove("open"); }
+
+function openCharModal(editId = null) {
+  const isEdit = !!editId;
+  const c = isEdit ? db.characters.find(x => x.id === editId) : {
+    name: "", nick: "", zone: activeCircle !== "ALL" ? activeCircle : "extra_pool",
+    age: 28, height: 175, weightKg: 60, origin: "四川成都", status: "活跃", color: "#14594e",
+    role: "", surface: "", secret: ""
+  };
+  if (!c) return;
+  const circles = getAllCircles();
+  delete circles.ALL;
+
+  openModalHTML(`
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+      <h3 style="font-size:16px;">${isEdit ? `✎ 编辑人物：${esc(c.name)}` : '👤 新增人物到词典'}</h3>
+      <button class="btn btn-sm" onclick="closeModal()">✕</button>
+    </div>
+    <div class="form-row">
+      <div class="form-group" style="margin:0;"><label>姓名 *</label><input id="cm_name" class="form-input" value="${esc(c.name)}"></div>
+      <div class="form-group" style="margin:0;"><label>外号 / 艺名</label><input id="cm_nick" class="form-input" value="${esc(c.nick || '')}"></div>
+    </div>
+    <div class="form-row">
+      <div class="form-group" style="margin:0;"><label>所属圈层</label>
+        <select id="cm_zone" class="form-select" onchange="document.getElementById('cm_nzWrap').style.display=this.value==='__NEW__'?'block':'none'">
+          ${Object.entries(circles).map(([k, v]) => `<option value="${esc(k)}" ${c.zone === k ? 'selected' : ''}>${esc(v.name)}</option>`).join("")}
+          <option value="__NEW__">+ 新建自定义圈层...</option>
+        </select>
+      </div>
+      <div class="form-group" style="margin:0;"><label>状态 & 头像色</label>
+        <div style="display:flex;gap:6px;">
+          <select id="cm_status" class="form-select" style="flex:1;">
+            ${["活跃", "隐患", "预警", "潜伏", "待登场"].map(s => `<option value="${s}" ${c.status === s ? 'selected' : ''}>${s}</option>`).join("")}
+          </select>
+          <input id="cm_color" type="color" value="${esc(c.color || '#14594e')}" style="width:38px;height:34px;border:1px solid var(--border);border-radius:6px;background:transparent;cursor:pointer;">
+        </div>
+      </div>
+    </div>
+    <div class="form-group" id="cm_nzWrap" style="display:none;background:var(--primary-soft);padding:8px;border-radius:8px;">
+      <label style="color:var(--primary);">新圈层名称</label>
+      <input id="cm_nzName" class="form-input" placeholder="如：蓉光传媒旧账圈">
+    </div>
+    <div class="form-row" style="grid-template-columns:1fr 1fr 1fr 1fr;">
+      <div class="form-group" style="margin:0;"><label>年龄</label><input id="cm_age" type="number" class="form-input" value="${c.age || 28}"></div>
+      <div class="form-group" style="margin:0;"><label>身高(cm)</label><input id="cm_height" type="number" class="form-input" value="${c.height || 175}"></div>
+      <div class="form-group" style="margin:0;"><label>体重(kg)</label><input id="cm_weight" type="number" step="0.5" class="form-input" value="${c.weightKg || 60}"></div>
+      <div class="form-group" style="margin:0;"><label>籍贯</label><input id="cm_origin" class="form-input" value="${esc(c.origin || '')}"></div>
+    </div>
+    <div class="form-group"><label>明面职业与身份</label><input id="cm_role" class="form-input" value="${esc(c.role || '')}"></div>
+    <div class="form-group"><label>居住小区 / 空间状态</label><input id="cm_residence" class="form-input" placeholder="如：高新·金融城东天誉江畔" value="${esc(c.residence || '')}"></div>
+    <div class="form-group"><label>外貌与明面人设</label><textarea id="cm_surface" class="form-textarea">${esc(c.surface || '')}</textarea></div>
+    <div class="form-group"><label style="color:var(--mystery);">暗线底牌 / 隐患钩子</label><textarea id="cm_secret" class="form-textarea">${esc(c.secret || '')}</textarea></div>
+    <div style="display:flex;justify-content:space-between;margin-top:14px;">
+      ${isEdit ? `<button class="btn" style="color:var(--love);border-color:var(--love);" onclick="deleteChar('${esc(c.id)}')">删除角色</button>` : '<span></span>'}
+      <div style="display:flex;gap:8px;">
+        <button class="btn" onclick="closeModal()">取消</button>
+        <button class="btn btn-primary" onclick="saveCharModal('${isEdit ? esc(c.id) : ''}')">保存</button>
+      </div>
+    </div>
+  `);
+}
+
+function saveCharModal(editId) {
+  const name = document.getElementById("cm_name").value.trim();
+  if (!name) { showToast("请填写姓名"); return; }
+  let zone = document.getElementById("cm_zone").value;
+  if (zone === "__NEW__") {
+    const nz = document.getElementById("cm_nzName").value.trim() || "新圈层";
+    zone = "zone_custom_" + Date.now();
+    db.customZones = db.customZones || {};
+    db.customZones[zone] = { name: nz, desc: `${nz} 人物与关系图谱。` };
+  }
+  const payload = {
+    name, zone,
+    nick: document.getElementById("cm_nick").value.trim(),
+    status: document.getElementById("cm_status").value,
+    color: document.getElementById("cm_color").value,
+    age: parseInt(document.getElementById("cm_age").value, 10) || 28,
+    height: parseFloat(document.getElementById("cm_height").value) || 175,
+    weightKg: parseFloat(document.getElementById("cm_weight").value) || 60,
+    origin: document.getElementById("cm_origin").value.trim(),
+    residence: document.getElementById("cm_residence").value.trim(),
+    role: document.getElementById("cm_role").value.trim() || "身份待补",
+    surface: document.getElementById("cm_surface").value.trim(),
+    secret: document.getElementById("cm_secret").value.trim()
+  };
+  if (editId) {
+    const c = db.characters.find(x => x.id === editId);
+    if (c) Object.assign(c, payload);
+  } else {
+    db.characters.push({ id: "c_custom_" + Date.now(), ...payload });
+  }
+  saveDB(); closeModal(); renderAll(); showToast(`已保存【${name}】`);
+}
+
+function deleteChar(id) {
+  db.characters = db.characters.filter(x => x.id !== id);
+  db.pods = (db.pods || []).filter(p => p.a !== id && p.b !== id);
+  db.crossLinks = (db.crossLinks || []).filter(cl => cl.from !== id && cl.to !== id);
+  if (focusedCharId === id) focusedCharId = null;
+  saveDB(); closeModal(); renderAll(); showToast("已删除角色");
+}
+
+function openPodEditModal(podId) {
+  const p = (db.pods || []).find(x => x.id === podId);
+  if (!p) return;
+  const ca = db.characters.find(c => c.id === p.a);
+  const cb = db.characters.find(c => c.id === p.b);
+  openModalHTML(`
+    <h3 style="font-size:15.5px;margin-bottom:12px;">💍 编辑伴侣/对峙关系：${esc(ca?.name)} ⇄ ${esc(cb?.name)}</h3>
+    <div class="form-row">
+      <div class="form-group" style="margin:0;"><label>关系标签</label><input id="pe_tag" class="form-input" value="${esc(p.tag)}"></div>
+      <div class="form-group" style="margin:0;"><label>关系类型</label>
+        <select id="pe_type" class="form-select">${Object.entries(REL_TYPES).map(([k, v]) => `<option value="${k}" ${p.type===k?'selected':''}>${v.label}</option>`).join("")}</select>
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group" style="margin:0;"><label>${esc(ca?.name)} 称呼 ${esc(cb?.name)}</label><input id="pe_callAB" class="form-input" value="${esc(p.callAB||'')}"></div>
+      <div class="form-group" style="margin:0;"><label>${esc(cb?.name)} 称呼 ${esc(ca?.name)}</label><input id="pe_callBA" class="form-input" value="${esc(p.callBA||'')}"></div>
+    </div>
+    <div class="form-group"><label>${esc(ca?.name)} ➔ ${esc(cb?.name)} 态度</label><input id="pe_attAB" class="form-input" value="${esc(p.attAB||'')}"></div>
+    <div class="form-group"><label>${esc(cb?.name)} ➔ ${esc(ca?.name)} 态度</label><input id="pe_attBA" class="form-input" value="${esc(p.attBA||'')}"></div>
+    <div style="display:flex;justify-content:space-between;margin-top:14px;">
+      <button class="btn" style="color:var(--love);border-color:var(--love);" onclick="db.pods=db.pods.filter(x=>x.id!=='${esc(p.id)}');saveDB();closeModal();renderAll();">删除此关系</button>
+      <div style="display:flex;gap:8px;">
+        <button class="btn" onclick="closeModal()">取消</button>
+        <button class="btn btn-primary" onclick="savePodEdit('${esc(p.id)}')">保存</button>
+      </div>
+    </div>
+  `);
+}
+
+function savePodEdit(podId) {
+  const p = (db.pods || []).find(x => x.id === podId);
+  if (p) {
+    p.tag = document.getElementById("pe_tag").value.trim() || p.tag;
+    p.type = document.getElementById("pe_type").value;
+    p.callAB = document.getElementById("pe_callAB").value.trim();
+    p.callBA = document.getElementById("pe_callBA").value.trim();
+    p.attAB = document.getElementById("pe_attAB").value.trim();
+    p.attBA = document.getElementById("pe_attBA").value.trim();
+    saveDB(); renderAll();
+  }
+  closeModal(); showToast("关系已更新");
+}
+
+function openRelModal(editId = null, defaultFrom = "c_chenxu") {
+  const isEdit = !!editId;
+  const cl = isEdit ? db.crossLinks.find(x => x.id === editId) : {
+    from: defaultFrom, to: db.characters.find(c => c.id !== defaultFrom)?.id || "c_wangjingyao",
+    type: "ally", label: "", callAB: "", callBA: "", attAB: "", attBA: ""
+  };
+  if (!cl) return;
+  const opts = sel => db.characters.map(c => `<option value="${esc(c.id)}" ${c.id===sel?'selected':''}>${esc(c.name)}</option>`).join("");
+  openModalHTML(`
+    <h3 style="font-size:15.5px;margin-bottom:12px;">${isEdit ? '🔗 编辑关系连线' : '🔗 新增关系连线'}</h3>
+    <div class="form-row">
+      <div class="form-group" style="margin:0;"><label>人物 A</label><select id="rl_from" class="form-select">${opts(cl.from)}</select></div>
+      <div class="form-group" style="margin:0;"><label>人物 B</label><select id="rl_to" class="form-select">${opts(cl.to)}</select></div>
+    </div>
+    <div class="form-row">
+      <div class="form-group" style="margin:0;"><label>关系类型</label><select id="rl_type" class="form-select">${Object.entries(REL_TYPES).map(([k, v]) => `<option value="${k}" ${cl.type===k?'selected':''}>${v.label}</option>`).join("")}</select></div>
+      <div class="form-group" style="margin:0;"><label>关系核心描述 *</label><input id="rl_label" class="form-input" value="${esc(cl.label)}"></div>
+    </div>
+    <div class="form-row">
+      <div class="form-group" style="margin:0;"><label>A 称呼 B</label><input id="rl_callAB" class="form-input" value="${esc(cl.callAB||'')}"></div>
+      <div class="form-group" style="margin:0;"><label>B 称呼 A</label><input id="rl_callBA" class="form-input" value="${esc(cl.callBA||'')}"></div>
+    </div>
+    <div class="form-group"><label>A ➔ B 态度</label><input id="rl_attAB" class="form-input" value="${esc(cl.attAB||'')}"></div>
+    <div class="form-group"><label>B ➔ A 态度</label><input id="rl_attBA" class="form-input" value="${esc(cl.attBA||'')}"></div>
+    <div style="display:flex;justify-content:space-between;margin-top:14px;">
+      ${isEdit ? `<button class="btn" style="color:var(--love);border-color:var(--love);" onclick="db.crossLinks=db.crossLinks.filter(x=>x.id!=='${esc(cl.id)}');saveDB();closeModal();renderAll();">删除关系</button>` : '<span></span>'}
+      <div style="display:flex;gap:8px;">
+        <button class="btn" onclick="closeModal()">取消</button>
+        <button class="btn btn-primary" onclick="saveRelModal('${isEdit ? esc(cl.id) : ''}')">保存</button>
+      </div>
+    </div>
+  `);
+}
+
+function saveRelModal(editId) {
+  const from = document.getElementById("rl_from").value;
+  const to = document.getElementById("rl_to").value;
+  if (from === to) { showToast("请选择两个不同的人物"); return; }
+  const payload = {
+    from, to,
+    type: document.getElementById("rl_type").value,
+    label: document.getElementById("rl_label").value.trim() || "关联",
+    callAB: document.getElementById("rl_callAB").value.trim(),
+    callBA: document.getElementById("rl_callBA").value.trim(),
+    attAB: document.getElementById("rl_attAB").value.trim(),
+    attBA: document.getElementById("rl_attBA").value.trim()
+  };
+  if (editId) {
+    const cl = db.crossLinks.find(x => x.id === editId);
+    if (cl) Object.assign(cl, payload);
+  } else {
+    db.crossLinks.unshift({ id: "cl_" + Date.now(), ...payload });
+  }
+  saveDB(); closeModal(); renderAll(); showToast("关系已保存");
+}
+
+function openSecretModal() {
+  const opts = db.characters.map(c => `<option value="${esc(c.id)}">${esc(c.name)}</option>`).join("");
+  openModalHTML(`
+    <h3 style="font-size:15.5px;margin-bottom:12px;">👁 新增秘密 / 信息差</h3>
+    <div class="form-row">
+      <div class="form-group" style="margin:0;"><label>秘密标题 *</label><input id="sm_title" class="form-input" placeholder="如：某人隐瞒的真实身份"></div>
+      <div class="form-group" style="margin:0;"><label>风险等级</label><input id="sm_level" class="form-input" value="高危"></div>
+    </div>
+    <div class="form-group"><label>详情说明</label><textarea id="sm_desc" class="form-textarea"></textarea></div>
+    <div class="form-row">
+      <div class="form-group" style="margin:0;"><label>知情者（可多选，按住Ctrl/Command）</label><select id="sm_know" class="form-select" multiple style="height:90px;">${opts}</select></div>
+      <div class="form-group" style="margin:0;"><label>被瞒者（可多选）</label><select id="sm_blind" class="form-select" multiple style="height:90px;">${opts}</select></div>
+    </div>
+    <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:12px;">
+      <button class="btn" onclick="closeModal()">取消</button>
+      <button class="btn btn-primary" onclick="saveSecretModal()">保存</button>
+    </div>
+  `);
+}
+
+function saveSecretModal() {
+  const title = document.getElementById("sm_title").value.trim();
+  if (!title) { showToast("请填写秘密标题"); return; }
+  const knowers = Array.from(document.getElementById("sm_know").selectedOptions).map(o => o.value);
+  const blind = Array.from(document.getElementById("sm_blind").selectedOptions).map(o => o.value);
+  db.secrets = db.secrets || [];
+  db.secrets.unshift({
+    id: "sec_" + Date.now(), title,
+    level: document.getElementById("sm_level").value.trim() || "隐患",
+    desc: document.getElementById("sm_desc").value.trim(),
+    knowers, blind
+  });
+  saveDB(); closeModal(); renderAll(); showToast("已新增秘密知情差");
+}
+
+function exportData() {
+  const blob = new Blob([JSON.stringify(db, null, 2)], { type: "application/json" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "《三十岁这年，成都出现了不存在的站牌》人物详览Atlas备份.json";
+  a.click();
+}
+
+function importData(e) {
+  const f = e.target.files[0]; if (!f) return;
+  const r = new FileReader();
+  r.onload = ev => {
+    try {
+      const p = JSON.parse(ev.target.result);
+      if (Array.isArray(p.characters)) {
+        db = {
+          customZones: p.customZones || {},
+          nodePos: p.nodePos || {},
+          stopCardScales: p.stopCardScales || {},
+          secrets: p.secrets || JSON.parse(JSON.stringify(DEFAULT_SECRETS)),
+          timeline: p.timeline || JSON.parse(JSON.stringify(DEFAULT_TIMELINE)),
+          characters: p.characters,
+          pods: p.pods || [],
+          crossLinks: p.crossLinks || []
+        };
+        saveDB(); renderAll(); showToast("备份导入成功");
+      }
+    } catch { showToast("JSON 格式有误"); }
+  };
+  r.readAsText(f);
+}
+
+window.addEventListener("resize", () => {
+  if (activeTab === "timeline" && routeViewMode === "map") renderMainView();
+});
+
+window.addEventListener("DOMContentLoaded", () => {
+  renderAll();
+  setTimeout(fitGraph, 40);
+});
+</script>
+</body>
+</html>
