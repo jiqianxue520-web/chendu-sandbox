@@ -1,0 +1,1635 @@
+{
+  "version": 1,
+  "exportedAt": 1796078897698,
+  "book": {
+    "id": "book_chengdu_28",
+    "title": "《三十岁这年，成都出现了不存在的站牌》",
+    "author": "鱼鱼",
+    "genre": "都市异闻",
+    "synopsis": "成都，三十岁这年，出现了不存在的站牌。人物与关系来自人物档案 Pro（28 人），地点与鬼域来自成都沙盘与织网。",
+    "cover_color": "#8C3B2B",
+    "daily_goal": 2000,
+    "created_at": 1796078897698,
+    "updated_at": 1796078897698
+  },
+  "volumes": [
+    {
+      "id": "vol_import_01",
+      "title": "第一卷",
+      "sort_order": 0,
+      "created_at": 1796078897698
+    }
+  ],
+  "chapters": [
+    {
+      "id": "ch_import_anchor",
+      "volume_id": "vol_import_01",
+      "title": "第一章（待写）",
+      "content_html": "",
+      "content_text": "",
+      "word_count": 0,
+      "outline": "导入占位章节：28 个人物与关系默认从本章开始生效。直接在这里写第一章，或新建章节后在人物页调整起始章。",
+      "status": "writing",
+      "sort_order": 0,
+      "key_character_ids": [],
+      "created_at": 1796078897698,
+      "updated_at": 1796078897698
+    }
+  ],
+  "characters": [
+    {
+      "id": "seed_c01",
+      "name": "陈序",
+      "aliases": [],
+      "role": "protagonist",
+      "summary": "【核心双主角】 · 30岁(1996年生) · 湖南衡阳 · 艺琳园创全职摄影师（隐形身家约2亿人民币）\n贴身古玉佩（外公叮嘱绝不能摘）；抖音名：+.✧lo-乖☆富婆养我 `°（小富婆）；微信名：单身¹⁰⁰年。",
+      "traits": "身高172cm",
+      "avatar_color": "#6B5B53",
+      "first_chapter_id": "ch_import_anchor"
+    },
+    {
+      "id": "seed_c02",
+      "name": "王静瑶（琳琳）",
+      "aliases": [
+        "琳琳"
+      ],
+      "role": "protagonist",
+      "summary": "【核心双主角】 · 26岁(2000年生) · 四川成都 · 艺琳园创创始人（抖音昵称:琳园长 · 全网270万粉）\n小名琳琳；2018级川外英语翻译本科；养猫；企微：柠檬团子（琳园长）；微信小号：偷一片月光 🌙 ✦。",
+      "traits": "身高178cm",
+      "avatar_color": "#6B5B53",
+      "first_chapter_id": "ch_import_anchor"
+    },
+    {
+      "id": "seed_c03",
+      "name": "何俊杰",
+      "aliases": [],
+      "role": "main",
+      "summary": "【感情线与桥梁】 · 26岁 · 四川成都 · 大厂研发工程师（电子科大计算机硕士 · 年薪40万+）",
+      "traits": "身高181cm",
+      "avatar_color": "#6B5B53",
+      "first_chapter_id": "ch_import_anchor"
+    },
+    {
+      "id": "seed_c04",
+      "name": "唐雨桐",
+      "aliases": [],
+      "role": "main",
+      "summary": "【感情线与桥梁】 · 26岁 · 四川成都 · 互联网新闻编辑（川大新闻传播毕业 · 年薪16万）\n2025年嫁给廖思源。",
+      "traits": "身高163cm",
+      "avatar_color": "#6B5B53",
+      "first_chapter_id": "ch_import_anchor"
+    },
+    {
+      "id": "seed_c05",
+      "name": "周明凯",
+      "aliases": [],
+      "role": "main",
+      "summary": "【感情线与桥梁】 · 32岁 · 成都高管 · 创业公司高管（表面年薪70万+大量原始股权）\n2024年与赵婧雯结婚。",
+      "traits": "身高176cm",
+      "avatar_color": "#6B5B53",
+      "first_chapter_id": "ch_import_anchor"
+    },
+    {
+      "id": "seed_c06",
+      "name": "孟津",
+      "aliases": [],
+      "role": "main",
+      "summary": "【感情线与桥梁】 · 30岁 · 土木/地产 · 房产销售经理（头部房企曾40万/年，现20多万/年）\n公文包常备胃药与润喉糖；2023年左右与宋佳妮结婚买房。",
+      "traits": "身高178cm",
+      "avatar_color": "#6B5B53",
+      "first_chapter_id": "ch_import_anchor"
+    },
+    {
+      "id": "seed_c07",
+      "name": "万家明",
+      "aliases": [],
+      "role": "main",
+      "summary": "【川大男生宿舍】 · 30岁 · 江西南昌 · 成都大厂研发（成电计算机硕士 · 50万→40万→35万）",
+      "traits": "身高177cm",
+      "avatar_color": "#6B5B53",
+      "first_chapter_id": "ch_import_anchor"
+    },
+    {
+      "id": "seed_c08",
+      "name": "杨硕",
+      "aliases": [],
+      "role": "main",
+      "summary": "【川大男生宿舍】 · 30岁 · 陕西西安 · 大厂研发（成电电子信息硕士 · 40万跌至30万，裁员边缘）",
+      "traits": "身高174cm",
+      "avatar_color": "#6B5B53",
+      "first_chapter_id": "ch_import_anchor"
+    },
+    {
+      "id": "seed_c09",
+      "name": "廖思源",
+      "aliases": [],
+      "role": "main",
+      "summary": "【川大男生宿舍】 · 30岁 · 四川成都土著 · 成都市电网工程师（成电电气硕士 · 稳定30万/年）",
+      "traits": "身高180cm",
+      "avatar_color": "#6B5B53",
+      "first_chapter_id": "ch_import_anchor"
+    },
+    {
+      "id": "seed_c10",
+      "name": "赵婧雯",
+      "aliases": [],
+      "role": "main",
+      "summary": "【英语系四金花】 · 30岁 · 四川成都 · 成都中学英语老师（约18万/年）",
+      "traits": "身高172cm",
+      "avatar_color": "#6B5B53",
+      "first_chapter_id": "ch_import_anchor"
+    },
+    {
+      "id": "seed_c11",
+      "name": "林舒婷",
+      "aliases": [],
+      "role": "main",
+      "summary": "【英语系四金花】 · 30岁 · 广东广州 · 成都中学英语老师（约18万/年）",
+      "traits": "身高168cm",
+      "avatar_color": "#6B5B53",
+      "first_chapter_id": "ch_import_anchor"
+    },
+    {
+      "id": "seed_c12",
+      "name": "宋佳妮",
+      "aliases": [],
+      "role": "main",
+      "summary": "【英语系四金花】 · 30岁 · 湖北 · 专职自由译员（约16万/年，已婚/孟津）\n体重48.5kg（97斤）。",
+      "traits": "身高165cm",
+      "avatar_color": "#6B5B53",
+      "first_chapter_id": "ch_import_anchor"
+    },
+    {
+      "id": "seed_c13",
+      "name": "袁晓婷",
+      "aliases": [],
+      "role": "main",
+      "summary": "【英语系四金花】 · 30岁 · 重庆 · 互联网运营（约14万/年，已婚/杨硕）",
+      "traits": "身高166cm",
+      "avatar_color": "#6B5B53",
+      "first_chapter_id": "ch_import_anchor"
+    },
+    {
+      "id": "seed_c14",
+      "name": "苏晚晴（玖黎）",
+      "aliases": [
+        "玖黎"
+      ],
+      "role": "main",
+      "summary": "【“琳园go”女团】 · 23岁 · 签约模特 / C位竞争者（对外：玖黎）\n对外艺名：玖黎。",
+      "traits": "身高179cm",
+      "avatar_color": "#6B5B53",
+      "first_chapter_id": "ch_import_anchor"
+    },
+    {
+      "id": "seed_c15",
+      "name": "沈书意（uu）",
+      "aliases": [
+        "uu"
+      ],
+      "role": "main",
+      "summary": "【“琳园go”女团】 · 22岁 · 江南 · 国风非遗定位主推模特（对外：uu）\n对外艺名：uu。",
+      "traits": "身高177cm",
+      "avatar_color": "#6B5B53",
+      "first_chapter_id": "ch_import_anchor"
+    },
+    {
+      "id": "seed_c16",
+      "name": "谢可欣（辰辰）",
+      "aliases": [
+        "辰辰"
+      ],
+      "role": "main",
+      "summary": "【“琳园go”女团】 · 21岁 · 川渝本地 · 直播间气氛担当 / 团综活宝（对外：辰辰）\n对外艺名：辰辰。",
+      "traits": "身高176cm",
+      "avatar_color": "#6B5B53",
+      "first_chapter_id": "ch_import_anchor"
+    },
+    {
+      "id": "seed_c17",
+      "name": "陆曼妮（小河豚）",
+      "aliases": [
+        "小河豚"
+      ],
+      "role": "main",
+      "summary": "【“琳园go”女团】 · 23岁 · 北方 · 高定T台与硬照模特（对外：小河豚 · 女团最高180cm）\n对外艺名：小河豚。",
+      "traits": "身高180cm",
+      "avatar_color": "#6B5B53",
+      "first_chapter_id": "ch_import_anchor"
+    },
+    {
+      "id": "seed_c18",
+      "name": "许嘉怡（小灰蝶）",
+      "aliases": [
+        "小灰蝶"
+      ],
+      "role": "main",
+      "summary": "【“琳园go”女团】 · 22岁 · 成都 · 平面与美妆带货主力（对外：小灰蝶）\n对外艺名：小灰蝶。",
+      "traits": "身高176cm",
+      "avatar_color": "#6B5B53",
+      "first_chapter_id": "ch_import_anchor"
+    },
+    {
+      "id": "seed_c19",
+      "name": "温以宁（33）",
+      "aliases": [
+        "33"
+      ],
+      "role": "main",
+      "summary": "【“琳园go”女团】 · 21岁 · 高冷挂T台模特（对外：33 · 私下宅女）\n对外艺名：33。",
+      "traits": "身高178cm",
+      "avatar_color": "#6B5B53",
+      "first_chapter_id": "ch_import_anchor"
+    },
+    {
+      "id": "seed_c20",
+      "name": "郑思琪（意义姐）",
+      "aliases": [
+        "意义姐"
+      ],
+      "role": "main",
+      "summary": "【艺琳园创团队】 · 29岁 · 金牌经纪人（蓉光旧部 · 昵称：意义姐）\n对外/昵称：意义姐。",
+      "traits": "身高165cm",
+      "avatar_color": "#6B5B53",
+      "first_chapter_id": "ch_import_anchor"
+    },
+    {
+      "id": "seed_c21",
+      "name": "罗文博（小九）",
+      "aliases": [
+        "小九"
+      ],
+      "role": "main",
+      "summary": "【艺琳园创团队】 · 28岁 · 成都本地 · 首席内容策划师（蓉光旧部 · 昵称：小九）\n对外/昵称：小九。",
+      "traits": "身高175cm",
+      "avatar_color": "#6B5B53",
+      "first_chapter_id": "ch_import_anchor"
+    },
+    {
+      "id": "seed_c22",
+      "name": "彭宇（小艺）",
+      "aliases": [
+        "小艺"
+      ],
+      "role": "main",
+      "summary": "【艺琳园创团队】 · 27岁 · 首席后期剪辑师（蓉光旧部 · 昵称：小艺）\n对外/昵称：小艺。",
+      "traits": "身高173cm",
+      "avatar_color": "#6B5B53",
+      "first_chapter_id": "ch_import_anchor"
+    },
+    {
+      "id": "seed_c23",
+      "name": "梁子轩（小轩）",
+      "aliases": [
+        "小轩"
+      ],
+      "role": "main",
+      "summary": "【艺琳园创团队】 · 24岁 · 公司首席摄影师（2024年跟随园长创业老骨干 · 昵称：小轩）\n对外/昵称：小轩；2024年跟随王静瑶创业的老骨干、公司首席摄影师。",
+      "traits": "身高178cm",
+      "avatar_color": "#6B5B53",
+      "first_chapter_id": "ch_import_anchor"
+    },
+    {
+      "id": "seed_c24",
+      "name": "方知夏（涵涵）",
+      "aliases": [
+        "涵涵"
+      ],
+      "role": "main",
+      "summary": "【艺琳园创团队】 · 26岁 · 首席化妆造型师（昵称：涵涵）\n对外/昵称：涵涵。",
+      "traits": "身高164cm",
+      "avatar_color": "#6B5B53",
+      "first_chapter_id": "ch_import_anchor"
+    },
+    {
+      "id": "seed_c25",
+      "name": "田甜（菜菜）",
+      "aliases": [
+        "菜菜"
+      ],
+      "role": "main",
+      "summary": "【艺琳园创团队】 · 22岁 · 王静瑶贴身生活与通告助理（昵称：菜菜）\n对外/昵称：菜菜。",
+      "traits": "身高160cm",
+      "avatar_color": "#6B5B53",
+      "first_chapter_id": "ch_import_anchor"
+    },
+    {
+      "id": "seed_c26",
+      "name": "夏小满",
+      "aliases": [],
+      "role": "main",
+      "summary": "【艺琳园创团队】 · 22岁 · 四川乐山 · 前台接待兼行政",
+      "traits": "身高162cm",
+      "avatar_color": "#6B5B53",
+      "first_chapter_id": "ch_import_anchor"
+    },
+    {
+      "id": "seed_c27",
+      "name": "刘梅（梅姐）",
+      "aliases": [
+        "梅姐"
+      ],
+      "role": "main",
+      "summary": "【艺琳园创团队】 · 38岁 · 公司全职会计",
+      "traits": "身高160cm",
+      "avatar_color": "#6B5B53",
+      "first_chapter_id": "ch_import_anchor"
+    },
+    {
+      "id": "seed_c28",
+      "name": "吴德明（老吴/小牛）",
+      "aliases": [
+        "老吴",
+        "小牛"
+      ],
+      "role": "main",
+      "summary": "【艺琳园创团队】 · 45岁 · 专职商务车司机（老吴 / 对外：小牛）\n日常称老吴，对外昵称：小牛。",
+      "traits": "身高174cm",
+      "avatar_color": "#6B5B53",
+      "first_chapter_id": "ch_import_anchor"
+    }
+  ],
+  "states": [],
+  "relations": [
+    {
+      "id": "rel_001",
+      "source_id": "seed_c01",
+      "target_id": "seed_c02",
+      "start_chapter_id": "ch_import_anchor",
+      "label": "美女老板",
+      "relation_type": "neutral",
+      "description": "都市关系：美女老板"
+    },
+    {
+      "id": "rel_002",
+      "source_id": "seed_c01",
+      "target_id": "seed_c10",
+      "start_chapter_id": "ch_import_anchor",
+      "label": "大学白月光",
+      "relation_type": "romance",
+      "description": "都市关系：大学白月光"
+    },
+    {
+      "id": "rel_003",
+      "source_id": "seed_c01",
+      "target_id": "seed_c23",
+      "start_chapter_id": "ch_import_anchor",
+      "label": "摄影部老骨干",
+      "relation_type": "neutral",
+      "description": "都市关系：摄影部老骨干"
+    },
+    {
+      "id": "rel_004",
+      "source_id": "seed_c01",
+      "target_id": "seed_c07",
+      "start_chapter_id": "ch_import_anchor",
+      "label": "川大室友",
+      "relation_type": "neutral",
+      "description": "都市关系：川大室友"
+    },
+    {
+      "id": "rel_005",
+      "source_id": "seed_c01",
+      "target_id": "seed_c02",
+      "start_chapter_id": "ch_import_anchor",
+      "label": "玉佩庇护",
+      "relation_type": "neutral",
+      "description": "诡异关系：玉佩庇护"
+    },
+    {
+      "id": "rel_006",
+      "source_id": "seed_c01",
+      "target_id": "seed_c09",
+      "start_chapter_id": "ch_import_anchor",
+      "label": "电网图纸支援",
+      "relation_type": "neutral",
+      "description": "诡异关系：电网图纸支援"
+    },
+    {
+      "id": "rel_007",
+      "source_id": "seed_c01",
+      "target_id": "seed_c04",
+      "start_chapter_id": "ch_import_anchor",
+      "label": "屏蔽投稿情报",
+      "relation_type": "neutral",
+      "description": "诡异关系：屏蔽投稿情报"
+    },
+    {
+      "id": "rel_008",
+      "source_id": "seed_c01",
+      "target_id": "seed_c06",
+      "start_chapter_id": "ch_import_anchor",
+      "label": "地产黑历史",
+      "relation_type": "neutral",
+      "description": "诡异关系：地产黑历史"
+    },
+    {
+      "id": "rel_009",
+      "source_id": "seed_c02",
+      "target_id": "seed_c01",
+      "start_chapter_id": "ch_import_anchor",
+      "label": "摸鱼摄影师",
+      "relation_type": "neutral",
+      "description": "都市关系：摸鱼摄影师"
+    },
+    {
+      "id": "rel_010",
+      "source_id": "seed_c02",
+      "target_id": "seed_c03",
+      "start_chapter_id": "ch_import_anchor",
+      "label": "高中相恋8年男友",
+      "relation_type": "romance",
+      "description": "都市关系：高中相恋8年男友"
+    },
+    {
+      "id": "rel_011",
+      "source_id": "seed_c02",
+      "target_id": "seed_c04",
+      "start_chapter_id": "ch_import_anchor",
+      "label": "发小闺蜜",
+      "relation_type": "neutral",
+      "description": "都市关系：发小闺蜜"
+    },
+    {
+      "id": "rel_012",
+      "source_id": "seed_c02",
+      "target_id": "seed_c20",
+      "start_chapter_id": "ch_import_anchor",
+      "label": "金牌经纪人",
+      "relation_type": "neutral",
+      "description": "都市关系：金牌经纪人"
+    },
+    {
+      "id": "rel_013",
+      "source_id": "seed_c02",
+      "target_id": "seed_c01",
+      "start_chapter_id": "ch_import_anchor",
+      "label": "玉佩庇护",
+      "relation_type": "neutral",
+      "description": "诡异关系：玉佩庇护"
+    },
+    {
+      "id": "rel_014",
+      "source_id": "seed_c02",
+      "target_id": "seed_c22",
+      "start_chapter_id": "ch_import_anchor",
+      "label": "诡异抽帧上报",
+      "relation_type": "neutral",
+      "description": "诡异关系：诡异抽帧上报"
+    },
+    {
+      "id": "rel_015",
+      "source_id": "seed_c02",
+      "target_id": "seed_c28",
+      "start_chapter_id": "ch_import_anchor",
+      "label": "夜路禁忌",
+      "relation_type": "neutral",
+      "description": "诡异关系：夜路禁忌"
+    },
+    {
+      "id": "rel_016",
+      "source_id": "seed_c02",
+      "target_id": "seed_c14",
+      "start_chapter_id": "ch_import_anchor",
+      "label": "晚宴隐患",
+      "relation_type": "neutral",
+      "description": "诡异关系：晚宴隐患"
+    },
+    {
+      "id": "rel_017",
+      "source_id": "seed_c03",
+      "target_id": "seed_c02",
+      "start_chapter_id": "ch_import_anchor",
+      "label": "高中相恋8年女友",
+      "relation_type": "romance",
+      "description": "都市关系：高中相恋8年女友"
+    },
+    {
+      "id": "rel_018",
+      "source_id": "seed_c03",
+      "target_id": "seed_c01",
+      "start_chapter_id": "ch_import_anchor",
+      "label": "假想情敌",
+      "relation_type": "neutral",
+      "description": "都市关系：假想情敌"
+    },
+    {
+      "id": "rel_019",
+      "source_id": "seed_c03",
+      "target_id": "seed_c02",
+      "start_chapter_id": "ch_import_anchor",
+      "label": "情感施压",
+      "relation_type": "neutral",
+      "description": "诡异关系：情感施压"
+    },
+    {
+      "id": "rel_020",
+      "source_id": "seed_c04",
+      "target_id": "seed_c02",
+      "start_chapter_id": "ch_import_anchor",
+      "label": "发小闺蜜",
+      "relation_type": "neutral",
+      "description": "都市关系：发小闺蜜"
+    },
+    {
+      "id": "rel_021",
+      "source_id": "seed_c04",
+      "target_id": "seed_c09",
+      "start_chapter_id": "ch_import_anchor",
+      "label": "新婚丈夫",
+      "relation_type": "neutral",
+      "description": "都市关系：新婚丈夫"
+    },
+    {
+      "id": "rel_022",
+      "source_id": "seed_c04",
+      "target_id": "seed_c01",
+      "start_chapter_id": "ch_import_anchor",
+      "label": "后台投稿汇总",
+      "relation_type": "neutral",
+      "description": "诡异关系：后台投稿汇总"
+    },
+    {
+      "id": "rel_023",
+      "source_id": "seed_c04",
+      "target_id": "seed_c09",
+      "start_chapter_id": "ch_import_anchor",
+      "label": "电网联动",
+      "relation_type": "neutral",
+      "description": "诡异关系：电网联动"
+    },
+    {
+      "id": "rel_024",
+      "source_id": "seed_c04",
+      "target_id": "seed_c02",
+      "start_chapter_id": "ch_import_anchor",
+      "label": "预警闺蜜",
+      "relation_type": "neutral",
+      "description": "诡异关系：预警闺蜜"
+    },
+    {
+      "id": "rel_025",
+      "source_id": "seed_c05",
+      "target_id": "seed_c10",
+      "start_chapter_id": "ch_import_anchor",
+      "label": "妻子",
+      "relation_type": "neutral",
+      "description": "都市关系：妻子"
+    },
+    {
+      "id": "rel_026",
+      "source_id": "seed_c05",
+      "target_id": "seed_c01",
+      "start_chapter_id": "ch_import_anchor",
+      "label": "情敌旧影",
+      "relation_type": "neutral",
+      "description": "都市关系：情敌旧影"
+    },
+    {
+      "id": "rel_027",
+      "source_id": "seed_c05",
+      "target_id": "seed_c10",
+      "start_chapter_id": "ch_import_anchor",
+      "label": "财务异常被察觉",
+      "relation_type": "neutral",
+      "description": "诡异关系：财务异常被察觉"
+    },
+    {
+      "id": "rel_028",
+      "source_id": "seed_c06",
+      "target_id": "seed_c12",
+      "start_chapter_id": "ch_import_anchor",
+      "label": "译员妻子",
+      "relation_type": "neutral",
+      "description": "都市关系：译员妻子"
+    },
+    {
+      "id": "rel_029",
+      "source_id": "seed_c06",
+      "target_id": "seed_c07",
+      "start_chapter_id": "ch_import_anchor",
+      "label": "聚会牌友",
+      "relation_type": "neutral",
+      "description": "都市关系：聚会牌友"
+    },
+    {
+      "id": "rel_030",
+      "source_id": "seed_c06",
+      "target_id": "seed_c12",
+      "start_chapter_id": "ch_import_anchor",
+      "label": "外资档案交由翻译",
+      "relation_type": "neutral",
+      "description": "诡异关系：外资档案交由翻译"
+    },
+    {
+      "id": "rel_031",
+      "source_id": "seed_c06",
+      "target_id": "seed_c01",
+      "start_chapter_id": "ch_import_anchor",
+      "label": "地产黑历史",
+      "relation_type": "neutral",
+      "description": "诡异关系：地产黑历史"
+    },
+    {
+      "id": "rel_032",
+      "source_id": "seed_c07",
+      "target_id": "seed_c11",
+      "start_chapter_id": "ch_import_anchor",
+      "label": "妻子",
+      "relation_type": "neutral",
+      "description": "都市关系：妻子"
+    },
+    {
+      "id": "rel_033",
+      "source_id": "seed_c07",
+      "target_id": "seed_c01",
+      "start_chapter_id": "ch_import_anchor",
+      "label": "室友",
+      "relation_type": "neutral",
+      "description": "都市关系：室友"
+    },
+    {
+      "id": "rel_034",
+      "source_id": "seed_c07",
+      "target_id": "seed_c08",
+      "start_chapter_id": "ch_import_anchor",
+      "label": "室友",
+      "relation_type": "neutral",
+      "description": "都市关系：室友"
+    },
+    {
+      "id": "rel_035",
+      "source_id": "seed_c07",
+      "target_id": "seed_c09",
+      "start_chapter_id": "ch_import_anchor",
+      "label": "室友",
+      "relation_type": "neutral",
+      "description": "都市关系：室友"
+    },
+    {
+      "id": "rel_036",
+      "source_id": "seed_c07",
+      "target_id": "seed_c08",
+      "start_chapter_id": "ch_import_anchor",
+      "label": "同厂职场动态",
+      "relation_type": "neutral",
+      "description": "诡异关系：同厂职场动态"
+    },
+    {
+      "id": "rel_037",
+      "source_id": "seed_c07",
+      "target_id": "seed_c01",
+      "start_chapter_id": "ch_import_anchor",
+      "label": "聚会串联",
+      "relation_type": "neutral",
+      "description": "诡异关系：聚会串联"
+    },
+    {
+      "id": "rel_038",
+      "source_id": "seed_c08",
+      "target_id": "seed_c13",
+      "start_chapter_id": "ch_import_anchor",
+      "label": "妻子",
+      "relation_type": "neutral",
+      "description": "都市关系：妻子"
+    },
+    {
+      "id": "rel_039",
+      "source_id": "seed_c08",
+      "target_id": "seed_c01",
+      "start_chapter_id": "ch_import_anchor",
+      "label": "室友",
+      "relation_type": "neutral",
+      "description": "都市关系：室友"
+    },
+    {
+      "id": "rel_040",
+      "source_id": "seed_c08",
+      "target_id": "seed_c07",
+      "start_chapter_id": "ch_import_anchor",
+      "label": "室友",
+      "relation_type": "neutral",
+      "description": "都市关系：室友"
+    },
+    {
+      "id": "rel_041",
+      "source_id": "seed_c08",
+      "target_id": "seed_c09",
+      "start_chapter_id": "ch_import_anchor",
+      "label": "室友",
+      "relation_type": "neutral",
+      "description": "都市关系：室友"
+    },
+    {
+      "id": "rel_042",
+      "source_id": "seed_c08",
+      "target_id": "seed_c13",
+      "start_chapter_id": "ch_import_anchor",
+      "label": "家庭危机共担",
+      "relation_type": "neutral",
+      "description": "诡异关系：家庭危机共担"
+    },
+    {
+      "id": "rel_043",
+      "source_id": "seed_c08",
+      "target_id": "seed_c01",
+      "start_chapter_id": "ch_import_anchor",
+      "label": "室友互助",
+      "relation_type": "neutral",
+      "description": "诡异关系：室友互助"
+    },
+    {
+      "id": "rel_044",
+      "source_id": "seed_c09",
+      "target_id": "seed_c04",
+      "start_chapter_id": "ch_import_anchor",
+      "label": "新婚妻子",
+      "relation_type": "neutral",
+      "description": "都市关系：新婚妻子"
+    },
+    {
+      "id": "rel_045",
+      "source_id": "seed_c09",
+      "target_id": "seed_c01",
+      "start_chapter_id": "ch_import_anchor",
+      "label": "室友",
+      "relation_type": "neutral",
+      "description": "都市关系：室友"
+    },
+    {
+      "id": "rel_046",
+      "source_id": "seed_c09",
+      "target_id": "seed_c08",
+      "start_chapter_id": "ch_import_anchor",
+      "label": "室友",
+      "relation_type": "neutral",
+      "description": "都市关系：室友"
+    },
+    {
+      "id": "rel_047",
+      "source_id": "seed_c09",
+      "target_id": "seed_c01",
+      "start_chapter_id": "ch_import_anchor",
+      "label": "电网图纸支援",
+      "relation_type": "neutral",
+      "description": "诡异关系：电网图纸支援"
+    },
+    {
+      "id": "rel_048",
+      "source_id": "seed_c09",
+      "target_id": "seed_c04",
+      "start_chapter_id": "ch_import_anchor",
+      "label": "后台线索互补",
+      "relation_type": "neutral",
+      "description": "诡异关系：后台线索互补"
+    },
+    {
+      "id": "rel_049",
+      "source_id": "seed_c10",
+      "target_id": "seed_c05",
+      "start_chapter_id": "ch_import_anchor",
+      "label": "丈夫",
+      "relation_type": "neutral",
+      "description": "都市关系：丈夫"
+    },
+    {
+      "id": "rel_050",
+      "source_id": "seed_c10",
+      "target_id": "seed_c01",
+      "start_chapter_id": "ch_import_anchor",
+      "label": "大学暗恋者",
+      "relation_type": "romance",
+      "description": "都市关系：大学暗恋者"
+    },
+    {
+      "id": "rel_051",
+      "source_id": "seed_c10",
+      "target_id": "seed_c11",
+      "start_chapter_id": "ch_import_anchor",
+      "label": "闺蜜",
+      "relation_type": "neutral",
+      "description": "都市关系：闺蜜"
+    },
+    {
+      "id": "rel_052",
+      "source_id": "seed_c10",
+      "target_id": "seed_c05",
+      "start_chapter_id": "ch_import_anchor",
+      "label": "察觉丈夫异常",
+      "relation_type": "neutral",
+      "description": "诡异关系：察觉丈夫异常"
+    },
+    {
+      "id": "rel_053",
+      "source_id": "seed_c10",
+      "target_id": "seed_c01",
+      "start_chapter_id": "ch_import_anchor",
+      "label": "危机求助",
+      "relation_type": "neutral",
+      "description": "诡异关系：危机求助"
+    },
+    {
+      "id": "rel_054",
+      "source_id": "seed_c11",
+      "target_id": "seed_c07",
+      "start_chapter_id": "ch_import_anchor",
+      "label": "丈夫",
+      "relation_type": "neutral",
+      "description": "都市关系：丈夫"
+    },
+    {
+      "id": "rel_055",
+      "source_id": "seed_c11",
+      "target_id": "seed_c10",
+      "start_chapter_id": "ch_import_anchor",
+      "label": "闺蜜",
+      "relation_type": "neutral",
+      "description": "都市关系：闺蜜"
+    },
+    {
+      "id": "rel_056",
+      "source_id": "seed_c11",
+      "target_id": "seed_c13",
+      "start_chapter_id": "ch_import_anchor",
+      "label": "闺蜜",
+      "relation_type": "neutral",
+      "description": "都市关系：闺蜜"
+    },
+    {
+      "id": "rel_057",
+      "source_id": "seed_c11",
+      "target_id": "seed_c01",
+      "start_chapter_id": "ch_import_anchor",
+      "label": "聚会信息枢纽",
+      "relation_type": "neutral",
+      "description": "诡异关系：聚会信息枢纽"
+    },
+    {
+      "id": "rel_058",
+      "source_id": "seed_c12",
+      "target_id": "seed_c06",
+      "start_chapter_id": "ch_import_anchor",
+      "label": "丈夫",
+      "relation_type": "neutral",
+      "description": "都市关系：丈夫"
+    },
+    {
+      "id": "rel_059",
+      "source_id": "seed_c12",
+      "target_id": "seed_c10",
+      "start_chapter_id": "ch_import_anchor",
+      "label": "闺蜜",
+      "relation_type": "neutral",
+      "description": "都市关系：闺蜜"
+    },
+    {
+      "id": "rel_060",
+      "source_id": "seed_c12",
+      "target_id": "seed_c06",
+      "start_chapter_id": "ch_import_anchor",
+      "label": "外资工程档案",
+      "relation_type": "neutral",
+      "description": "诡异关系：外资工程档案"
+    },
+    {
+      "id": "rel_061",
+      "source_id": "seed_c12",
+      "target_id": "seed_c01",
+      "start_chapter_id": "ch_import_anchor",
+      "label": "异常译文反馈",
+      "relation_type": "neutral",
+      "description": "诡异关系：异常译文反馈"
+    },
+    {
+      "id": "rel_062",
+      "source_id": "seed_c13",
+      "target_id": "seed_c08",
+      "start_chapter_id": "ch_import_anchor",
+      "label": "丈夫",
+      "relation_type": "neutral",
+      "description": "都市关系：丈夫"
+    },
+    {
+      "id": "rel_063",
+      "source_id": "seed_c13",
+      "target_id": "seed_c11",
+      "start_chapter_id": "ch_import_anchor",
+      "label": "闺蜜",
+      "relation_type": "neutral",
+      "description": "都市关系：闺蜜"
+    },
+    {
+      "id": "rel_064",
+      "source_id": "seed_c13",
+      "target_id": "seed_c08",
+      "start_chapter_id": "ch_import_anchor",
+      "label": "夫妻共担",
+      "relation_type": "romance",
+      "description": "诡异关系：夫妻共担"
+    },
+    {
+      "id": "rel_065",
+      "source_id": "seed_c13",
+      "target_id": "seed_c11",
+      "start_chapter_id": "ch_import_anchor",
+      "label": "八人群求助线",
+      "relation_type": "neutral",
+      "description": "诡异关系：八人群求助线"
+    },
+    {
+      "id": "rel_066",
+      "source_id": "seed_c14",
+      "target_id": "seed_c02",
+      "start_chapter_id": "ch_import_anchor",
+      "label": "老板",
+      "relation_type": "neutral",
+      "description": "都市关系：老板"
+    },
+    {
+      "id": "rel_067",
+      "source_id": "seed_c14",
+      "target_id": "seed_c17",
+      "start_chapter_id": "ch_import_anchor",
+      "label": "竞争对手",
+      "relation_type": "neutral",
+      "description": "都市关系：竞争对手"
+    },
+    {
+      "id": "rel_068",
+      "source_id": "seed_c14",
+      "target_id": "seed_c20",
+      "start_chapter_id": "ch_import_anchor",
+      "label": "经纪人",
+      "relation_type": "neutral",
+      "description": "都市关系：经纪人"
+    },
+    {
+      "id": "rel_069",
+      "source_id": "seed_c14",
+      "target_id": "seed_c02",
+      "start_chapter_id": "ch_import_anchor",
+      "label": "违规晚宴波及",
+      "relation_type": "neutral",
+      "description": "诡异关系：违规晚宴波及"
+    },
+    {
+      "id": "rel_070",
+      "source_id": "seed_c15",
+      "target_id": "seed_c02",
+      "start_chapter_id": "ch_import_anchor",
+      "label": "老板",
+      "relation_type": "neutral",
+      "description": "都市关系：老板"
+    },
+    {
+      "id": "rel_071",
+      "source_id": "seed_c15",
+      "target_id": "seed_c01",
+      "start_chapter_id": "ch_import_anchor",
+      "label": "摄影",
+      "relation_type": "neutral",
+      "description": "都市关系：摄影"
+    },
+    {
+      "id": "rel_072",
+      "source_id": "seed_c15",
+      "target_id": "seed_c21",
+      "start_chapter_id": "ch_import_anchor",
+      "label": "策划",
+      "relation_type": "neutral",
+      "description": "都市关系：策划"
+    },
+    {
+      "id": "rel_073",
+      "source_id": "seed_c15",
+      "target_id": "seed_c01",
+      "start_chapter_id": "ch_import_anchor",
+      "label": "旧器物寒意反馈",
+      "relation_type": "neutral",
+      "description": "诡异关系：旧器物寒意反馈"
+    },
+    {
+      "id": "rel_074",
+      "source_id": "seed_c15",
+      "target_id": "seed_c21",
+      "start_chapter_id": "ch_import_anchor",
+      "label": "外景随行",
+      "relation_type": "neutral",
+      "description": "诡异关系：外景随行"
+    },
+    {
+      "id": "rel_075",
+      "source_id": "seed_c16",
+      "target_id": "seed_c02",
+      "start_chapter_id": "ch_import_anchor",
+      "label": "老板",
+      "relation_type": "neutral",
+      "description": "都市关系：老板"
+    },
+    {
+      "id": "rel_076",
+      "source_id": "seed_c16",
+      "target_id": "seed_c18",
+      "start_chapter_id": "ch_import_anchor",
+      "label": "队友",
+      "relation_type": "neutral",
+      "description": "都市关系：队友"
+    },
+    {
+      "id": "rel_077",
+      "source_id": "seed_c16",
+      "target_id": "seed_c02",
+      "start_chapter_id": "ch_import_anchor",
+      "label": "直播搭档",
+      "relation_type": "neutral",
+      "description": "诡异关系：直播搭档"
+    },
+    {
+      "id": "rel_078",
+      "source_id": "seed_c17",
+      "target_id": "seed_c02",
+      "start_chapter_id": "ch_import_anchor",
+      "label": "老板",
+      "relation_type": "neutral",
+      "description": "都市关系：老板"
+    },
+    {
+      "id": "rel_079",
+      "source_id": "seed_c17",
+      "target_id": "seed_c14",
+      "start_chapter_id": "ch_import_anchor",
+      "label": "竞争对手",
+      "relation_type": "neutral",
+      "description": "都市关系：竞争对手"
+    },
+    {
+      "id": "rel_080",
+      "source_id": "seed_c17",
+      "target_id": "seed_c14",
+      "start_chapter_id": "ch_import_anchor",
+      "label": "察觉饭局异常",
+      "relation_type": "neutral",
+      "description": "诡异关系：察觉饭局异常"
+    },
+    {
+      "id": "rel_081",
+      "source_id": "seed_c18",
+      "target_id": "seed_c02",
+      "start_chapter_id": "ch_import_anchor",
+      "label": "老板",
+      "relation_type": "neutral",
+      "description": "都市关系：老板"
+    },
+    {
+      "id": "rel_082",
+      "source_id": "seed_c18",
+      "target_id": "seed_c24",
+      "start_chapter_id": "ch_import_anchor",
+      "label": "化妆师",
+      "relation_type": "neutral",
+      "description": "都市关系：化妆师"
+    },
+    {
+      "id": "rel_083",
+      "source_id": "seed_c18",
+      "target_id": "seed_c24",
+      "start_chapter_id": "ch_import_anchor",
+      "label": "造型配合",
+      "relation_type": "neutral",
+      "description": "诡异关系：造型配合"
+    },
+    {
+      "id": "rel_084",
+      "source_id": "seed_c19",
+      "target_id": "seed_c02",
+      "start_chapter_id": "ch_import_anchor",
+      "label": "老板",
+      "relation_type": "neutral",
+      "description": "都市关系：老板"
+    },
+    {
+      "id": "rel_085",
+      "source_id": "seed_c19",
+      "target_id": "seed_c02",
+      "start_chapter_id": "ch_import_anchor",
+      "label": "团队成员",
+      "relation_type": "neutral",
+      "description": "诡异关系：团队成员"
+    },
+    {
+      "id": "rel_086",
+      "source_id": "seed_c20",
+      "target_id": "seed_c02",
+      "start_chapter_id": "ch_import_anchor",
+      "label": "老板兼战友",
+      "relation_type": "neutral",
+      "description": "都市关系：老板兼战友"
+    },
+    {
+      "id": "rel_087",
+      "source_id": "seed_c20",
+      "target_id": "seed_c14",
+      "start_chapter_id": "ch_import_anchor",
+      "label": "严管艺人",
+      "relation_type": "neutral",
+      "description": "都市关系：严管艺人"
+    },
+    {
+      "id": "rel_088",
+      "source_id": "seed_c20",
+      "target_id": "seed_c02",
+      "start_chapter_id": "ch_import_anchor",
+      "label": "风险把控",
+      "relation_type": "neutral",
+      "description": "诡异关系：风险把控"
+    },
+    {
+      "id": "rel_089",
+      "source_id": "seed_c21",
+      "target_id": "seed_c02",
+      "start_chapter_id": "ch_import_anchor",
+      "label": "老板",
+      "relation_type": "neutral",
+      "description": "都市关系：老板"
+    },
+    {
+      "id": "rel_090",
+      "source_id": "seed_c21",
+      "target_id": "seed_c01",
+      "start_chapter_id": "ch_import_anchor",
+      "label": "摄影搭档",
+      "relation_type": "neutral",
+      "description": "都市关系：摄影搭档"
+    },
+    {
+      "id": "rel_091",
+      "source_id": "seed_c21",
+      "target_id": "seed_c28",
+      "start_chapter_id": "ch_import_anchor",
+      "label": "司机",
+      "relation_type": "neutral",
+      "description": "都市关系：司机"
+    },
+    {
+      "id": "rel_092",
+      "source_id": "seed_c21",
+      "target_id": "seed_c01",
+      "start_chapter_id": "ch_import_anchor",
+      "label": "外景踩点",
+      "relation_type": "neutral",
+      "description": "诡异关系：外景踩点"
+    },
+    {
+      "id": "rel_093",
+      "source_id": "seed_c21",
+      "target_id": "seed_c28",
+      "start_chapter_id": "ch_import_anchor",
+      "label": "路线请教",
+      "relation_type": "neutral",
+      "description": "诡异关系：路线请教"
+    },
+    {
+      "id": "rel_094",
+      "source_id": "seed_c22",
+      "target_id": "seed_c02",
+      "start_chapter_id": "ch_import_anchor",
+      "label": "老板",
+      "relation_type": "neutral",
+      "description": "都市关系：老板"
+    },
+    {
+      "id": "rel_095",
+      "source_id": "seed_c22",
+      "target_id": "seed_c01",
+      "start_chapter_id": "ch_import_anchor",
+      "label": "交片对接",
+      "relation_type": "neutral",
+      "description": "都市关系：交片对接"
+    },
+    {
+      "id": "rel_096",
+      "source_id": "seed_c22",
+      "target_id": "seed_c01",
+      "start_chapter_id": "ch_import_anchor",
+      "label": "0.04秒抽帧上报",
+      "relation_type": "neutral",
+      "description": "诡异关系：0.04秒抽帧上报"
+    },
+    {
+      "id": "rel_097",
+      "source_id": "seed_c22",
+      "target_id": "seed_c02",
+      "start_chapter_id": "ch_import_anchor",
+      "label": "素材核对",
+      "relation_type": "neutral",
+      "description": "诡异关系：素材核对"
+    },
+    {
+      "id": "rel_098",
+      "source_id": "seed_c23",
+      "target_id": "seed_c02",
+      "start_chapter_id": "ch_import_anchor",
+      "label": "创业追随老板",
+      "relation_type": "neutral",
+      "description": "都市关系：创业追随老板"
+    },
+    {
+      "id": "rel_099",
+      "source_id": "seed_c23",
+      "target_id": "seed_c01",
+      "start_chapter_id": "ch_import_anchor",
+      "label": "摄影部同事",
+      "relation_type": "neutral",
+      "description": "都市关系：摄影部同事"
+    },
+    {
+      "id": "rel_100",
+      "source_id": "seed_c23",
+      "target_id": "seed_c01",
+      "start_chapter_id": "ch_import_anchor",
+      "label": "外景同行避险",
+      "relation_type": "neutral",
+      "description": "诡异关系：外景同行避险"
+    },
+    {
+      "id": "rel_101",
+      "source_id": "seed_c23",
+      "target_id": "seed_c02",
+      "start_chapter_id": "ch_import_anchor",
+      "label": "团队老骨干",
+      "relation_type": "neutral",
+      "description": "诡异关系：团队老骨干"
+    },
+    {
+      "id": "rel_102",
+      "source_id": "seed_c24",
+      "target_id": "seed_c02",
+      "start_chapter_id": "ch_import_anchor",
+      "label": "老板",
+      "relation_type": "neutral",
+      "description": "都市关系：老板"
+    },
+    {
+      "id": "rel_103",
+      "source_id": "seed_c24",
+      "target_id": "seed_c15",
+      "start_chapter_id": "ch_import_anchor",
+      "label": "模特",
+      "relation_type": "neutral",
+      "description": "都市关系：模特"
+    },
+    {
+      "id": "rel_104",
+      "source_id": "seed_c24",
+      "target_id": "seed_c15",
+      "start_chapter_id": "ch_import_anchor",
+      "label": "国风妆造",
+      "relation_type": "neutral",
+      "description": "诡异关系：国风妆造"
+    },
+    {
+      "id": "rel_105",
+      "source_id": "seed_c25",
+      "target_id": "seed_c02",
+      "start_chapter_id": "ch_import_anchor",
+      "label": "贴身照顾",
+      "relation_type": "neutral",
+      "description": "都市关系：贴身照顾"
+    },
+    {
+      "id": "rel_106",
+      "source_id": "seed_c25",
+      "target_id": "seed_c02",
+      "start_chapter_id": "ch_import_anchor",
+      "label": "贴身随行",
+      "relation_type": "neutral",
+      "description": "诡异关系：贴身随行"
+    },
+    {
+      "id": "rel_107",
+      "source_id": "seed_c26",
+      "target_id": "seed_c02",
+      "start_chapter_id": "ch_import_anchor",
+      "label": "老板",
+      "relation_type": "neutral",
+      "description": "都市关系：老板"
+    },
+    {
+      "id": "rel_108",
+      "source_id": "seed_c26",
+      "target_id": "seed_c27",
+      "start_chapter_id": "ch_import_anchor",
+      "label": "财务",
+      "relation_type": "neutral",
+      "description": "都市关系：财务"
+    },
+    {
+      "id": "rel_109",
+      "source_id": "seed_c26",
+      "target_id": "seed_c02",
+      "start_chapter_id": "ch_import_anchor",
+      "label": "快件预警",
+      "relation_type": "neutral",
+      "description": "诡异关系：快件预警"
+    },
+    {
+      "id": "rel_110",
+      "source_id": "seed_c27",
+      "target_id": "seed_c02",
+      "start_chapter_id": "ch_import_anchor",
+      "label": "老板",
+      "relation_type": "neutral",
+      "description": "都市关系：老板"
+    },
+    {
+      "id": "rel_111",
+      "source_id": "seed_c27",
+      "target_id": "seed_c02",
+      "start_chapter_id": "ch_import_anchor",
+      "label": "财务把关",
+      "relation_type": "neutral",
+      "description": "诡异关系：财务把关"
+    },
+    {
+      "id": "rel_112",
+      "source_id": "seed_c28",
+      "target_id": "seed_c02",
+      "start_chapter_id": "ch_import_anchor",
+      "label": "老板",
+      "relation_type": "neutral",
+      "description": "都市关系：老板"
+    },
+    {
+      "id": "rel_113",
+      "source_id": "seed_c28",
+      "target_id": "seed_c01",
+      "start_chapter_id": "ch_import_anchor",
+      "label": "默契搭档",
+      "relation_type": "neutral",
+      "description": "都市关系：默契搭档"
+    },
+    {
+      "id": "rel_114",
+      "source_id": "seed_c28",
+      "target_id": "seed_c01",
+      "start_chapter_id": "ch_import_anchor",
+      "label": "夜路禁忌默契",
+      "relation_type": "neutral",
+      "description": "诡异关系：夜路禁忌默契"
+    },
+    {
+      "id": "rel_115",
+      "source_id": "seed_c28",
+      "target_id": "seed_c02",
+      "start_chapter_id": "ch_import_anchor",
+      "label": "专车护航",
+      "relation_type": "neutral",
+      "description": "诡异关系：专车护航"
+    }
+  ],
+  "notes": [
+    {
+      "id": "note_scu_wangjiang",
+      "category": "world",
+      "title": "四川大学 · 望江校区",
+      "content": "川大2014级“八人群”青春锚点（30.630°N 104.084°E）",
+      "chapter_id": "",
+      "tags": [
+        "成都",
+        "地点"
+      ]
+    },
+    {
+      "id": "note_yulin_chenxu",
+      "category": "world",
+      "title": "玉林 · 芳草街老小区",
+      "content": "陈序租住地（隐形2亿的摸鱼栖身处）（30.625°N 104.058°E）",
+      "chapter_id": "",
+      "tags": [
+        "成都",
+        "地点"
+      ]
+    },
+    {
+      "id": "note_anshun_339",
+      "category": "world",
+      "title": "锦江 · 安顺廊桥 & 339电视塔",
+      "content": "府南河合江亭地标 / 新闻与聚会圈（30.648°N 104.092°E）",
+      "chapter_id": "",
+      "tags": [
+        "成都",
+        "地点"
+      ]
+    },
+    {
+      "id": "note_yilin_mcn",
+      "category": "world",
+      "title": "东郊文创园 · 艺琳园创MCN",
+      "content": "王静瑶创业基地（15人团队 / 琳园go女团）（30.668°N 104.122°E）",
+      "chapter_id": "",
+      "tags": [
+        "成都",
+        "地点"
+      ]
+    },
+    {
+      "id": "note_panchenggang_wjy",
+      "category": "world",
+      "title": "攀成钢 · 滨江高层公寓",
+      "content": "王静瑶住处（冷白皮女老板的私密避风港）（30.632°N 104.115°E）",
+      "chapter_id": "",
+      "tags": [
+        "成都",
+        "地点"
+      ]
+    },
+    {
+      "id": "note_grid_center",
+      "category": "world",
+      "title": "成都市电网老调度所",
+      "content": "廖思源工作锚点 / 城市电力暗线（30.665°N 104.052°E）",
+      "chapter_id": "",
+      "tags": [
+        "成都",
+        "地点"
+      ]
+    },
+    {
+      "id": "note_middle_school",
+      "category": "world",
+      "title": "成都城北中学",
+      "content": "赵婧雯 & 林舒婷任教校园（30.676°N 104.072°E）",
+      "chapter_id": "",
+      "tags": [
+        "成都",
+        "地点"
+      ]
+    },
+    {
+      "id": "note_jiaozi_twin_towers",
+      "category": "world",
+      "title": "金融城双子塔 & 交子之环",
+      "content": "高新南CBD名利场 / 股权博弈舞台（30.578°N 104.066°E）",
+      "chapter_id": "",
+      "tags": [
+        "成都",
+        "地点"
+      ]
+    },
+    {
+      "id": "note_tianfu_software_park",
+      "category": "world",
+      "title": "天府软件园 · 大厂研发区",
+      "content": "95后大厂研发内卷修罗场（30.548°N 104.068°E）",
+      "chapter_id": "",
+      "tags": [
+        "成都",
+        "地点"
+      ]
+    },
+    {
+      "id": "note_fold_north_meatplant",
+      "category": "world",
+      "title": "老肉联厂断头辅道 · 404站牌",
+      "content": "事件-01《诡异外卖》核心盲区（极偏僻）（30.731°N 104.011°E · 无信号）",
+      "chapter_id": "",
+      "tags": [
+        "成都",
+        "地点"
+      ]
+    },
+    {
+      "id": "note_fold_east_railyard",
+      "category": "world",
+      "title": "七号废弃铁路编组站 · 断轨月台",
+      "content": "停运线路褶皱 / 幽灵夜班车折返点（30.722°N 104.186°E · 地图空白）",
+      "chapter_id": "",
+      "tags": [
+        "成都",
+        "地点"
+      ]
+    },
+    {
+      "id": "note_fold_sw_jinlan",
+      "category": "world",
+      "title": "「锦澜公馆」烂尾群 & B3积水地库",
+      "content": "外资开发商黑历史 / 混凝土荒冢（30.512°N 103.992°E · 禁入区）",
+      "chapter_id": "",
+      "tags": [
+        "成都",
+        "地点"
+      ]
+    },
+    {
+      "id": "note_fold_se_ferry",
+      "category": "world",
+      "title": "锦江下游荒渡 · 黑瓦废祠",
+      "content": "湿冷河湾 / 0.04秒抽帧异常源头（30.520°N 104.192°E · 浓雾区）",
+      "chapter_id": "",
+      "tags": [
+        "成都",
+        "地点"
+      ]
+    },
+    {
+      "id": "note_ghost_01",
+      "category": "world",
+      "title": "城北府河畔 · 废弃游乐园",
+      "content": "八大鬼域之一（见沙盘 / 织网）。",
+      "chapter_id": "",
+      "tags": [
+        "鬼域"
+      ]
+    },
+    {
+      "id": "note_ghost_02",
+      "category": "world",
+      "title": "城东北二仙桥/八里庄 · 停运列车与废弃货运站",
+      "content": "八大鬼域之一（见沙盘 / 织网）。",
+      "chapter_id": "",
+      "tags": [
+        "鬼域"
+      ]
+    },
+    {
+      "id": "note_ghost_03",
+      "category": "world",
+      "title": "西北远郊边界 · 迷雾之山",
+      "content": "八大鬼域之一（见沙盘 / 织网）。",
+      "chapter_id": "",
+      "tags": [
+        "鬼域"
+      ]
+    },
+    {
+      "id": "note_ghost_04",
+      "category": "world",
+      "title": "城南金融城 · 诡异五星酒店",
+      "content": "八大鬼域之一（见沙盘 / 织网）。",
+      "chapter_id": "",
+      "tags": [
+        "鬼域"
+      ]
+    },
+    {
+      "id": "note_ghost_05",
+      "category": "world",
+      "title": "老城金牛/曹家巷 · 只有6层的7栋黑楼",
+      "content": "八大鬼域之一（见沙盘 / 织网）。",
+      "chapter_id": "",
+      "tags": [
+        "鬼域"
+      ]
+    },
+    {
+      "id": "note_ghost_06",
+      "category": "world",
+      "title": "西南牧马山 · 荒废别墅区8号",
+      "content": "八大鬼域之一（见沙盘 / 织网）。",
+      "chapter_id": "",
+      "tags": [
+        "鬼域"
+      ]
+    },
+    {
+      "id": "note_ghost_07",
+      "category": "world",
+      "title": "全城游走母题 · 不存在的404路站牌",
+      "content": "八大鬼域之一（见沙盘 / 织网）。",
+      "chapter_id": "",
+      "tags": [
+        "鬼域"
+      ]
+    },
+    {
+      "id": "note_ghost_08",
+      "category": "world",
+      "title": "城东艺琳园创 · 0.04秒剪辑机房 & 幽灵前台",
+      "content": "八大鬼域之一（见沙盘 / 织网）。",
+      "chapter_id": "",
+      "tags": [
+        "鬼域"
+      ]
+    },
+    {
+      "id": "note_事件-01",
+      "category": "outline",
+      "title": "《诡异外卖》",
+      "content": "时间、地点、触发、规则、解法均为【待定】（档案原文如此）。",
+      "chapter_id": "",
+      "tags": [
+        "事件"
+      ]
+    },
+    {
+      "id": "note_事件-02",
+      "category": "outline",
+      "title": "【待命名】",
+      "content": "时间、地点、触发、规则、解法均为【待定】（档案原文如此）。",
+      "chapter_id": "",
+      "tags": [
+        "事件"
+      ]
+    }
+  ]
+}
